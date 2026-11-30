@@ -29,13 +29,16 @@
         <category android:name="android.intent.category.BROWSABLE"/>
         <data android:scheme="pitchside"/>
       </intent-filter>
-      <!-- App Links host (verify later with Digital Asset Links). -->
+      <!-- Verified https links. Only the paths the app opens, not /api. -->
       <intent-filter android:autoVerify="true">
         <action android:name="android.intent.action.VIEW"/>
         <category android:name="android.intent.category.DEFAULT"/>
         <category android:name="android.intent.category.BROWSABLE"/>
-        <data android:scheme="https" android:host="www.pitchside.app"/>
-        <data android:scheme="https" android:host="pitchside.app"/>
+        <data android:scheme="https" android:host="api.arenax.buzz" android:pathPrefix="/messages"/>
+        <data android:scheme="https" android:host="api.arenax.buzz" android:pathPrefix="/chat"/>
+        <data android:scheme="https" android:host="api.arenax.buzz" android:pathPrefix="/notifications"/>
+        <data android:scheme="https" android:host="api.arenax.buzz" android:pathPrefix="/bookings"/>
+        <data android:scheme="https" android:host="api.arenax.buzz" android:pathPrefix="/home"/>
       </intent-filter>
     </activity>
     <!-- Don't delete the meta-data below.

@@ -1,12 +1,11 @@
 /// Origin used when a notification stores a path-only link (`/messages/…`).
 /// Mirrors ReelStay's [kNotificationDeepLinkOrigin] pattern.
-const kNotificationDeepLinkOrigin = 'https://www.pitchside.app';
+const kNotificationDeepLinkOrigin = 'https://api.arenax.buzz';
 
 const kDeepLinkCustomScheme = 'pitchside';
 
 const kDeepLinkSupportedHosts = {
-  'www.pitchside.app',
-  'pitchside.app',
+  'api.arenax.buzz',
 };
 
 /// Path prefixes the app accepts for chat + notification deep links.

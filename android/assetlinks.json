@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.zorixsolutions.arana",
+      "sha256_cert_fingerprints": [
+        "EB:06:07:4E:EC:9E:E4:D3:BA:39:E4:8C:C2:D7:58:13:80:D1:98:7F:4C:D2:8F:F6:B2:7B:C6:F6:D3:DD:EF:55"
+      ]
+    }
+  }
+]
