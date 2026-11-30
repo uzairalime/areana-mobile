@@ -5,6 +5,9 @@
       "namespace": "android_app",
       "package_name": "com.zorixsolutions.arana",
       "sha256_cert_fingerprints": [
+        "75:CA:30:53:A2:34:9F:62:1D:FA:83:37:37:E8:91:A9:86:0A:AC:17:D8:8C:64:57:D9:9E:15:60:26:6E:D7:12",
+        "B7:21:C2:16:F4:4C:AD:1A:BF:A2:66:14:BB:AD:8C:4D:98:E6:45:AA:41:DA:91:F3:19:9F:B7:C0:43:1D:CB:45",
+        "02:DB:D9:B5:D4:A2:C7:9A:35:52:C4:44:B2:F2:86:F1:85:59:B4:A6:50:5F:70:73:E3:95:74:D1:49:B2:CC:08",
         "EB:06:07:4E:EC:9E:E4:D3:BA:39:E4:8C:C2:D7:58:13:80:D1:98:7F:4C:D2:8F:F6:B2:7B:C6:F6:D3:DD:EF:55"
       ]
     }
