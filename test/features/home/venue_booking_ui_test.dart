@@ -230,8 +230,10 @@ void main() {
       VenueMapPreviewCard(venue: _venue(rating: 4.5), onView: () {}),
     );
     expect(find.text('Squash Court 10'), findsOneWidget);
-    expect(find.text('View'), findsOneWidget);
+    expect(find.text('View'), findsNothing);
     expect(find.text('4.5'), findsOneWidget);
+    expect(find.text('From Rs 2,500'), findsOneWidget);
+    expect(find.byIcon(Icons.location_on_rounded), findsOneWidget);
     expect(find.text('Parking'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -241,21 +243,18 @@ void main() {
   ) async {
     await _pump(
       tester,
-      SizedBox(
-        height: 118,
-        child: ExploreVenueTile(
-          venue: Venue(
-            id: 'venue-2',
-            name: 'Hockey Court 19',
-            sport: 'Hockey',
-            location: '30 Sports Lane, Lahore',
-            priceFrom: 3200,
-            amenities: const [],
-            nextSlot: '',
-            heroColor: AppColors.primary,
-          ),
-          onTap: () {},
+      ExploreVenueTile(
+        venue: Venue(
+          id: 'venue-2',
+          name: 'Hockey Court 19',
+          sport: 'Hockey',
+          location: '30 Sports Lane, Lahore',
+          priceFrom: 3200,
+          amenities: const [],
+          nextSlot: '',
+          heroColor: AppColors.primary,
         ),
+        onTap: () {},
       ),
     );
     expect(find.text('Hockey'), findsOneWidget);

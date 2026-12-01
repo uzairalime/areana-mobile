@@ -131,7 +131,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     icon: Icons.mail_outline_rounded,
                     hint: 'you@example.com',
                     keyboardType: TextInputType.emailAddress,
-                    validator: AppValidators.email,
+                    readOnly: true,
+                    suffixIcon: const Icon(
+                      Icons.lock_outline_rounded,
+                      color: AppColors.textSecondary,
+                      size: 18,
+                    ),
                   ),
                   AppSizes.spaceMd.h,
                   AppTextField(

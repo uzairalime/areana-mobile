@@ -9,6 +9,16 @@ abstract final class MapDirections {
     return open(latitude: venue.latitude, longitude: venue.longitude);
   }
 
+  static Future<void> openQuery(String query) async {
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) return;
+    final uri = Uri.https('www.google.com', '/maps/search/', {
+      'api': '1',
+      'query': trimmed,
+    });
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
   static Future<void> open({
     required double latitude,
     required double longitude,

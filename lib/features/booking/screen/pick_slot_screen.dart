@@ -76,8 +76,6 @@ class PickSlotScreen extends StatelessWidget {
                           children: [
                             PickSlotVenueIntro(state: state),
                             AppSizes.spaceLg.h,
-                            const PickSlotPayGroundCallout(),
-                            AppSizes.spaceLg.h,
                             PickSlotCourtPicker(state: state),
                             AppSizes.spaceLg.h,
                             PickSlotDatePicker(state: state),

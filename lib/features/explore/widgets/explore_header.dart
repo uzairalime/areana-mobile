@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/consts/app_colors.dart';
 import '../../../core/consts/app_sizes.dart';
 import '../../../core/extensions/extensions.dart';
+import '../../../core/utils/app_haptics.dart';
 import '../../../core/widgets/filter_icon_button.dart';
 import '../../../core/widgets/labels_builder.dart';
 import '../model/explore_models.dart';
@@ -13,6 +14,8 @@ class ExploreSearchRow extends StatelessWidget {
     required this.search,
     required this.onSearchTap,
     required this.onFilterTap,
+    this.onToggleLayout,
+    this.grid = false,
     this.onClearSearch,
     this.filterCount = 0,
   });
@@ -20,6 +23,8 @@ class ExploreSearchRow extends StatelessWidget {
   final ExploreSearchCriteria search;
   final VoidCallback onSearchTap;
   final VoidCallback onFilterTap;
+  final VoidCallback? onToggleLayout;
+  final bool grid;
   final VoidCallback? onClearSearch;
   final int filterCount;
 
@@ -92,6 +97,10 @@ class ExploreSearchRow extends StatelessWidget {
             ),
           ),
         ),
+        if (onToggleLayout != null) ...[
+          8.w,
+          _LayoutToggle(grid: grid, onTap: onToggleLayout!),
+        ],
         8.w,
         FilterIconButton(
           onTap: onFilterTap,
@@ -133,6 +142,8 @@ class ExplorePinnedChrome extends StatelessWidget {
     required this.onSearchTap,
     required this.onFilterTap,
     required this.onPageTabChanged,
+    this.onToggleLayout,
+    this.grid = false,
     this.onClearSearch,
     this.filterCount = 0,
   });
@@ -144,6 +155,8 @@ class ExplorePinnedChrome extends StatelessWidget {
   final VoidCallback onSearchTap;
   final VoidCallback onFilterTap;
   final ValueChanged<ExplorePageTab> onPageTabChanged;
+  final VoidCallback? onToggleLayout;
+  final bool grid;
   final VoidCallback? onClearSearch;
   final int filterCount;
 
@@ -175,8 +188,10 @@ class ExplorePinnedChrome extends StatelessWidget {
                 child: ExploreSearchRow(
                   search: search,
                   filterCount: filterCount,
+                  grid: grid,
                   onSearchTap: onSearchTap,
                   onFilterTap: onFilterTap,
+                  onToggleLayout: pageTab == .venues ? onToggleLayout : null,
                   onClearSearch: onClearSearch,
                 ),
               ),
@@ -258,4 +273,39 @@ class ExploreChromeDelegate extends SliverPersistentHeaderDelegate {
 
   @override
   bool shouldRebuild(covariant ExploreChromeDelegate oldDelegate) => true;
+}
+
+class _LayoutToggle extends StatelessWidget {
+  const _LayoutToggle({required this.grid, required this.onTap});
+
+  final bool grid;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: grid ? 'Show list' : 'Show grid',
+      child: Material(
+        color: AppColors.surface,
+        shape: const CircleBorder(side: BorderSide(color: AppColors.outline)),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: () {
+            AppHaptics.selection();
+            onTap();
+          },
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: Icon(
+              grid ? Icons.view_list_rounded : Icons.grid_view_rounded,
+              size: 20,
+              color: AppColors.primary,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

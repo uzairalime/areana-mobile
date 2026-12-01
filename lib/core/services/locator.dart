@@ -24,6 +24,8 @@ import '../../features/notifications/cubit/device_token_repository.dart';
 import '../../features/notifications/cubit/notifications_client.dart';
 import '../../features/notifications/cubit/notifications_cubit.dart';
 import '../../features/notifications/cubit/notifications_repository.dart';
+import '../../features/support/cubit/support_client.dart';
+import '../../features/support/cubit/support_repository.dart';
 import '../../features/profile/cubit/profile_client.dart';
 import '../../features/profile/cubit/profile_cubit.dart';
 import '../../features/profile/cubit/profile_repository.dart';
@@ -142,6 +144,10 @@ void setupLocator() {
         getIt<ConversationsRepository>(),
         getIt<SessionCubit>(),
       ),
+    )
+    ..registerLazySingleton<SupportClient>(() => SupportClient(getIt<Dio>()))
+    ..registerLazySingleton<SupportRepository>(
+      () => SupportRepository(getIt<SupportClient>()),
     )
     ..registerLazySingleton<ProfileClient>(() => ProfileClient(getIt<Dio>()))
     ..registerLazySingleton<ProfileRepository>(

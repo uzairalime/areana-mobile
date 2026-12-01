@@ -82,6 +82,7 @@ class ApiEndpoints {
   static String waitlistEntry(String id) => 'waitlist/$id';
 
   // Profile / referrals / notifications (authenticated).
+  static const String supportTickets = 'support-tickets';
   static const String usersMe = 'users/me';
   static const String usersMeDeviceTokens = 'users/me/device-tokens';
   static String usersMeDeviceToken(String id) => 'users/me/device-tokens/$id';

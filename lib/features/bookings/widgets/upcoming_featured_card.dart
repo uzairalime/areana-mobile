@@ -111,11 +111,6 @@ class UpcomingFeaturedCard extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            const Icon(
-                              Icons.arrow_forward_rounded,
-                              size: 18,
-                              color: AppColors.accent,
-                            ),
                           ],
                         ),
                       ],

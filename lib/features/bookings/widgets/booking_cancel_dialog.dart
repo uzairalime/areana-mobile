@@ -81,7 +81,7 @@ class _CancelBookingDialog extends StatelessWidget {
                   shape: const StadiumBorder(),
                 ),
                 child: Text(
-                  'Keep booking',
+                  'Keep',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: context.textTheme.labelLarge?.copyWith(
@@ -104,7 +104,7 @@ class _CancelBookingDialog extends StatelessWidget {
                   shape: const StadiumBorder(),
                 ),
                 child: Text(
-                  'Cancel booking',
+                  'Cancel',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: context.textTheme.labelLarge?.copyWith(

@@ -11,9 +11,7 @@ import '../../../core/utils/app_haptics.dart';
 import '../../../core/utils/money_format.dart';
 import '../../home/model/areana_models.dart';
 import '../../home/model/venue.dart';
-import '../../home/model/venue_about.dart';
 import '../../home/widgets/venue_detail_shimmer.dart';
-import '../../home/widgets/venue_rating_line.dart';
 import '../../profile/cubit/profile_cubit.dart';
 import '../../profile/cubit/profile_state.dart';
 import '../../profile/venue_favorite.dart';
@@ -196,14 +194,6 @@ class PickSlotVenueIntro extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final venue = state.venue!;
-    final about = venueAboutText(
-      name: venue.name,
-      location: venue.location,
-      sport: venue.sport,
-      description: venue.description,
-      amenities: venue.amenities,
-      courts: state.courts,
-    );
     return Column(
       crossAxisAlignment: .start,
       children: [
@@ -216,66 +206,12 @@ class PickSlotVenueIntro extends StatelessWidget {
             letterSpacing: -0.5,
           ),
         ),
-        if (about.isNotEmpty) ...[
+        if (venue.sport.isNotEmpty) ...[
           12.h,
-          Text(
-            about,
-            style: context.textTheme.bodyMedium?.copyWith(
-              color: AppColors.textBody,
-              height: 1.45,
-            ),
-          ),
-        ],
-        12.h,
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            if (venue.sport.isNotEmpty)
-              _Chip(
-                label: venue.sport,
-                background: AppColors.primarySoft,
-                foreground: AppColors.primary,
-              ),
-            const _Chip(
-              label: 'Pay at ground',
-              background: AppColors.accentSoft,
-              foreground: AppColors.payBadgeText,
-            ),
-          ],
-        ),
-        if (venue.hasRating) ...[
-          12.h,
-          VenueRatingLine(rating: venue.rating, reviewCount: venue.reviewCount),
-        ],
-        if (venue.amenities.isNotEmpty) ...[
-          AppSizes.spaceLg.h,
-          Text(
-            'Amenities',
-            style: context.textTheme.titleMedium?.copyWith(fontWeight: .w800),
-          ),
-          10.h,
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final amenity in venue.amenities)
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(AppSizes.radiusPill),
-                    border: Border.all(color: AppColors.outline),
-                  ),
-                  child: Text(
-                    amenity,
-                    style: context.textTheme.labelMedium?.copyWith(
-                      color: AppColors.textBody,
-                      fontSize: 12,
-                      fontWeight: .w600,
-                    ),
-                  ).paddingSymmetric(horizontal: 12, vertical: 8),
-                ),
-            ],
+          _Chip(
+            label: venue.sport,
+            background: AppColors.primarySoft,
+            foreground: AppColors.primary,
           ),
         ],
       ],
@@ -309,63 +245,6 @@ class _Chip extends StatelessWidget {
           fontWeight: .w800,
         ),
       ).paddingSymmetric(horizontal: 10, vertical: 5),
-    );
-  }
-}
-
-class PickSlotPayGroundCallout extends StatelessWidget {
-  const PickSlotPayGroundCallout({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.primary,
-        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
-      ),
-      child: Row(
-        crossAxisAlignment: .start,
-        children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: AppColors.accent.withValues(alpha: 0.18),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const SizedBox(
-              width: 40,
-              height: 40,
-              child: Icon(
-                Icons.account_balance_wallet_outlined,
-                color: AppColors.accent,
-                size: 20,
-              ),
-            ),
-          ),
-          12.w,
-          Column(
-            crossAxisAlignment: .start,
-            children: [
-              Text(
-                'Pay at the ground',
-                style: context.textTheme.titleSmall?.copyWith(
-                  color: AppColors.onPrimary,
-                  fontWeight: .w800,
-                  fontSize: 15,
-                ),
-              ),
-              4.h,
-              Text(
-                'Reserve now. Pay by cash or card when you arrive — no advance needed.',
-                style: context.textTheme.bodySmall?.copyWith(
-                  color: AppColors.onPrimary.withValues(alpha: 0.82),
-                  fontSize: 13,
-                  height: 1.4,
-                ),
-              ),
-            ],
-          ).expand(),
-        ],
-      ).paddingAll(14),
     );
   }
 }

@@ -108,34 +108,35 @@ class _ProfileHub extends StatelessWidget {
                     onRefresh: cubit.load,
                     builder: (context, controller) {
                       return CustomScrollView(
-                    controller: controller,
-                    physics: const BouncingScrollPhysics(
-                      parent: AlwaysScrollableScrollPhysics(),
-                    ),
-                    slivers: [
-                      ProfileSliverHeader(
-                        user: user,
-                        stats: overview?.stats ?? const ProfileStats(),
-                        onEdit: () => context.push(AppRoutes.editProfile),
-                        onBookings: () => context.go(AppRoutes.bookings),
-                        onNotifications: () =>
-                            context.push(AppRoutes.notifications),
-                      ),
-                      SliverPadding(
-                        padding: const .fromLTRB(20, 22, 20, 110),
-                        sliver: SliverList(
-                          delegate: SliverChildListDelegate([
-                            _ProfileMenus(
-                              user: user,
-                              overview: overview,
-                              onLogout: () => _logout(context),
-                              onDeleteAccount: () => _deleteAccount(context),
-                            ),
-                          ]),
+                        controller: controller,
+                        physics: const BouncingScrollPhysics(
+                          parent: AlwaysScrollableScrollPhysics(),
                         ),
-                      ),
-                    ],
-                  );
+                        slivers: [
+                          ProfileSliverHeader(
+                            user: user,
+                            stats: overview?.stats ?? const ProfileStats(),
+                            onEdit: () => context.push(AppRoutes.editProfile),
+                            onBookings: () => context.go(AppRoutes.bookings),
+                            onNotifications: () =>
+                                context.push(AppRoutes.notifications),
+                          ),
+                          SliverPadding(
+                            padding: const .fromLTRB(20, 22, 20, 110),
+                            sliver: SliverList(
+                              delegate: SliverChildListDelegate([
+                                _ProfileMenus(
+                                  user: user,
+                                  overview: overview,
+                                  onLogout: () => _logout(context),
+                                  onDeleteAccount: () =>
+                                      _deleteAccount(context),
+                                ),
+                              ]),
+                            ),
+                          ),
+                        ],
+                      );
                     },
                   ),
           );
@@ -167,11 +168,6 @@ class _ProfileMenus extends StatelessWidget {
         10.h,
         ProfileMenuCard(
           children: [
-            ProfileMenuTile(
-              icon: Icons.event_available_outlined,
-              label: 'My bookings',
-              onTap: () => context.go(AppRoutes.bookings),
-            ),
             ProfileMenuTile(
               icon: Icons.favorite_border_rounded,
               label: 'Saved venues',
@@ -205,11 +201,6 @@ class _ProfileMenus extends StatelessWidget {
         ProfileMenuCard(
           children: [
             ProfileMenuTile(
-              icon: Icons.manage_accounts_outlined,
-              label: 'Account controls',
-              onTap: () => context.push(AppRoutes.accountControls),
-            ),
-            ProfileMenuTile(
               icon: Icons.notifications_none_rounded,
               label: 'Notifications',
               onTap: () => context.push(AppRoutes.notificationSettings),
@@ -219,12 +210,6 @@ class _ProfileMenus extends StatelessWidget {
               label: 'Language',
               trailing: user.languageLabel,
               onTap: () => context.push(AppRoutes.language),
-            ),
-            ProfileMenuTile(
-              icon: Icons.payments_outlined,
-              label: 'Payment preference',
-              trailing: user.paymentLabel,
-              onTap: () => context.push(AppRoutes.paymentPreference),
             ),
           ],
         ),

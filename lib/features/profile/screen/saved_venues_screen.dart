@@ -48,45 +48,50 @@ class _SavedVenuesScreenState extends State<SavedVenuesScreen> {
               itemBuilder: (_, _) => const VenueCardShimmer(),
             ).shimmer(),
             child: state.savedVenues.isEmpty
-                ? ListView(
-                    padding: const .fromLTRB(20, 48, 20, 28),
-                    children: [
-                      const Icon(
-                        Icons.favorite_border_rounded,
-                        size: 48,
-                        color: AppColors.primary,
-                      ).center(),
-                      16.h,
-                      Text(
-                        'No saved venues yet',
-                        textAlign: .center,
-                        style: context.textTheme.headlineMedium?.copyWith(
-                          fontSize: 20,
-                        ),
-                      ),
-                      8.h,
-                      Text(
-                        'Tap the heart on any venue to keep it here for quick booking.',
-                        textAlign: .center,
-                        style: context.textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      22.h,
-                      TextButton(
-                        onPressed: () {
-                          AppHaptics.selection();
-                          context.go(AppRoutes.explore);
-                        },
-                        child: Text(
-                          'Explore venues',
-                          style: context.textTheme.labelLarge?.copyWith(
+                ? Center(
+                    child: Padding(
+                      padding: const .symmetric(horizontal: 32),
+                      child: Column(
+                        mainAxisSize: .min,
+                        children: [
+                          const Icon(
+                            Icons.favorite_border_rounded,
+                            size: 48,
                             color: AppColors.primary,
-                            fontWeight: .w800,
                           ),
-                        ),
+                          16.h,
+                          Text(
+                            'No saved venues yet',
+                            textAlign: .center,
+                            style: context.textTheme.headlineMedium?.copyWith(
+                              fontSize: 20,
+                            ),
+                          ),
+                          8.h,
+                          Text(
+                            'Tap the heart on any venue to keep it here for quick booking.',
+                            textAlign: .center,
+                            style: context.textTheme.bodyMedium?.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                          22.h,
+                          TextButton(
+                            onPressed: () {
+                              AppHaptics.selection();
+                              context.go(AppRoutes.explore);
+                            },
+                            child: Text(
+                              'Explore venues',
+                              style: context.textTheme.labelLarge?.copyWith(
+                                color: AppColors.primary,
+                                fontWeight: .w800,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   )
                 : ListView.separated(
                     padding: const .fromLTRB(20, 8, 20, 28),

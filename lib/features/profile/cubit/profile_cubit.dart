@@ -98,7 +98,6 @@ class ProfileCubit extends Cubit<ProfileState> {
     final result = await _repository.updateProfile(
       name: nameController.text.trim(),
       phone: (phone ?? phoneController.text).trim(),
-      email: emailController.text.trim(),
       city: cityController.text.trim(),
       favouriteSports: state.selectedSports,
     );

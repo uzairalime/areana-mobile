@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../features/home/model/sport_game.dart';
 import '../../features/home/model/venue.dart';
 import '../config/app_config.dart';
 import '../consts/app_colors.dart';
@@ -12,7 +13,6 @@ import '../consts/app_sizes.dart';
 import '../extensions/extensions.dart';
 import '../utils/app_haptics.dart';
 import '../utils/map_directions.dart';
-import '../utils/money_format.dart';
 import '../utils/venue_map_clustering.dart';
 
 /// Shared OSM map used by Explore and venue detail.
@@ -24,7 +24,6 @@ class VenueMapView extends StatefulWidget {
     this.showControls = true,
     this.interactive = true,
     this.openDirectionsOnTap = false,
-    this.showPriceMarkers = true,
     this.enableClustering = false,
     this.initialZoom,
     this.initialCenter,
@@ -47,7 +46,6 @@ class VenueMapView extends StatefulWidget {
 
   /// Full-map tap opens external directions to the primary venue.
   final bool openDirectionsOnTap;
-  final bool showPriceMarkers;
 
   /// Grid-cluster markers and cap at [VenueMapClustering.maxMarkers].
   final bool enableClustering;
@@ -113,7 +111,8 @@ class _VenueMapViewState extends State<VenueMapView> {
     return LatLng(lat / n, lng / n);
   }
 
-  LatLng get _fitTarget => widget.focus ?? widget.initialCenter ?? _venuesCenter;
+  LatLng get _fitTarget =>
+      widget.focus ?? widget.initialCenter ?? _venuesCenter;
 
   static double _autoZoomFor(List<Venue> venues) {
     if (venues.length <= 1) return 14;
@@ -174,9 +173,7 @@ class _VenueMapViewState extends State<VenueMapView> {
     final bounds = _visibleBounds;
     final callback = widget.onViewportChanged;
     if (bounds == null || callback == null) return;
-    callback(
-      _toViewport(bounds, _zoom, _mapController.camera.center),
-    );
+    callback(_toViewport(bounds, _zoom, _mapController.camera.center));
   }
 
   List<VenueCluster> _clusters() {
@@ -244,8 +241,49 @@ class _VenueMapViewState extends State<VenueMapView> {
       return;
     }
     if (!widget.interactive) return;
-    final nextZoom = (_zoom + 1.8).clamp(4.0, 18.0);
-    _moveCamera(cluster.center, nextZoom);
+    _expandCluster(cluster);
+  }
+
+  /// Zoom until this group fills the view, so its venues split into pins.
+  void _expandCluster(VenueCluster cluster) {
+    final venues = cluster.venues;
+    var south = venues.first.latitude;
+    var north = south;
+    var west = venues.first.longitude;
+    var east = west;
+    for (var i = 1; i < venues.length; i++) {
+      final lat = venues[i].latitude;
+      final lng = venues[i].longitude;
+      if (lat < south) south = lat;
+      if (lat > north) north = lat;
+      if (lng < west) west = lng;
+      if (lng > east) east = lng;
+    }
+    const maxZoom = 17.0;
+    final tiny = (north - south) < 0.0008 && (east - west) < 0.0008;
+    if (tiny || _zoom >= maxZoom - 0.05) {
+      final next = (_zoom + 2).clamp(4.0, maxZoom);
+      if (next <= _zoom + 0.05) return;
+      _moveCamera(cluster.center, next);
+      return;
+    }
+    final fitted = _mapController.fitCamera(
+      CameraFit.bounds(
+        bounds: LatLngBounds(LatLng(south, west), LatLng(north, east)),
+        padding: const EdgeInsets.all(88),
+        maxZoom: maxZoom,
+      ),
+    );
+    final camera = _mapController.camera;
+    if (!fitted || (camera.zoom - _zoom).abs() < 0.35) {
+      _moveCamera(cluster.center, (_zoom + 2).clamp(4.0, maxZoom));
+      return;
+    }
+    setState(() {
+      _zoom = camera.zoom;
+      _visibleBounds = camera.visibleBounds;
+    });
+    _publishViewport();
   }
 
   Future<void> _goToMyLocation() async {
@@ -308,25 +346,18 @@ class _VenueMapViewState extends State<VenueMapView> {
                       '${cluster.count}',
           ),
           point: cluster.center,
-          width: cluster.isSingle ? (widget.showPriceMarkers ? 86 : 36) : 40,
-          height: cluster.isSingle ? (widget.showPriceMarkers ? 40 : 36) : 40,
-          alignment: .topCenter,
+          width: _MapPin.width,
+          height: _MapPin.height,
+          alignment: Alignment.bottomCenter,
           child: cluster.isSingle
-              ? (widget.showPriceMarkers
-                    ? _PriceMarker(
-                        label: MoneyFormat.pkr(cluster.first.priceFrom),
-                        selected:
-                            cluster.first.id == widget.selectedVenueId,
-                        onTap: openDirections
-                            ? _openDirections
-                            : () => _onClusterTap(cluster),
-                      )
-                    : _PinMarker(
-                        onTap: openDirections
-                            ? _openDirections
-                            : () => _onClusterTap(cluster),
-                      ))
-              : _ClusterMarker(
+              ? _SportPin(
+                  sport: cluster.first.sport,
+                  selected: cluster.first.id == widget.selectedVenueId,
+                  onTap: openDirections
+                      ? _openDirections
+                      : () => _onClusterTap(cluster),
+                )
+              : _CountPin(
                   count: cluster.count,
                   onTap: () => _onClusterTap(cluster),
                 ),
@@ -415,14 +446,12 @@ class VenueMapCard extends StatelessWidget {
     required this.venues,
     this.subtitle,
     this.height = 180,
-    this.showPriceMarkers = false,
   });
 
   final String title;
   final String? subtitle;
   final List<Venue> venues;
   final double height;
-  final bool showPriceMarkers;
 
   @override
   Widget build(BuildContext context) {
@@ -461,7 +490,6 @@ class VenueMapCard extends StatelessWidget {
             showControls: false,
             interactive: false,
             openDirectionsOnTap: true,
-            showPriceMarkers: showPriceMarkers,
             enableClustering: false,
             initialZoom: venues.length == 1 ? 14.5 : null,
             borderRadius: BorderRadius.circular(AppSizes.radiusLg),
@@ -472,154 +500,131 @@ class VenueMapCard extends StatelessWidget {
   }
 }
 
-class _ClusterMarker extends StatelessWidget {
-  const _ClusterMarker({required this.count, required this.onTap});
+class _SportPin extends StatelessWidget {
+  const _SportPin({
+    required this.sport,
+    required this.onTap,
+    this.selected = false,
+  });
+
+  final String sport;
+  final VoidCallback onTap;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final game = SportGame.match(sport);
+    return _MapPin(
+      color: game?.foreground ?? AppColors.primary,
+      selected: selected,
+      onTap: onTap,
+      child: Icon(game?.icon ?? Icons.sports, size: 20, color: Colors.white),
+    );
+  }
+}
+
+class _CountPin extends StatelessWidget {
+  const _CountPin({required this.count, required this.onTap});
 
   final int count;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    final label = count > 99 ? '99+' : '$count';
+    return _MapPin(
+      color: AppColors.primary,
       onTap: onTap,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: AppColors.primary,
-          shape: .circle,
-          border: Border.all(color: AppColors.accent, width: 2),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.shadow.withValues(alpha: 0.25),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: SizedBox(
-          width: 40,
-          height: 40,
-          child: Center(
-            child: Text(
-              '$count',
-              style: context.textTheme.labelLarge?.copyWith(
-                color: AppColors.accent,
-                fontWeight: .w800,
-                fontSize: 13,
-              ),
-            ),
-          ),
+      child: Text(
+        label,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w800,
+          fontSize: 15,
+          height: 1,
         ),
       ),
     );
   }
 }
 
-class _PriceMarker extends StatelessWidget {
-  const _PriceMarker({
-    required this.label,
+class _MapPin extends StatelessWidget {
+  const _MapPin({
+    required this.color,
     required this.onTap,
+    required this.child,
     this.selected = false,
   });
 
-  final String label;
+  static const width = 52.0;
+  static const height = 64.0;
+  static const inset = 3.0;
+  static const _glyphPadding = EdgeInsets.fromLTRB(3, 3, 3, 15);
+
+  final Color color;
   final VoidCallback onTap;
+  final Widget child;
   final bool selected;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Column(
-        mainAxisSize: .min,
-        children: [
-          Material(
-            color: selected ? AppColors.primary : AppColors.surface,
-            elevation: selected ? 6 : 4,
-            shadowColor: AppColors.shadow.withValues(alpha: 0.25),
-            borderRadius: BorderRadius.circular(AppSizes.radiusPill),
-            child: Padding(
-              padding: const .symmetric(horizontal: 8, vertical: 6),
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: .ellipsis,
-                style: context.textTheme.labelLarge?.copyWith(
-                  fontWeight: .w800,
-                  fontSize: 11,
-                  color: selected ? AppColors.accent : AppColors.text,
-                ),
-              ),
-            ),
-          ),
-          CustomPaint(
-            size: const Size(12, 8),
-            painter: _MarkerTipPainter(
-              color: selected ? AppColors.primary : AppColors.surface,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PinMarker extends StatelessWidget {
-  const _PinMarker({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: const DecoratedBox(
-        decoration: BoxDecoration(
-          color: AppColors.primary,
-          shape: .circle,
-          boxShadow: [
-            BoxShadow(
-              color: Color(0x330D1B14),
-              blurRadius: 8,
-              offset: Offset(0, 2),
-            ),
-          ],
-        ),
-        child: SizedBox(
-          width: 28,
-          height: 28,
-          child: Icon(Icons.stadium_rounded, size: 14, color: AppColors.accent),
+      child: CustomPaint(
+        painter: _PinPainter(color: color, selected: selected),
+        child: Padding(
+          padding: _glyphPadding,
+          child: Center(child: child),
         ),
       ),
     );
   }
 }
 
-class _MarkerTipPainter extends CustomPainter {
-  const _MarkerTipPainter({required this.color});
+class _PinPainter extends CustomPainter {
+  const _PinPainter({required this.color, required this.selected});
 
   final Color color;
+  final bool selected;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final path = ui.Path()
-      ..moveTo(0, 0)
-      ..lineTo(size.width / 2, size.height)
-      ..lineTo(size.width, 0)
-      ..close();
+    final path = _teardrop(size);
+    canvas.drawShadow(path, const Color(0x590D1B14), selected ? 6 : 3, false);
     canvas.drawPath(path, Paint()..color = color);
   }
 
+  /// One solid pin: round head, short point. Built once per size.
+  static final _paths = <int, ui.Path>{};
+
+  static ui.Path _teardrop(Size size) {
+    final key = Object.hash(size.width.round(), size.height.round());
+    final cached = _paths[key];
+    if (cached != null) return cached;
+    const inset = _MapPin.inset;
+    final radius = (size.width - inset * 2) / 2;
+    final cx = size.width / 2;
+    final cy = inset + radius;
+    final head = ui.Path()
+      ..addOval(Rect.fromCircle(center: Offset(cx, cy), radius: radius));
+    final tail = ui.Path()
+      ..moveTo(cx - radius * 0.46, cy + radius * 0.42)
+      ..lineTo(cx, size.height - 1)
+      ..lineTo(cx + radius * 0.46, cy + radius * 0.42)
+      ..close();
+    final path = ui.Path.combine(ui.PathOperation.union, head, tail);
+    if (_paths.length > 4) _paths.clear();
+    return _paths[key] = path;
+  }
+
   @override
-  bool shouldRepaint(covariant _MarkerTipPainter oldDelegate) =>
-      oldDelegate.color != color;
+  bool shouldRepaint(covariant _PinPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.selected != selected;
 }
 
 class _MapFab extends StatelessWidget {
-  const _MapFab({
-    required this.icon,
-    required this.onTap,
-    this.busy = false,
-  });
+  const _MapFab({required this.icon, required this.onTap, this.busy = false});
 
   final IconData icon;
   final VoidCallback onTap;

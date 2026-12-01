@@ -8,6 +8,7 @@ import '../../../core/consts/app_sizes.dart';
 import '../../../core/enums/app_loading.dart';
 import '../../../core/extensions/extensions.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/services/locator.dart';
 import '../../../core/utils/app_haptics.dart';
 import '../../../core/utils/venue_map_clustering.dart';
 import '../../../core/utils/venue_navigation.dart';
@@ -18,6 +19,7 @@ import '../../dashboard/widgets/app_bottom_nav.dart';
 import '../../home/model/sport_game.dart';
 import '../../home/model/venue.dart';
 import '../../home/widgets/court_filter_sheet.dart';
+import '../../profile/cubit/profile_cubit.dart';
 import '../cubit/explore_cubit.dart';
 import '../cubit/explore_state.dart';
 import '../model/explore_models.dart';
@@ -35,15 +37,22 @@ class ExploreScreen extends StatefulWidget {
 
 class _ExploreScreenState extends State<ExploreScreen> {
   late final PageController _pageController;
+  late final ProfileCubit _profileCubit;
   final _searchShrink = ValueNotifier<double>(0);
   var _ignoreTabSync = false;
   var _refreshing = false;
+  var _grid = true;
 
   @override
   void initState() {
     super.initState();
     final initialTab = context.read<ExploreCubit>().state.pageTab.index;
     _pageController = PageController(initialPage: initialTab);
+    _profileCubit = getIt<ProfileCubit>();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _profileCubit.isClosed) return;
+      _profileCubit.ensureSavedVenueIds();
+    });
   }
 
   @override
@@ -110,106 +119,113 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<ExploreCubit, ExploreState>(
-      listenWhen: (p, c) => p.pageTab != c.pageTab,
-      listener: (context, state) {
-        if (_ignoreTabSync) return;
-        _goToPage(state.pageTab.index, animate: false);
-      },
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        body: SafeArea(
-          bottom: false,
-          child: BlocBuilder<ExploreCubit, ExploreState>(
-            buildWhen: (p, c) =>
-                p.status != c.status ||
-                p.errorMessage != c.errorMessage ||
-                p.venues != c.venues ||
-                p.mapVenues != c.mapVenues ||
-                p.search != c.search ||
-                p.selectedSportId != c.selectedSportId ||
-                p.filter != c.filter ||
-                p.pageTab != c.pageTab ||
-                p.showBackToOrigin != c.showBackToOrigin ||
-                p.cameraFitNonce != c.cameraFitNonce,
-            builder: (context, state) {
-              final cubit = context.read<ExploreCubit>();
-              final venues = state.visibleVenues;
+    return BlocProvider.value(
+      value: _profileCubit,
+      child: BlocListener<ExploreCubit, ExploreState>(
+        listenWhen: (p, c) => p.pageTab != c.pageTab,
+        listener: (context, state) {
+          if (_ignoreTabSync) return;
+          _goToPage(state.pageTab.index, animate: false);
+        },
+        child: Scaffold(
+          backgroundColor: AppColors.background,
+          body: SafeArea(
+            bottom: false,
+            child: BlocBuilder<ExploreCubit, ExploreState>(
+              buildWhen: (p, c) =>
+                  p.status != c.status ||
+                  p.errorMessage != c.errorMessage ||
+                  p.venues != c.venues ||
+                  p.mapVenues != c.mapVenues ||
+                  p.search != c.search ||
+                  p.selectedSportId != c.selectedSportId ||
+                  p.filter != c.filter ||
+                  p.pageTab != c.pageTab ||
+                  p.showBackToOrigin != c.showBackToOrigin ||
+                  p.cameraFitNonce != c.cameraFitNonce,
+              builder: (context, state) {
+                final cubit = context.read<ExploreCubit>();
+                final venues = state.visibleVenues;
 
-              // Keep PageView mounted so PageController stays attached
-              // (Venues/Map taps during load must not crash).
-              return Stack(
-                children: [
-                  PageView(
-                    controller: _pageController,
-                    physics: const NeverScrollableScrollPhysics(),
-                    onPageChanged: (index) {
-                      cubit.setPageTab(ExplorePageTab.values[index]);
-                    },
-                    children: [
-                      _VenuesList(
-                        status: state.status,
-                        errorMessage: state.errorMessage,
-                        onRetry: cubit.load,
-                        venues: venues,
-                        onSearchShrink: _onSearchShrink,
-                        onRefresh: cubit.refresh,
-                        onBusy: (busy) {
-                          if (_refreshing == busy || !mounted) return;
-                          setState(() => _refreshing = busy);
-                        },
-                        onTap: (venue) => _openDetail(context, venue),
-                      ),
-                      Stack(
-                        children: [
-                          _LazyMapPage(
-                            active: state.pageTab == .map,
-                            status: state.status,
-                            venues: state.visibleMapVenues,
-                            focus: state.originFocus,
-                            viewport: state.mapViewport,
-                            cameraFitNonce: state.cameraFitNonce,
-                            showBackToOrigin: state.showBackToOrigin,
-                            backToOriginLabel: state.backToOriginLabel,
-                            onViewportChanged: cubit.onMapViewport,
-                            onBackToOrigin: cubit.returnToOrigin,
-                            onViewVenue: (venue) => _openDetail(context, venue),
-                          ),
-                          if (_refreshing)
-                            const Positioned(
-                              top: ExploreChromeMetrics.mapOverlayTop,
-                              left: 0,
-                              right: 0,
-                              child: LinearProgressIndicator(
-                                minHeight: 2,
-                                color: AppColors.primary,
-                                backgroundColor: AppColors.primarySoft,
-                              ),
+                // Keep PageView mounted so PageController stays attached
+                // (Venues/Map taps during load must not crash).
+                return Stack(
+                  children: [
+                    PageView(
+                      controller: _pageController,
+                      physics: const NeverScrollableScrollPhysics(),
+                      onPageChanged: (index) {
+                        cubit.setPageTab(ExplorePageTab.values[index]);
+                      },
+                      children: [
+                        _VenuesList(
+                          status: state.status,
+                          errorMessage: state.errorMessage,
+                          grid: _grid,
+                          onRetry: cubit.load,
+                          venues: venues,
+                          onSearchShrink: _onSearchShrink,
+                          onRefresh: cubit.refresh,
+                          onBusy: (busy) {
+                            if (_refreshing == busy || !mounted) return;
+                            setState(() => _refreshing = busy);
+                          },
+                          onTap: (venue) => _openDetail(context, venue),
+                        ),
+                        Stack(
+                          children: [
+                            _LazyMapPage(
+                              active: state.pageTab == .map,
+                              status: state.status,
+                              venues: state.visibleMapVenues,
+                              focus: state.originFocus,
+                              viewport: state.mapViewport,
+                              cameraFitNonce: state.cameraFitNonce,
+                              showBackToOrigin: state.showBackToOrigin,
+                              backToOriginLabel: state.backToOriginLabel,
+                              onViewportChanged: cubit.onMapViewport,
+                              onBackToOrigin: cubit.returnToOrigin,
+                              onViewVenue: (venue) =>
+                                  _openDetail(context, venue),
                             ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  ValueListenableBuilder<double>(
-                    valueListenable: _searchShrink,
-                    builder: (context, shrink, _) {
-                      return ExplorePinnedChrome(
-                        shrinkOffset: state.pageTab == .map ? 0 : shrink,
-                        search: state.search,
-                        pageTab: state.pageTab,
-                        filterCount: state.filter.activeCount,
-                        onSearchTap: _openSearch,
-                        onFilterTap: () => _openFilter(cubit),
-                        onPageTabChanged: (tab) => _onPageTab(cubit, tab),
-                        onClearSearch: state.search.hasLocation
-                            ? cubit.clearPlace
-                            : null,
-                      );
-                    },
-                  ),
-                ],
-              );
-            },
+                            if (_refreshing)
+                              const Positioned(
+                                top: ExploreChromeMetrics.mapOverlayTop,
+                                left: 0,
+                                right: 0,
+                                child: LinearProgressIndicator(
+                                  minHeight: 2,
+                                  color: AppColors.primary,
+                                  backgroundColor: AppColors.primarySoft,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    ValueListenableBuilder<double>(
+                      valueListenable: _searchShrink,
+                      builder: (context, shrink, _) {
+                        return ExplorePinnedChrome(
+                          shrinkOffset: state.pageTab == .map ? 0 : shrink,
+                          search: state.search,
+                          pageTab: state.pageTab,
+                          filterCount: state.filter.activeCount,
+                          grid: _grid,
+                          onSearchTap: _openSearch,
+                          onFilterTap: () => _openFilter(cubit),
+                          onToggleLayout: () => setState(() => _grid = !_grid),
+                          onPageTabChanged: (tab) => _onPageTab(cubit, tab),
+                          onClearSearch: state.search.hasLocation
+                              ? cubit.clearPlace
+                              : null,
+                        );
+                      },
+                    ),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -328,6 +344,7 @@ class _VenuesList extends StatelessWidget {
     required this.status,
     required this.errorMessage,
     required this.onRetry,
+    required this.grid,
     required this.venues,
     required this.onSearchShrink,
     required this.onTap,
@@ -338,6 +355,7 @@ class _VenuesList extends StatelessWidget {
   final AppLoading status;
   final String errorMessage;
   final Future<void> Function() onRetry;
+  final bool grid;
   final List<Venue> venues;
   final ValueChanged<double> onSearchShrink;
   final ValueChanged<Venue> onTap;
@@ -368,9 +386,11 @@ class _VenuesList extends StatelessWidget {
               if (waiting && venues.isEmpty)
                 SliverFillRemaining(
                   hasScrollBody: false,
-                  child: const ExploreVenueTileShimmerList().paddingSymmetric(
-                    horizontal: AppSizes.pagePadding,
-                  ),
+                  child:
+                      (grid
+                              ? const ExploreVenueGridShimmer()
+                              : const ExploreVenueTileShimmerList())
+                          .paddingSymmetric(horizontal: AppSizes.pagePadding),
                 )
               else if (status.isError && venues.isEmpty)
                 SliverFillRemaining(
@@ -420,25 +440,49 @@ class _VenuesList extends StatelessWidget {
                     AppSizes.pagePadding,
                     110,
                   ),
-                  sliver: SliverFixedExtentList(
-                    itemExtent: 130,
-                    delegate: SliverChildBuilderDelegate((context, index) {
-                      final venue = venues[index];
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: SizedBox(
-                          height: 118,
-                          child: RepaintBoundary(
-                            child: ExploreVenueTile(
+                  sliver: grid
+                      ? SliverGrid(
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                mainAxisSpacing: 12,
+                                crossAxisSpacing: 12,
+                                childAspectRatio: 0.64,
+                              ),
+                          delegate: SliverChildBuilderDelegate((
+                            context,
+                            index,
+                          ) {
+                            final venue = venues[index];
+                            return ExploreVenueGridCard(
                               key: ValueKey(venue.id),
                               venue: venue,
                               onTap: () => onTap(venue),
-                            ),
-                          ),
+                            );
+                          }, childCount: venues.length),
+                        )
+                      : SliverFixedExtentList(
+                          itemExtent:
+                              MediaQuery.sizeOf(context).height * 0.5 +
+                              ExploreVenueTile.factsHeight +
+                              16,
+                          delegate: SliverChildBuilderDelegate((
+                            context,
+                            index,
+                          ) {
+                            final venue = venues[index];
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 16),
+                              child: RepaintBoundary(
+                                child: ExploreVenueTile(
+                                  key: ValueKey(venue.id),
+                                  venue: venue,
+                                  onTap: () => onTap(venue),
+                                ),
+                              ),
+                            );
+                          }, childCount: venues.length),
                         ),
-                      );
-                    }, childCount: venues.length),
-                  ),
                 ),
             ],
           ),

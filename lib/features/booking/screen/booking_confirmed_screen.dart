@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/consts/app_colors.dart';
 import '../../../core/consts/app_sizes.dart';
@@ -11,6 +12,7 @@ import '../../../core/router/app_router.dart';
 import '../../../core/services/in_app_review_service.dart';
 import '../../../core/services/locator.dart';
 import '../../../core/utils/app_haptics.dart';
+import '../../../core/utils/map_directions.dart';
 import '../../../core/utils/money_format.dart';
 import '../../conversations/conversation_navigation.dart';
 import '../../../core/widgets/app_button.dart';
@@ -139,48 +141,34 @@ class _BookingConfirmedScreenState extends State<BookingConfirmedScreen> {
                           children: [
                             Row(
                               children: [
-                                _GhostAction(
-                                  label: 'Add to calendar',
-                                  icon: Icons.event_outlined,
-                                  onPressed: () => AppHaptics.selection(),
-                                ).expand(),
-                                10.w,
-                                _GhostAction(
-                                  label: 'Get directions',
-                                  icon: Icons.directions_outlined,
-                                  onPressed: () => AppHaptics.selection(),
-                                ).expand(),
+                                _IconAction(
+                                  label: 'Calendar',
+                                  icon: Icons.event_rounded,
+                                  onPressed: () =>
+                                      _addToCalendar(context, state),
+                                ),
+                                _IconAction(
+                                  label: 'Directions',
+                                  icon: Icons.near_me_rounded,
+                                  onPressed: () =>
+                                      _openDirections(context, state),
+                                ),
+                                if (confirmation != null)
+                                  _IconAction(
+                                    label: 'Chat',
+                                    icon: Icons.chat_bubble_outline_rounded,
+                                    onPressed: () {
+                                      AppHaptics.selection();
+                                      ConversationNavigation.openArenaChat(
+                                        context,
+                                        venueId: confirmation.venueId,
+                                        bookingId: confirmation.id,
+                                      );
+                                    },
+                                  ),
                               ],
                             ),
-                            if (confirmation != null) ...[
-                              10.h,
-                              AppButton.outlined(
-                                label: 'Chat with arena',
-                                icon: Icons.chat_bubble_outline_rounded,
-                                backgroundColor: const Color(0x00000000),
-                                foregroundColor: AppColors.onPrimary,
-                                side: BorderSide(
-                                  color: AppColors.onPrimary.withValues(
-                                    alpha: 0.55,
-                                  ),
-                                  width: 1.5,
-                                ),
-                                textStyle: const TextStyle(
-                                  color: AppColors.onPrimary,
-                                  fontWeight: .w800,
-                                  fontSize: 16,
-                                ),
-                                onPressed: () {
-                                  AppHaptics.selection();
-                                  ConversationNavigation.openArenaChat(
-                                    context,
-                                    venueId: confirmation.venueId,
-                                    bookingId: confirmation.id,
-                                  );
-                                },
-                              ),
-                            ],
-                            10.h,
+                            16.h,
                             AppButton(
                               label: 'Back to home',
                               showArrow: false,
@@ -206,8 +194,8 @@ class _BookingConfirmedScreenState extends State<BookingConfirmedScreen> {
   }
 }
 
-class _GhostAction extends StatelessWidget {
-  const _GhostAction({
+class _IconAction extends StatelessWidget {
+  const _IconAction({
     required this.label,
     required this.icon,
     required this.onPressed,
@@ -219,40 +207,100 @@ class _GhostAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return OutlinedButton(
-      onPressed: onPressed,
-      style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.onPrimary,
-        backgroundColor: const Color(0x00000000),
-        // Size(0, 52), not Size.fromHeight (which is infinite width —
-        // the same trap fixed in AppButton).
-        minimumSize: const Size(0, 52),
-        side: BorderSide(
-          color: AppColors.onPrimary.withValues(alpha: 0.55),
-          width: 1.5,
-        ),
-        shape: const StadiumBorder(),
-      ),
-      child: Row(
-        mainAxisAlignment: .center,
-        children: [
-          Icon(icon, size: 18, color: AppColors.onPrimary),
-          8.w,
-          Flexible(
-            child: Text(
-              label,
-              overflow: .ellipsis,
-              style: context.textTheme.labelLarge?.copyWith(
-                color: AppColors.onPrimary,
-                fontWeight: .w700,
-                fontSize: 14,
+    return Expanded(
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const .symmetric(vertical: 6),
+          child: Column(
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AppColors.onPrimary.withValues(alpha: 0.1),
+                  shape: .circle,
+                  border: Border.all(
+                    color: AppColors.onPrimary.withValues(alpha: 0.28),
+                  ),
+                ),
+                child: SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: Icon(icon, color: AppColors.onPrimary, size: 22),
+                ),
               ),
-            ),
+              8.h,
+              Text(
+                label,
+                maxLines: 1,
+                style: context.textTheme.labelMedium?.copyWith(
+                  color: AppColors.onPrimary,
+                  fontWeight: .w700,
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
+}
+
+Future<void> _addToCalendar(BuildContext context, BookingState state) async {
+  AppHaptics.selection();
+  final confirmation = state.confirmation;
+  if (confirmation == null) return;
+  final day = DateTime.tryParse(
+    confirmation.date.length >= 10
+        ? confirmation.date.substring(0, 10)
+        : confirmation.date,
+  );
+  if (day == null) return;
+  final start = DateTime(
+    day.year,
+    day.month,
+    day.day,
+    confirmation.startMinutes ~/ 60,
+    confirmation.startMinutes % 60,
+  );
+  final end = DateTime(
+    day.year,
+    day.month,
+    day.day,
+    confirmation.endMinutes ~/ 60,
+    confirmation.endMinutes % 60,
+  );
+  String stamp(DateTime value) {
+    String two(int number) => number.toString().padLeft(2, '0');
+    return '${value.year}${two(value.month)}${two(value.day)}'
+        'T${two(value.hour)}${two(value.minute)}00';
+  }
+
+  final uri = Uri.https('calendar.google.com', '/calendar/render', {
+    'action': 'TEMPLATE',
+    'text': confirmation.venueName,
+    'dates': '${stamp(start)}/${stamp(end)}',
+    'location': confirmation.location,
+    'details': '${confirmation.sport} · ${confirmation.courtLabel}',
+  });
+  final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+  if (!opened && context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Could not open the calendar')),
+    );
+  }
+}
+
+Future<void> _openDirections(BuildContext context, BookingState state) async {
+  AppHaptics.selection();
+  final venue = state.venue;
+  if (venue != null && venue.hasCoordinates) {
+    await MapDirections.openVenue(venue);
+    return;
+  }
+  final place = state.confirmation?.location.trim() ?? '';
+  if (place.isEmpty) return;
+  await MapDirections.openQuery(place);
 }
 
 class _GlowCircle extends StatelessWidget {

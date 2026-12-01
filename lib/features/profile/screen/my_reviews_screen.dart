@@ -48,31 +48,36 @@ class _MyReviewsScreenState extends State<MyReviewsScreen> {
             onRetry: cubit.loadReviews,
             loading: const MyReviewsShimmer(),
             child: state.reviews.isEmpty
-                ? ListView(
-                    padding: const .fromLTRB(20, 48, 20, 28),
-                    children: [
-                      const Icon(
-                        Icons.rate_review_outlined,
-                        size: 48,
-                        color: AppColors.primary,
-                      ).center(),
-                      16.h,
-                      Text(
-                        'No reviews yet',
-                        textAlign: .center,
-                        style: context.textTheme.headlineMedium?.copyWith(
-                          fontSize: 20,
-                        ),
+                ? Center(
+                    child: Padding(
+                      padding: const .symmetric(horizontal: 32),
+                      child: Column(
+                        mainAxisSize: .min,
+                        children: [
+                          const Icon(
+                            Icons.rate_review_outlined,
+                            size: 48,
+                            color: AppColors.primary,
+                          ),
+                          16.h,
+                          Text(
+                            'No reviews yet',
+                            textAlign: .center,
+                            style: context.textTheme.headlineMedium?.copyWith(
+                              fontSize: 20,
+                            ),
+                          ),
+                          8.h,
+                          Text(
+                            'After you play, rate the venue so other players know what to expect.',
+                            textAlign: .center,
+                            style: context.textTheme.bodyMedium?.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
                       ),
-                      8.h,
-                      Text(
-                        'After you play, rate the venue so other players know what to expect.',
-                        textAlign: .center,
-                        style: context.textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
+                    ),
                   )
                 : ListView.separated(
                     padding: const .fromLTRB(20, 8, 20, 28),

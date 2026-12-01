@@ -16,6 +16,9 @@ class AppTextField extends StatelessWidget {
     this.onChanged,
     this.validator,
     this.autovalidateMode = .onUserInteraction,
+    this.readOnly = false,
+    this.maxLines = 1,
+    this.suffixIcon,
   });
 
   final String label;
@@ -28,6 +31,9 @@ class AppTextField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final FormFieldValidator<String>? validator;
   final AutovalidateMode autovalidateMode;
+  final bool readOnly;
+  final int maxLines;
+  final Widget? suffixIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +50,8 @@ class AppTextField extends StatelessWidget {
         6.h,
         TextFormField(
           controller: controller,
+          readOnly: readOnly,
+          maxLines: maxLines,
           obscureText: obscureText,
           keyboardType: keyboardType,
           onChanged: onChanged,
@@ -53,18 +61,23 @@ class AppTextField extends StatelessWidget {
           decoration: InputDecoration(
             hintText: hint,
             errorMaxLines: 2,
-            prefixIcon: Icon(icon, color: AppColors.textSecondary, size: 20),
-            suffixIcon: onToggleObscure == null
+            alignLabelWithHint: maxLines > 1,
+            prefixIcon: icon == null
                 ? null
-                : IconButton(
-                    onPressed: onToggleObscure,
-                    icon: Icon(
-                      obscureText
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                      color: AppColors.textBody,
-                    ),
-                  ),
+                : Icon(icon, color: AppColors.textSecondary, size: 20),
+            suffixIcon:
+                suffixIcon ??
+                (onToggleObscure == null
+                    ? null
+                    : IconButton(
+                        onPressed: onToggleObscure,
+                        icon: Icon(
+                          obscureText
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                          color: AppColors.textBody,
+                        ),
+                      )),
           ),
         ),
       ],

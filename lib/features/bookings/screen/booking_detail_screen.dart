@@ -27,7 +27,6 @@ import '../cubit/bookings_cubit.dart';
 import '../cubit/bookings_state.dart';
 import '../model/user_booking.dart';
 import '../widgets/booking_cancel_dialog.dart';
-import '../widgets/booking_reschedule_sheet.dart';
 import '../widgets/booking_status_chip.dart';
 
 class BookingDetailScreen extends StatelessWidget {
@@ -47,37 +46,6 @@ class BookingDetailScreen extends StatelessWidget {
       context,
       booking.toVenue(),
       preselectedCourtId: booking.courtId.isEmpty ? null : booking.courtId,
-    );
-  }
-
-  Future<void> _reschedule(BuildContext context, UserBooking booking) async {
-    final result = await showBookingRescheduleSheet(context, booking: booking);
-    if (result == null || !context.mounted) return;
-    AppLoader.instance.show(
-      context,
-      title: 'Sending request',
-      text: AppStrings.pleaseWait,
-    );
-    var ok = false;
-    try {
-      ok = await context.read<BookingsCubit>().requestReschedule(
-        bookingId: booking.id,
-        date: result.date,
-        startMinutes: result.startMinutes,
-      );
-    } finally {
-      AppLoader.instance.hide();
-    }
-    if (!context.mounted) return;
-    if (ok) {
-      _toast(context, 'Reschedule request sent to ${booking.venueName}');
-      return;
-    }
-    final message = context.read<BookingsCubit>().state.errorMessage;
-    await showAppErrorDialog(
-      context,
-      title: 'Could not reschedule',
-      message: message.isEmpty ? 'Could not send reschedule request' : message,
     );
   }
 
@@ -293,7 +261,6 @@ class BookingDetailScreen extends StatelessWidget {
                       );
                     },
                     onUpdate: () => _update(context, live),
-                    onReschedule: () => _reschedule(context, live),
                     onCancel: () => _cancel(context, live),
                   ),
                 ],
@@ -506,7 +473,6 @@ class _BottomBar extends StatelessWidget {
     required this.enabled,
     required this.onChat,
     required this.onUpdate,
-    required this.onReschedule,
     required this.onCancel,
   });
 
@@ -514,7 +480,6 @@ class _BottomBar extends StatelessWidget {
   final bool enabled;
   final VoidCallback onChat;
   final VoidCallback onUpdate;
-  final VoidCallback onReschedule;
   final VoidCallback onCancel;
 
   @override
@@ -525,19 +490,13 @@ class _BottomBar extends StatelessWidget {
         label: 'Chat',
         onTap: enabled ? onChat : null,
       ),
-      if (booking.canModify) ...[
-        _ManageAction(
-          icon: Icons.event_repeat_rounded,
-          label: 'Reschedule',
-          onTap: enabled ? onReschedule : null,
-        ),
+      if (booking.canModify)
         _ManageAction(
           icon: Icons.close_rounded,
           label: 'Cancel',
           foreground: AppColors.error,
           onTap: enabled ? onCancel : null,
         ),
-      ],
     ];
 
     return DecoratedBox(
