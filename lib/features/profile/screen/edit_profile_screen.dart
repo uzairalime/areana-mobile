@@ -86,6 +86,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       FocusManager.instance.primaryFocus?.unfocus();
                       cubit.saveProfile(
                         phone: _country.compose(cubit.phoneController.text),
+                        photoPath: _localPhotoPath,
                       );
                     },
                   ),

@@ -31,6 +31,29 @@ class ProfileClient {
     }
   }
 
+  /// POST /users/me/avatar. The file field is `image`.
+  Future<ApiResult<String>> uploadAvatar(String imagePath) async {
+    try {
+      final response = await _dio.post<dynamic>(
+        ApiEndpoints.usersMeAvatar,
+        data: FormData.fromMap({
+          'image': await MultipartFile.fromFile(
+            imagePath,
+            filename: 'avatar.jpg',
+          ),
+        }),
+      );
+      final map = response.data;
+      final url = map is Map ? map['avatarUrl']?.toString().trim() ?? '' : '';
+      if (url.isEmpty) {
+        return const ApiError(message: 'Photo was not saved');
+      }
+      return ApiSuccess(url, statusCode: response.statusCode);
+    } on DioException catch (error) {
+      return ApiError.fromDio(error);
+    }
+  }
+
   /// PATCH /users/me. Only name/phone/city exist on the server;
   /// blank strings are ignored by the server, so they are omitted.
   /// (Password auth does not exist — players sign in with email OTP.)

@@ -194,6 +194,8 @@ old Messages/Chat feature, which was deleted.
 ## Profile / referrals / notifications (authenticated)
 
 - `GET users/me`, `PATCH users/me` (name / phone / city only),
+  `POST users/me/avatar` (multipart field `image`),
+  `DELETE users/me/avatar`,
   `DELETE users/me` (anonymises the account in place).
 - `GET users/me/device-tokens` (+ POST / DELETE by id) — FCM device
   tokens. The FCM service itself is unchanged by the API migration.

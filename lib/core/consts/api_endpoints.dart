@@ -84,6 +84,7 @@ class ApiEndpoints {
   // Profile / referrals / notifications (authenticated).
   static const String supportTickets = 'support-tickets';
   static const String usersMe = 'users/me';
+  static const String usersMeAvatar = 'users/me/avatar';
   static const String usersMeDeviceTokens = 'users/me/device-tokens';
   static String usersMeDeviceToken(String id) => 'users/me/device-tokens/$id';
   static const String referralsMe = 'referrals/me';

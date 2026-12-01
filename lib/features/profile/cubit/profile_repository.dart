@@ -33,15 +33,30 @@ class ProfileRepository {
     String? phone,
     String? email,
     String? avatarUrl,
+    String? avatarPath,
     String? city,
     List<String>? favouriteSports,
     String? languageCode,
     String? paymentPreference,
     bool? twoStepEnabled,
   }) async {
-    // PATCH /users/me accepts only name/phone/city. The remaining
-    // fields have no server endpoint and stay local-only on the
-    // session user; they are never sent to the server.
+    // PATCH /users/me accepts only name/phone/city. Photo is a
+    // separate POST /users/me/avatar. Language, payment, and sports
+    // stay local-only on the session user.
+    final photo = avatarPath?.trim() ?? '';
+    String? uploadedAvatar;
+    if (photo.isNotEmpty) {
+      final uploaded = await _client.uploadAvatar(photo);
+      final url = uploaded.dataOrNull;
+      if (url == null) {
+        final error = uploaded.errorOrNull;
+        return ApiError(
+          message: error?.message ?? 'Photo was not saved',
+          statusCode: error?.statusCode,
+        );
+      }
+      uploadedAvatar = url;
+    }
     final body = <String, dynamic>{
       if (name != null && name.trim().isNotEmpty) 'name': name.trim(),
       if (phone != null && phone.trim().isNotEmpty) 'phone': phone.trim(),
@@ -60,6 +75,7 @@ class ProfileRepository {
     final user = result.dataOrNull;
     if (user != null) {
       final merged = user.copyWith(
+        avatarUrl: uploadedAvatar ?? avatarUrl,
         languageCode: languageCode,
         paymentPreference: paymentPreference,
         twoStepEnabled: twoStepEnabled,

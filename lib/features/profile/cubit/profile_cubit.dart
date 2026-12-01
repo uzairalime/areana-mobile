@@ -92,7 +92,7 @@ class ProfileCubit extends Cubit<ProfileState> {
     );
   }
 
-  Future<void> saveProfile({String? phone}) async {
+  Future<void> saveProfile({String? phone, String? photoPath}) async {
     if (!(formKey.currentState?.validate() ?? false)) return;
     emit(state.copyWith(saveStatus: AppLoading.loading, errorMessage: ''));
     final result = await _repository.updateProfile(
@@ -100,6 +100,7 @@ class ProfileCubit extends Cubit<ProfileState> {
       phone: (phone ?? phoneController.text).trim(),
       city: cityController.text.trim(),
       favouriteSports: state.selectedSports,
+      avatarPath: photoPath,
     );
     if (isClosed) return;
     result.when(

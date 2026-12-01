@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../consts/app_colors.dart';
+import '../media_slider/muted_loop_video.dart';
 import '../utils/name_initials.dart';
 
 class ProfileAvatar extends StatelessWidget {
@@ -36,7 +37,7 @@ class ProfileAvatar extends StatelessWidget {
         child: ClipOval(
           child: _hasImage
               ? Image.network(
-                  url!.trim(),
+                  resolveMediaUrl(url!),
                   width: size,
                   height: size,
                   fit: .cover,
