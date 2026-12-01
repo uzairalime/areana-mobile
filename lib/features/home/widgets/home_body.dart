@@ -13,6 +13,7 @@ import '../../../core/services/session_state.dart';
 import '../../../core/utils/app_haptics.dart';
 import '../../../core/utils/venue_navigation.dart';
 import '../../profile/cubit/profile_cubit.dart';
+import '../../profile/venue_favorite.dart';
 import '../../profile/cubit/profile_state.dart';
 import '../cubit/home_cubit.dart';
 import '../cubit/home_state.dart';
@@ -68,13 +69,8 @@ class _HomeBodyState extends State<HomeBody> {
     WidgetsBinding.instance.ensureVisualUpdate();
   }
 
-  Future<void> _onFavorite(BuildContext context, Venue venue) async {
-    final session = context.read<SessionCubit>().state;
-    if (!session.isAuthenticated) {
-      context.push(AppRoutes.login);
-      return;
-    }
-    await context.read<ProfileCubit>().toggleSavedVenue(venue.id);
+  Future<void> _onFavorite(BuildContext context, Venue venue) {
+    return onVenueFavoriteTap(context, venue.id);
   }
 
   @override
@@ -107,149 +103,153 @@ class _HomeBodyState extends State<HomeBody> {
               onRefresh: cubit.refresh,
               builder: (context, scrollController) {
                 return ScrollHideBottomNav(
-              child: CustomScrollView(
-                controller: scrollController,
-                physics: const BouncingScrollPhysics(
-                  parent: AlwaysScrollableScrollPhysics(),
-                ),
-                slivers: [
-                  SliverPersistentHeader(
-                    pinned: true,
-                    delegate: HomeChromeDelegate(
-                      topInset: MediaQuery.paddingOf(context).top,
-                      onAvatarTap: widget.onAvatarTap,
-                      onMessages: widget.onMessages,
-                      onNotifications: widget.onNotifications,
-                      onSearchTap: () {
-                        AppHaptics.selection();
-                        context.push(AppRoutes.search);
-                      },
-                      filterCount: state.filter.activeCount,
-                      onFilter: () async {
-                        final catalog = state.sports
-                            .where((sport) => !sport.isAll)
-                            .toList();
-                        final next = await showCourtFilterSheet(
-                          context,
-                          initial: state.filter,
-                          sports: catalog.isEmpty
-                              ? SportGame.defaults
-                                    .where((sport) => !sport.isAll)
-                                    .toList()
-                              : catalog,
-                        );
-                        if (next == null || !context.mounted) return;
-                        await cubit.applyFilter(next);
-                      },
+                  child: CustomScrollView(
+                    controller: scrollController,
+                    physics: const BouncingScrollPhysics(
+                      parent: AlwaysScrollableScrollPhysics(),
                     ),
-                  ),
-                  if (state.status.isLoading)
-                    const SliverPadding(
-                      padding: .fromLTRB(
-                        AppSizes.pagePadding,
-                        AppSizes.spaceLg,
-                        AppSizes.pagePadding,
-                        110,
-                      ),
-                      sliver: SliverToBoxAdapter(child: VenueCardShimmerList()),
-                    )
-                  else if (state.status.isError)
-                    SliverPadding(
-                      padding: const .fromLTRB(
-                        AppSizes.pagePadding,
-                        AppSizes.spaceLg,
-                        AppSizes.pagePadding,
-                        110,
-                      ),
-                      sliver: SliverToBoxAdapter(
-                        child: Column(
-                          children: [
-                            Text(
-                              state.errorMessage,
-                              textAlign: .center,
-                              style: context.textTheme.bodyMedium?.copyWith(
-                                color: AppColors.error,
-                              ),
-                            ),
-                            12.h,
-                            TextButton(
-                              onPressed: cubit.load,
-                              child: const Text('Retry'),
-                            ),
-                          ],
+                    slivers: [
+                      SliverPersistentHeader(
+                        pinned: true,
+                        delegate: HomeChromeDelegate(
+                          topInset: MediaQuery.paddingOf(context).top,
+                          onAvatarTap: widget.onAvatarTap,
+                          onMessages: widget.onMessages,
+                          onNotifications: widget.onNotifications,
+                          onSearchTap: () {
+                            AppHaptics.selection();
+                            context.push(AppRoutes.search);
+                          },
+                          filterCount: state.filter.activeCount,
+                          onFilter: () async {
+                            final catalog = state.sports
+                                .where((sport) => !sport.isAll)
+                                .toList();
+                            final next = await showCourtFilterSheet(
+                              context,
+                              initial: state.filter,
+                              sports: catalog.isEmpty
+                                  ? SportGame.defaults
+                                        .where((sport) => !sport.isAll)
+                                        .toList()
+                                  : catalog,
+                            );
+                            if (next == null || !context.mounted) return;
+                            await cubit.applyFilter(next);
+                          },
                         ),
                       ),
-                    )
-                  else ...[
-                    SliverPadding(
-                      padding: const .fromLTRB(
-                        AppSizes.pagePadding,
-                        AppSizes.spaceLg,
-                        AppSizes.pagePadding,
-                        0,
-                      ),
-                      sliver: SliverToBoxAdapter(
-                        child: HomeNearMeSection(venues: state.venues),
-                      ),
-                    ),
-                    SliverPadding(
-                      padding: const .fromLTRB(
-                        AppSizes.pagePadding,
-                        AppSizes.spaceLg,
-                        AppSizes.pagePadding,
-                        10,
-                      ),
-                      sliver: SliverToBoxAdapter(
-                        child: Text(
-                          'Popular venues',
-                          style: context.textTheme.titleMedium?.copyWith(
-                            fontWeight: .w800,
+                      if (state.status.isLoading)
+                        const SliverPadding(
+                          padding: .fromLTRB(
+                            AppSizes.pagePadding,
+                            AppSizes.spaceLg,
+                            AppSizes.pagePadding,
+                            110,
+                          ),
+                          sliver: SliverToBoxAdapter(
+                            child: VenueCardShimmerList(),
+                          ),
+                        )
+                      else if (state.status.isError)
+                        SliverPadding(
+                          padding: const .fromLTRB(
+                            AppSizes.pagePadding,
+                            AppSizes.spaceLg,
+                            AppSizes.pagePadding,
+                            110,
+                          ),
+                          sliver: SliverToBoxAdapter(
+                            child: Column(
+                              children: [
+                                Text(
+                                  state.errorMessage,
+                                  textAlign: .center,
+                                  style: context.textTheme.bodyMedium?.copyWith(
+                                    color: AppColors.error,
+                                  ),
+                                ),
+                                12.h,
+                                TextButton(
+                                  onPressed: cubit.load,
+                                  child: const Text('Retry'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      else ...[
+                        SliverPadding(
+                          padding: const .fromLTRB(
+                            AppSizes.pagePadding,
+                            AppSizes.spaceLg,
+                            AppSizes.pagePadding,
+                            0,
+                          ),
+                          sliver: SliverToBoxAdapter(
+                            child: HomeNearMeSection(venues: state.venues),
                           ),
                         ),
-                      ),
-                    ),
-                    SliverPadding(
-                      padding: const .fromLTRB(
-                        AppSizes.pagePadding,
-                        0,
-                        AppSizes.pagePadding,
-                        110,
-                      ),
-                      sliver: SliverList.separated(
-                        itemCount:
-                            state.venues.length + (state.hasMore ? 1 : 0),
-                        separatorBuilder: (_, _) => AppSizes.spaceMd.h,
-                        itemBuilder: (context, index) {
-                          if (index >= state.venues.length) {
-                            return PaginationLoader(
-                              pageKey: state.page,
-                              enabled: !state.isLoadingMore,
-                              errorMessage: state.errorMessage,
-                              onLoadMore: cubit.loadMore,
-                            );
-                          }
-                          final venue = state.venues[index];
-                          return BlocBuilder<ProfileCubit, ProfileState>(
-                            buildWhen: (p, c) =>
-                                p.isVenueSaved(venue.id) !=
-                                c.isVenueSaved(venue.id),
-                            builder: (context, profile) {
-                              return VenueCard(
-                                venue: venue,
-                                isFavorite: profile.isVenueSaved(venue.id),
-                                onFavoriteTap: () =>
-                                    _onFavorite(context, venue),
-                                onOpen: () =>
-                                    VenueNavigation.openDetail(context, venue),
+                        SliverPadding(
+                          padding: const .fromLTRB(
+                            AppSizes.pagePadding,
+                            AppSizes.spaceLg,
+                            AppSizes.pagePadding,
+                            10,
+                          ),
+                          sliver: SliverToBoxAdapter(
+                            child: Text(
+                              'Popular venues',
+                              style: context.textTheme.titleMedium?.copyWith(
+                                fontWeight: .w800,
+                              ),
+                            ),
+                          ),
+                        ),
+                        SliverPadding(
+                          padding: const .fromLTRB(
+                            AppSizes.pagePadding,
+                            0,
+                            AppSizes.pagePadding,
+                            110,
+                          ),
+                          sliver: SliverList.separated(
+                            itemCount:
+                                state.venues.length + (state.hasMore ? 1 : 0),
+                            separatorBuilder: (_, _) => AppSizes.spaceMd.h,
+                            itemBuilder: (context, index) {
+                              if (index >= state.venues.length) {
+                                return PaginationLoader(
+                                  pageKey: state.page,
+                                  enabled: !state.isLoadingMore,
+                                  errorMessage: state.errorMessage,
+                                  onLoadMore: cubit.loadMore,
+                                );
+                              }
+                              final venue = state.venues[index];
+                              return BlocBuilder<ProfileCubit, ProfileState>(
+                                buildWhen: (p, c) =>
+                                    p.isVenueSaved(venue.id) !=
+                                    c.isVenueSaved(venue.id),
+                                builder: (context, profile) {
+                                  return VenueCard(
+                                    venue: venue,
+                                    isFavorite: profile.isVenueSaved(venue.id),
+                                    onFavoriteTap: () =>
+                                        _onFavorite(context, venue),
+                                    onOpen: () => VenueNavigation.openDetail(
+                                      context,
+                                      venue,
+                                    ),
+                                  );
+                                },
                               );
                             },
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ],
-              ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 );
               },
             );

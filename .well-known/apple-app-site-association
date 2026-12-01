@@ -1,0 +1,36 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": [
+          "DP6VMSYWY3.com.zorixsolutions.arana",
+          "DP6VMSYWY3.com.zorixsolutions.arana.dev"
+        ],
+        "components": [
+          { "/": "/venues/*" },
+          { "/": "/messages/*" },
+          { "/": "/chat/*" },
+          { "/": "/notifications/*" },
+          { "/": "/bookings" },
+          { "/": "/bookings/*" },
+          { "/": "/home" },
+          { "/": "/home/*" }
+        ]
+      },
+      {
+        "appID": "DP6VMSYWY3.com.zorixsolutions.arana",
+        "paths": [
+          "/venues/*",
+          "/messages/*",
+          "/chat/*",
+          "/notifications/*",
+          "/bookings",
+          "/bookings/*",
+          "/home",
+          "/home/*"
+        ]
+      }
+    ]
+  }
+}

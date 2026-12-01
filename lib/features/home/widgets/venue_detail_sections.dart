@@ -1,19 +1,17 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/consts/app_colors.dart';
 import '../../../core/consts/app_sizes.dart';
 import '../../../core/extensions/extensions.dart';
 import '../../../core/media_slider/cache_image.dart';
-import '../../../core/router/app_router.dart';
-import '../../../core/services/session_cubit.dart';
 import '../../../core/utils/app_haptics.dart';
 import '../../../core/utils/money_format.dart';
 import '../../../core/utils/venue_navigation.dart';
 import '../../../core/widgets/rating_star.dart';
 import '../../profile/cubit/profile_cubit.dart';
 import '../../profile/cubit/profile_state.dart';
+import '../../profile/venue_favorite.dart';
 import '../../booking/widgets/court_hero_canvas.dart';
 import '../../profile/model/legal_doc.dart';
 import '../model/areana_models.dart';
@@ -543,21 +541,13 @@ class _RelatedFavoriteButton extends StatelessWidget {
       buildWhen: (previous, current) =>
           previous.isVenueSaved(venueId) != current.isVenueSaved(venueId),
       builder: (context, state) {
+        final busy = state.isFavoriteBusy(venueId);
         return _FavoriteDisc(
           saved: state.isVenueSaved(venueId),
-          onTap: () => _toggle(context, profile),
+          onTap: busy ? null : () => onVenueFavoriteTap(context, venueId),
         );
       },
     );
-  }
-
-  Future<void> _toggle(BuildContext context, ProfileCubit profile) async {
-    final session = _maybeRead<SessionCubit>(context);
-    if (session != null && !session.state.isAuthenticated) {
-      context.push(AppRoutes.login);
-      return;
-    }
-    await profile.toggleSavedVenue(venueId);
   }
 }
 
@@ -573,7 +563,7 @@ class _FavoriteDisc extends StatelessWidget {
   const _FavoriteDisc({required this.saved, required this.onTap});
 
   final bool saved;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -582,10 +572,12 @@ class _FavoriteDisc extends StatelessWidget {
       shape: const CircleBorder(),
       child: InkWell(
         customBorder: const CircleBorder(),
-        onTap: () {
-          AppHaptics.selection();
-          onTap();
-        },
+        onTap: onTap == null
+            ? null
+            : () {
+                AppHaptics.selection();
+                onTap!();
+              },
         child: SizedBox(
           width: 32,
           height: 32,

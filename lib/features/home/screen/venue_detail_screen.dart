@@ -9,7 +9,6 @@ import '../../../core/consts/app_sizes.dart';
 import '../../../core/enums/app_loading.dart';
 import '../../../core/extensions/extensions.dart';
 import '../../../core/router/app_router.dart';
-import '../../../core/services/session_cubit.dart';
 import '../../../core/utils/app_haptics.dart';
 import '../../../core/utils/money_format.dart';
 import '../../../core/utils/venue_navigation.dart';
@@ -19,12 +18,21 @@ import '../../../core/widgets/venue_map_view.dart';
 import '../../booking/widgets/court_hero_canvas.dart';
 import '../../profile/cubit/profile_cubit.dart';
 import '../../profile/cubit/profile_state.dart';
+import '../../profile/venue_favorite.dart';
+import '../../../core/deep_link/deep_link_uri.dart';
 import '../../profile/widgets/profile_scope.dart';
 import '../cubit/venue_detail_cubit.dart';
+import '../model/areana_models.dart';
 import '../model/venue.dart';
 import '../widgets/venue_detail_sections.dart';
 import '../widgets/venue_detail_shimmer.dart';
 import '../widgets/venue_rating_line.dart';
+
+/// A shared link opens with only an id. Once the detail loads, use it.
+Venue _displayVenue(Venue route, AreanaVenue? live) {
+  if (route.name.isNotEmpty || live == null || live.name.isEmpty) return route;
+  return live.toVenue();
+}
 
 class VenueDetailScreen extends StatelessWidget {
   const VenueDetailScreen({super.key, required this.venue});
@@ -62,7 +70,20 @@ class VenueDetailScreen extends StatelessWidget {
             Expanded(
               child: CustomScrollView(
                 slivers: [
-                  SliverToBoxAdapter(child: _DetailCarousel(venue: venue)),
+                  SliverToBoxAdapter(
+                    child: BlocBuilder<VenueDetailCubit, VenueDetailState>(
+                      buildWhen: (previous, current) =>
+                          previous.detail != current.detail,
+                      builder: (context, detailState) {
+                        return _DetailCarousel(
+                          venue: _displayVenue(
+                            venue,
+                            detailState.detail?.venue,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
                   SliverPadding(
                     padding: const .fromLTRB(20, 18, 20, 28),
                     sliver: SliverToBoxAdapter(
@@ -70,17 +91,14 @@ class VenueDetailScreen extends StatelessWidget {
                         builder: (context, detailState) {
                           final detail = detailState.detail;
                           final live = detail?.venue;
-                          final rating = (live?.rating ?? 0) > 0
-                              ? live!.rating
-                              : venue.rating;
-                          final reviewCount = (live?.ratingCount ?? 0) > 0
-                              ? live!.ratingCount
-                              : venue.reviewCount;
+                          final shown = _displayVenue(venue, live);
+                          final rating = shown.rating;
+                          final reviewCount = shown.reviewCount;
                           return Column(
                             crossAxisAlignment: .start,
                             children: [
                               Text(
-                                venue.name,
+                                shown.name,
                                 style: context.textTheme.headlineMedium
                                     ?.copyWith(
                                       fontSize: 26,
@@ -94,9 +112,9 @@ class VenueDetailScreen extends StatelessWidget {
                                 spacing: 8,
                                 runSpacing: 8,
                                 children: [
-                                  if (venue.sport.isNotEmpty)
+                                  if (shown.sport.isNotEmpty)
                                     _Chip(
-                                      label: venue.sport,
+                                      label: shown.sport,
                                       background: AppColors.primarySoft,
                                       foreground: AppColors.primary,
                                     ),
@@ -121,7 +139,7 @@ class VenueDetailScreen extends StatelessWidget {
                                 const VenueCourtsShimmer()
                               else
                                 const SizedBox.shrink(),
-                              if (venue.description.isNotEmpty) ...[
+                              if (shown.description.isNotEmpty) ...[
                                 AppSizes.spaceLg.h,
                                 Text(
                                   'About',
@@ -130,14 +148,14 @@ class VenueDetailScreen extends StatelessWidget {
                                 ),
                                 8.h,
                                 Text(
-                                  venue.description,
+                                  shown.description,
                                   style: context.textTheme.bodyMedium?.copyWith(
                                     color: AppColors.textBody,
                                     height: 1.45,
                                   ),
                                 ),
                               ],
-                              if (venue.openHours.isNotEmpty) ...[
+                              if (shown.openHours.isNotEmpty) ...[
                                 AppSizes.spaceLg.h,
                                 Text(
                                   'Hours',
@@ -148,10 +166,10 @@ class VenueDetailScreen extends StatelessWidget {
                                 _InfoRow(
                                   icon: Icons.schedule_rounded,
                                   label: 'Open',
-                                  value: venue.openHours,
+                                  value: shown.openHours,
                                 ),
                               ],
-                              if (venue.amenities.isNotEmpty) ...[
+                              if (shown.amenities.isNotEmpty) ...[
                                 AppSizes.spaceLg.h,
                                 Text(
                                   'Amenities',
@@ -163,7 +181,7 @@ class VenueDetailScreen extends StatelessWidget {
                                   spacing: 8,
                                   runSpacing: 8,
                                   children: [
-                                    for (final amenity in venue.amenities)
+                                    for (final amenity in shown.amenities)
                                       DecoratedBox(
                                         decoration: BoxDecoration(
                                           color: AppColors.surface,
@@ -205,8 +223,8 @@ class VenueDetailScreen extends StatelessWidget {
                               AppSizes.spaceLg.h,
                               VenueMapCard(
                                 title: 'Location',
-                                subtitle: venue.location,
-                                venues: [venue],
+                                subtitle: shown.location,
+                                venues: [shown],
                                 height: 190,
                               ),
                               AppSizes.spaceLg.h,
@@ -222,7 +240,7 @@ class VenueDetailScreen extends StatelessWidget {
                                     AppHaptics.selection();
                                     context.push(
                                       '${AppRoutes.venueDetail}/${venue.id}/reviews',
-                                      extra: live?.toVenue() ?? venue,
+                                      extra: shown,
                                     );
                                   },
                                 ),
@@ -237,7 +255,15 @@ class VenueDetailScreen extends StatelessWidget {
                 ],
               ),
             ),
-            _DetailStickyBar(venue: venue),
+            BlocBuilder<VenueDetailCubit, VenueDetailState>(
+              buildWhen: (previous, current) =>
+                  previous.detail != current.detail,
+              builder: (context, detailState) {
+                return _DetailStickyBar(
+                  venue: _displayVenue(venue, detailState.detail?.venue),
+                );
+              },
+            ),
           ],
         ),
       ).annotatedRegion(.dark),
@@ -264,22 +290,15 @@ class _DetailCarouselState extends State<_DetailCarousel> {
     });
   }
 
-  Future<void> _favorite() async {
-    final session = context.read<SessionCubit>().state;
-    if (!session.isAuthenticated) {
-      context.push(AppRoutes.login);
-      return;
-    }
-    await context.read<ProfileCubit>().toggleSavedVenue(widget.venue.id);
-  }
+  Future<void> _favorite() => onVenueFavoriteTap(context, widget.venue.id);
 
   Future<void> _share() async {
     final venue = widget.venue;
-    final text = [
-      venue.name,
-      if (venue.location.trim().isNotEmpty) venue.location.trim(),
-      if (venue.priceFrom > 0) 'From ${MoneyFormat.pkr(venue.priceFrom)} /hr',
-    ].join('\n');
+    final text = venueShareText(
+      name: venue.name,
+      location: venue.location,
+      venueId: venue.id,
+    );
     try {
       await Share.share(text, subject: venue.name);
     } catch (_) {
@@ -305,9 +324,12 @@ class _DetailCarouselState extends State<_DetailCarousel> {
       },
       topRight: BlocBuilder<ProfileCubit, ProfileState>(
         buildWhen: (previous, current) =>
-            previous.isVenueSaved(venue.id) != current.isVenueSaved(venue.id),
+            previous.isVenueSaved(venue.id) != current.isVenueSaved(venue.id) ||
+            previous.isFavoriteBusy(venue.id) !=
+                current.isFavoriteBusy(venue.id),
         builder: (context, profile) {
           final saved = profile.isVenueSaved(venue.id);
+          final busy = profile.isFavoriteBusy(venue.id);
           return Row(
             mainAxisSize: .min,
             children: [
@@ -317,7 +339,7 @@ class _DetailCarouselState extends State<_DetailCarousel> {
                     : Icons.favorite_border_rounded,
                 color: saved ? AppColors.error : Colors.white,
                 tooltip: saved ? 'Saved' : 'Save',
-                onTap: _favorite,
+                onTap: busy ? null : _favorite,
               ),
               8.w,
               _HeroIconButton(
@@ -343,13 +365,13 @@ class _HeroIconButton extends StatelessWidget {
   const _HeroIconButton({
     required this.icon,
     required this.tooltip,
-    required this.onTap,
+    this.onTap,
     this.color = Colors.white,
   });
 
   final IconData icon;
   final String tooltip;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final Color color;
 
   @override
@@ -366,10 +388,14 @@ class _HeroIconButton extends StatelessWidget {
               padding: const .all(10),
               child: Icon(icon, color: color, size: 20),
             ),
-          ).onTap(() {
-            AppHaptics.selection();
-            onTap();
-          }),
+          ).onTap(
+            onTap == null
+                ? null
+                : () {
+                    AppHaptics.selection();
+                    onTap!();
+                  },
+          ),
     );
   }
 }

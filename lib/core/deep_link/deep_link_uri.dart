@@ -4,9 +4,7 @@ const kNotificationDeepLinkOrigin = 'https://api.arenax.buzz';
 
 const kDeepLinkCustomScheme = 'pitchside';
 
-const kDeepLinkSupportedHosts = {
-  'api.arenax.buzz',
-};
+const kDeepLinkSupportedHosts = {'api.arenax.buzz'};
 
 /// Path prefixes the app accepts for chat + notification deep links.
 const kDeepLinkSupportedPaths = [
@@ -15,7 +13,25 @@ const kDeepLinkSupportedPaths = [
   '/notifications',
   '/bookings',
   '/home',
+  '/venues',
 ];
+
+/// Public venue link. The app claims this path; a browser without the
+/// app opens the same URL on the web.
+String venueShareUrl(String venueId) =>
+    '$kNotificationDeepLinkOrigin/venues/$venueId';
+
+String venueShareText({
+  required String name,
+  required String location,
+  required String venueId,
+}) {
+  final lines = <String>['Check out this amazing venue:', name.trim()];
+  final place = location.trim();
+  if (place.isNotEmpty) lines.add(place);
+  lines.add(venueShareUrl(venueId));
+  return lines.join('\n');
+}
 
 /// In-app / notification path for Bookings → Past tab.
 const kBookingsPastDeepLink = '/bookings?tab=past';
@@ -29,9 +45,8 @@ Uri? resolveNotificationDeepLink(String? rawLink) {
   if (parsed == null) return null;
   if (parsed.hasScheme) return parsed;
 
-  return Uri.parse(
-    kNotificationDeepLinkOrigin,
-  ).resolve(raw.startsWith('/') ? raw : '/$raw');
+  return Uri.parse(kNotificationDeepLinkOrigin)
+      .resolve(raw.startsWith('/') ? raw : '/$raw');
 }
 
 /// `pitchside://messages/id` stores `messages` in the host, not the path.

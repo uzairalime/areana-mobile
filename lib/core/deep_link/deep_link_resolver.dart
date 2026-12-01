@@ -19,12 +19,17 @@ AppDeepLinkIntent resolveDeepLinkIntent(Uri uri) {
 
   return switch (segments.first) {
     'messages' => _messagesIntent(uri, segments),
-    'chat' => segments.length >= 2 && segments[1].isNotEmpty
-        ? ChatThreadIntent(uri: uri, threadId: segments[1])
-        : MessagesListIntent(uri: uri),
+    'chat' =>
+      segments.length >= 2 && segments[1].isNotEmpty
+          ? ChatThreadIntent(uri: uri, threadId: segments[1])
+          : MessagesListIntent(uri: uri),
     'notifications' => NotificationsIntent(uri: uri),
     'bookings' => BookingsIntent(uri: uri, tab: _bookingsTab(uri, segments)),
     'home' => HomeIntent(uri: uri),
+    'venues' || 'venue' =>
+      segments.length >= 2 && segments[1].isNotEmpty
+          ? VenueIntent(uri: uri, venueId: segments[1])
+          : UnsupportedDeepLinkIntent(uri: uri),
     _ => UnsupportedDeepLinkIntent(uri: uri),
   };
 }

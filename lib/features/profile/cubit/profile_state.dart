@@ -18,6 +18,7 @@ class ProfileState extends Equatable {
     this.notificationPrefs = const NotificationPrefs(),
     this.savedVenues = const [],
     this.savedVenueIds = const [],
+    this.busyVenueIds = const [],
     this.reviews = const [],
     this.faqs = const [],
     this.selectedSports = const [],
@@ -33,6 +34,9 @@ class ProfileState extends Equatable {
 
   /// Lightweight id cache for hearts on venue cards (home / explore).
   final List<String> savedVenueIds;
+
+  /// Venues whose save request is still in flight. A second tap waits.
+  final List<String> busyVenueIds;
   final List<UserReview> reviews;
   final List<HelpFaq> faqs;
   final List<String> selectedSports;
@@ -40,6 +44,8 @@ class ProfileState extends Equatable {
   UserModel? get user => overview?.user;
 
   bool isVenueSaved(String venueId) => savedVenueIds.contains(venueId);
+
+  bool isFavoriteBusy(String venueId) => busyVenueIds.contains(venueId);
 
   ProfileState copyWith({
     AppLoading? status,
@@ -50,6 +56,7 @@ class ProfileState extends Equatable {
     NotificationPrefs? notificationPrefs,
     List<Venue>? savedVenues,
     List<String>? savedVenueIds,
+    List<String>? busyVenueIds,
     List<UserReview>? reviews,
     List<HelpFaq>? faqs,
     List<String>? selectedSports,
@@ -63,6 +70,7 @@ class ProfileState extends Equatable {
       notificationPrefs: notificationPrefs ?? this.notificationPrefs,
       savedVenues: savedVenues ?? this.savedVenues,
       savedVenueIds: savedVenueIds ?? this.savedVenueIds,
+      busyVenueIds: busyVenueIds ?? this.busyVenueIds,
       reviews: reviews ?? this.reviews,
       faqs: faqs ?? this.faqs,
       selectedSports: selectedSports ?? this.selectedSports,
@@ -79,6 +87,7 @@ class ProfileState extends Equatable {
     notificationPrefs,
     savedVenues,
     savedVenueIds,
+    busyVenueIds,
     reviews,
     faqs,
     selectedSports,

@@ -32,6 +32,13 @@ final class HomeIntent extends AppDeepLinkIntent {
   const HomeIntent({required super.uri}) : super(requiresAuth: false);
 }
 
+final class VenueIntent extends AppDeepLinkIntent {
+  const VenueIntent({required super.uri, required this.venueId})
+    : super(requiresAuth: false);
+
+  final String venueId;
+}
+
 final class UnsupportedDeepLinkIntent extends AppDeepLinkIntent {
   const UnsupportedDeepLinkIntent({required super.uri})
     : super(requiresAuth: false);

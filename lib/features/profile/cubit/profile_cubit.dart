@@ -10,6 +10,9 @@ import '../model/profile_overview.dart';
 import 'profile_repository.dart';
 import 'profile_state.dart';
 
+/// Result of one favorite tap after the request finishes.
+enum FavoriteChange { saved, removed, unchanged }
+
 class ProfileCubit extends Cubit<ProfileState> {
   ProfileCubit(this._repository, this._session) : super(const ProfileState());
 
@@ -334,13 +337,32 @@ class ProfileCubit extends Cubit<ProfileState> {
     }
   }
 
-  /// Toggles save. Returns `true` when the venue is saved after the call.
-  Future<bool> toggleSavedVenue(String venueId) async {
-    if (venueId.isEmpty) return false;
-    final currentlySaved = state.isVenueSaved(venueId);
-    return currentlySaved
-        ? !(await unsaveVenue(venueId))
-        : await saveVenue(venueId);
+  /// Toggles save. A second tap for the same venue is ignored until this
+  /// request finishes, so the heart cannot flip twice in one action.
+  Future<FavoriteChange> toggleSavedVenue(String venueId) async {
+    if (venueId.isEmpty || state.isFavoriteBusy(venueId)) {
+      return FavoriteChange.unchanged;
+    }
+    final wasSaved = state.isVenueSaved(venueId);
+    emit(state.copyWith(busyVenueIds: [...state.busyVenueIds, venueId]));
+    try {
+      final savedNow = wasSaved
+          ? !(await unsaveVenue(venueId))
+          : await saveVenue(venueId);
+      if (savedNow == wasSaved) return FavoriteChange.unchanged;
+      return savedNow ? FavoriteChange.saved : FavoriteChange.removed;
+    } finally {
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            busyVenueIds: [
+              for (final id in state.busyVenueIds)
+                if (id != venueId) id,
+            ],
+          ),
+        );
+      }
+    }
   }
 
   Future<bool> saveVenue(String venueId) async {
