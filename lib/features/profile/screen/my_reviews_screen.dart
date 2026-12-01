@@ -147,9 +147,7 @@ class _PendingReviewCard extends StatelessWidget {
                 minimumSize: const Size(0, 40),
                 padding: const .symmetric(horizontal: 18),
                 tapTargetSize: .shrinkWrap,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+                shape: const StadiumBorder(),
               ),
               child: Text(
                 'Write',

@@ -231,9 +231,7 @@ class _GhostAction extends StatelessWidget {
           color: AppColors.onPrimary.withValues(alpha: 0.55),
           width: 1.5,
         ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-        ),
+        shape: const StadiumBorder(),
       ),
       child: Row(
         mainAxisAlignment: .center,

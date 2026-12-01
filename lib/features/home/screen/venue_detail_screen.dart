@@ -1,8 +1,8 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:share_plus/share_plus.dart';
+
+import '../../../core/utils/venue_share.dart';
 
 import '../../../core/consts/app_colors.dart';
 import '../../../core/consts/app_sizes.dart';
@@ -19,11 +19,11 @@ import '../../booking/widgets/court_hero_canvas.dart';
 import '../../profile/cubit/profile_cubit.dart';
 import '../../profile/cubit/profile_state.dart';
 import '../../profile/venue_favorite.dart';
-import '../../../core/deep_link/deep_link_uri.dart';
 import '../../profile/widgets/profile_scope.dart';
 import '../cubit/venue_detail_cubit.dart';
 import '../model/areana_models.dart';
 import '../model/venue.dart';
+import '../model/venue_about.dart';
 import '../widgets/venue_detail_sections.dart';
 import '../widgets/venue_detail_shimmer.dart';
 import '../widgets/venue_rating_line.dart';
@@ -94,6 +94,14 @@ class VenueDetailScreen extends StatelessWidget {
                           final shown = _displayVenue(venue, live);
                           final rating = shown.rating;
                           final reviewCount = shown.reviewCount;
+                          final about = venueAboutText(
+                            name: shown.name,
+                            location: shown.location,
+                            sport: shown.sport,
+                            description: shown.description,
+                            amenities: shown.amenities,
+                            courts: detail?.courts ?? const [],
+                          );
                           return Column(
                             crossAxisAlignment: .start,
                             children: [
@@ -107,6 +115,16 @@ class VenueDetailScreen extends StatelessWidget {
                                       letterSpacing: -0.5,
                                     ),
                               ),
+                              if (about.isNotEmpty) ...[
+                                12.h,
+                                Text(
+                                  about,
+                                  style: context.textTheme.bodyMedium?.copyWith(
+                                    color: AppColors.textBody,
+                                    height: 1.45,
+                                  ),
+                                ),
+                              ],
                               12.h,
                               Wrap(
                                 spacing: 8,
@@ -139,22 +157,6 @@ class VenueDetailScreen extends StatelessWidget {
                                 const VenueCourtsShimmer()
                               else
                                 const SizedBox.shrink(),
-                              if (shown.description.isNotEmpty) ...[
-                                AppSizes.spaceLg.h,
-                                Text(
-                                  'About',
-                                  style: context.textTheme.titleMedium
-                                      ?.copyWith(fontWeight: .w800),
-                                ),
-                                8.h,
-                                Text(
-                                  shown.description,
-                                  style: context.textTheme.bodyMedium?.copyWith(
-                                    color: AppColors.textBody,
-                                    height: 1.45,
-                                  ),
-                                ),
-                              ],
                               if (shown.openHours.isNotEmpty) ...[
                                 AppSizes.spaceLg.h,
                                 Text(
@@ -292,21 +294,14 @@ class _DetailCarouselState extends State<_DetailCarousel> {
 
   Future<void> _favorite() => onVenueFavoriteTap(context, widget.venue.id);
 
-  Future<void> _share() async {
+  Future<void> _share() {
     final venue = widget.venue;
-    final text = venueShareText(
+    return shareVenue(
+      context,
       name: venue.name,
       location: venue.location,
       venueId: venue.id,
     );
-    try {
-      await Share.share(text, subject: venue.name);
-    } catch (_) {
-      await Clipboard.setData(ClipboardData(text: text));
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Venue details copied')));
-    }
   }
 
   @override
@@ -343,7 +338,7 @@ class _DetailCarouselState extends State<_DetailCarousel> {
               ),
               8.w,
               _HeroIconButton(
-                icon: Icons.ios_share_rounded,
+                icon: Icons.share_rounded,
                 tooltip: 'Share',
                 onTap: _share,
               ),

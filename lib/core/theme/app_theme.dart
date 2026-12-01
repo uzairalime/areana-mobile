@@ -72,7 +72,7 @@ class AppTheme {
           backgroundColor: AppColors.primary,
           foregroundColor: AppColors.onPrimary,
           minimumSize: const Size.fromHeight(AppSizes.buttonHeight),
-          shape: RoundedRectangleBorder(borderRadius: radius),
+          shape: const StadiumBorder(),
           textStyle: textTheme.titleMedium?.copyWith(
             fontSize: 16,
             fontWeight: .w800,
@@ -86,7 +86,7 @@ class AppTheme {
           backgroundColor: AppColors.surface,
           minimumSize: const Size.fromHeight(52),
           side: const BorderSide(color: AppColors.border),
-          shape: RoundedRectangleBorder(borderRadius: radius),
+          shape: const StadiumBorder(),
           textStyle: textTheme.labelLarge,
         ),
       ),

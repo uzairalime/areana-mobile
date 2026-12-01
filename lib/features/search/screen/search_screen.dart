@@ -135,7 +135,6 @@ class _SearchScreenState extends State<SearchScreen> {
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<SearchCubit>();
@@ -146,91 +145,92 @@ class _SearchScreenState extends State<SearchScreen> {
         child: Column(
           crossAxisAlignment: .start,
           children: [
+            SizedBox(
+              height: 48,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Text(
+                    'Search',
+                    style: context.textTheme.titleLarge?.copyWith(
+                      fontWeight: .w800,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: IconButton(
+                      onPressed: () {
+                        AppHaptics.selection();
+                        context.pop();
+                      },
+                      visualDensity: .compact,
+                      icon: const Icon(AppIcons.back, size: 16),
+                    ),
+                  ),
+                ],
+              ),
+            ),
             Padding(
               padding: const .fromLTRB(
                 AppSizes.pagePadding,
                 8,
                 AppSizes.pagePadding,
-                8,
+                12,
               ),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: () {
-                      AppHaptics.selection();
-                      context.pop();
-                    },
-                    icon: const Icon(AppIcons.back, size: 18),
-                  ),
-                  Expanded(
-                    child: SizedBox(
-                      height: AppSizes.searchHeight,
-                      child: TextField(
-                        controller: cubit.queryController,
-                        focusNode: _focusNode,
-                        autofocus: true,
-                        textInputAction: .search,
-                        onChanged: cubit.onQueryChanged,
-                        onSubmitted: (_) => cubit.submitCurrent(),
-                        style: context.textTheme.titleSmall?.copyWith(
-                          fontSize: 15,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: 'Search city, area or arena',
-                          prefixIcon: const Icon(
-                            Icons.search_rounded,
-                            color: AppColors.textSecondary,
-                            size: 20,
-                          ),
-                          suffixIcon: BlocBuilder<SearchCubit, SearchState>(
-                            buildWhen: (p, c) => p.query != c.query,
-                            builder: (context, state) {
-                              if (state.query.isEmpty) {
-                                return const SizedBox.shrink();
-                              }
-                              return IconButton(
-                                onPressed: () {
-                                  cubit.queryController.clear();
-                                  cubit.onQueryChanged('');
-                                  _focusNode.requestFocus();
-                                },
-                                icon: const Icon(Icons.close_rounded, size: 18),
-                              );
-                            },
-                          ),
-                          filled: true,
-                          fillColor: AppColors.surface,
-                          contentPadding: const .symmetric(horizontal: 14),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                              AppSizes.radiusMd,
-                            ),
-                            borderSide: const BorderSide(
-                              color: AppColors.outline,
-                            ),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                              AppSizes.radiusMd,
-                            ),
-                            borderSide: const BorderSide(
-                              color: AppColors.outline,
-                            ),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                              AppSizes.radiusMd,
-                            ),
-                            borderSide: const BorderSide(
-                              color: AppColors.primary,
-                              width: 1.5,
-                            ),
-                          ),
-                        ),
+              child: SizedBox(
+                height: AppSizes.searchHeight,
+                child: TextField(
+                  controller: cubit.queryController,
+                  focusNode: _focusNode,
+                  autofocus: true,
+                  textInputAction: .search,
+                  onChanged: cubit.onQueryChanged,
+                  onSubmitted: (_) => cubit.submitCurrent(),
+                  style: context.textTheme.titleSmall?.copyWith(fontSize: 15),
+                  decoration: InputDecoration(
+                    hintText: 'Search city, area or arena',
+                    prefixIcon: const Icon(
+                      Icons.search_rounded,
+                      color: AppColors.textSecondary,
+                      size: 20,
+                    ),
+                    suffixIcon: BlocBuilder<SearchCubit, SearchState>(
+                      buildWhen: (p, c) => p.query != c.query,
+                      builder: (context, state) {
+                        if (state.query.isEmpty) {
+                          return const SizedBox.shrink();
+                        }
+                        return IconButton(
+                          onPressed: () {
+                            cubit.queryController.clear();
+                            cubit.onQueryChanged('');
+                            _focusNode.requestFocus();
+                          },
+                          icon: const Icon(Icons.close_rounded, size: 18),
+                        );
+                      },
+                    ),
+                    filled: true,
+                    fillColor: AppColors.surface,
+                    contentPadding: const .symmetric(horizontal: 14),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+                      borderSide: const BorderSide(color: AppColors.outline),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+                      borderSide: const BorderSide(color: AppColors.outline),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+                      borderSide: const BorderSide(
+                        color: AppColors.primary,
+                        width: 1.5,
                       ),
                     ),
                   ),
-                ],
+                ),
               ),
             ),
             Expanded(

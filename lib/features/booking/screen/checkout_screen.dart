@@ -68,37 +68,29 @@ class CheckoutScreen extends StatelessWidget {
                   children: [
                     SafeArea(
                       bottom: false,
-                      child: Padding(
-                        padding: const .fromLTRB(20, 16, 20, 8),
-                        child: Row(
+                      child: SizedBox(
+                        height: 48,
+                        child: Stack(
+                          alignment: Alignment.center,
                           children: [
-                            Material(
-                              color: AppColors.surface,
-                              shape: const CircleBorder(
-                                side: BorderSide(color: AppColors.outline),
+                            Text(
+                              'Confirm booking',
+                              style: context.textTheme.titleLarge?.copyWith(
+                                fontWeight: .w800,
+                                letterSpacing: -0.3,
                               ),
-                              child: InkWell(
-                                customBorder: const CircleBorder(),
-                                onTap: () {
+                            ),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: IconButton(
+                                onPressed: () {
                                   AppHaptics.selection();
                                   context.pop();
                                 },
-                                child: const SizedBox(
-                                  width: 44,
-                                  height: 44,
-                                  child: Icon(AppIcons.back, size: 18),
-                                ),
+                                visualDensity: .compact,
+                                icon: const Icon(AppIcons.back, size: 16),
                               ),
                             ),
-                            12.w,
-                            Text(
-                              'Confirm booking',
-                              style: context.textTheme.headlineSmall?.copyWith(
-                                fontSize: 22,
-                                fontWeight: .w800,
-                                letterSpacing: -0.4,
-                              ),
-                            ).expand(),
                           ],
                         ),
                       ),
@@ -148,8 +140,8 @@ class CheckoutScreen extends StatelessWidget {
                     ).expand(),
                     BookingStickyBar(
                       enabled: state.canContinue,
-                      ctaLabel: 'Confirm booking',
-                      trailingIcon: Icons.check,
+                      ctaLabel: 'Confirm',
+                      trailingIcon: null,
                       onPressed: () => _onConfirm(
                         context,
                         isGuest: isGuest,

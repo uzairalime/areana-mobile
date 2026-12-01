@@ -7,6 +7,7 @@ import 'package:arana360/features/home/model/sport_game.dart';
 import 'package:arana360/features/home/widgets/court_filter_sheet.dart';
 import 'package:arana360/features/home/cubit/venue_detail_cubit.dart';
 import 'package:arana360/features/home/model/areana_models.dart';
+import 'package:arana360/features/home/model/venue_about.dart';
 import 'package:arana360/features/home/model/venue.dart';
 import 'package:arana360/features/home/widgets/venue_card.dart';
 import 'package:arana360/features/home/widgets/venue_detail_sections.dart';
@@ -130,6 +131,35 @@ void main() {
     expect(find.text('No reviews yet.'), findsOneWidget);
     expect(find.text('View all'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  test('about uses the venue place, sport, and amenities', () {
+    final text = venueAboutText(
+      name: 'Squash Court 20',
+      location: '31 Sports Lane, Lahore',
+      sport: 'Squash',
+      amenities: const ['Parking', 'Floodlights'],
+      courts: const [
+        AreanaCourt(
+          id: 'court-1',
+          venueId: 'venue-1',
+          name: 'Squash 1',
+          sport: 'Squash',
+        ),
+      ],
+    );
+    expect(text, contains('Squash Court 20'));
+    expect(text, contains('31 Sports Lane, Lahore'));
+    expect(text, contains('outdoor courts'));
+    expect(text, contains('Parking and Floodlights'));
+    expect(
+      venueAboutText(
+        name: 'Squash Court 20',
+        location: 'Lahore',
+        description: 'A quiet club court.',
+      ),
+      'A quiet club court.',
+    );
   });
 
   test('related venues skip the open arena and stay unique', () {

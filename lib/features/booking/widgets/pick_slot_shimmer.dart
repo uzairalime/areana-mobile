@@ -24,7 +24,7 @@ class PickSlotShimmer extends StatelessWidget {
                     children: [
                       const ShimmerBox(
                         width: double.infinity,
-                        height: 210,
+                        height: 320,
                         radius: 0,
                       ).shimmer(),
                       SafeArea(
@@ -45,156 +45,132 @@ class PickSlotShimmer extends StatelessWidget {
                     ],
                   ),
                 ),
-                SliverToBoxAdapter(
-                  child: Transform.translate(
-                    offset: const Offset(0, -26),
-                    child: DecoratedBox(
-                      decoration: const BoxDecoration(
-                        color: AppColors.background,
-                        borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(26),
+                SliverPadding(
+                  padding: const .fromLTRB(20, 18, 20, 28),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: .start,
+                      children: [
+                        const ShimmerBox(width: 240, height: 28, radius: 10),
+                        12.h,
+                        const ShimmerBox(
+                          width: double.infinity,
+                          height: 14,
+                          radius: 7,
                         ),
-                      ),
-                      child: Padding(
-                        padding: const .fromLTRB(20, 22, 20, 28),
-                        child: Column(
-                          crossAxisAlignment: .start,
+                        8.h,
+                        const ShimmerBox(width: 220, height: 14, radius: 7),
+                        12.h,
+                        Row(
                           children: [
-                            // Sport / pay chips
-                            Row(
-                              children: [
-                                const ShimmerBox(
-                                  width: 64,
-                                  height: 26,
-                                  radius: 999,
-                                ),
-                                8.w,
-                                const ShimmerBox(
-                                  width: 148,
-                                  height: 26,
-                                  radius: 999,
-                                ),
-                              ],
-                            ),
-                            12.h,
-                            // Venue title
                             const ShimmerBox(
-                              width: 240,
-                              height: 28,
-                              radius: 10,
+                              width: 72,
+                              height: 26,
+                              radius: 999,
                             ),
-                            10.h,
-                            // Location
-                            const ShimmerBox(width: 170, height: 14, radius: 7),
-                            14.h,
-                            // Amenities
-                            Row(
-                              children: [
-                                const ShimmerBox(
-                                  width: 72,
-                                  height: 28,
-                                  radius: 999,
-                                ),
-                                8.w,
-                                const ShimmerBox(
-                                  width: 88,
-                                  height: 28,
-                                  radius: 999,
-                                ),
-                                8.w,
-                                const ShimmerBox(
-                                  width: 64,
-                                  height: 28,
-                                  radius: 999,
-                                ),
-                              ],
-                            ),
-                            AppSizes.spaceLg.h,
-                            // Pay-at-ground callout
+                            8.w,
                             const ShimmerBox(
-                              width: double.infinity,
-                              height: 78,
-                              radius: AppSizes.radiusLg,
-                            ),
-                            AppSizes.spaceLg.h,
-                            // Choose court
-                            const ShimmerBox(width: 118, height: 17, radius: 8),
-                            10.h,
-                            Row(
-                              children: [
-                                const _TileBone(height: 64).expand(),
-                                10.w,
-                                const _TileBone(height: 64).expand(),
-                              ],
-                            ),
-                            AppSizes.spaceLg.h,
-                            // Pick a date
-                            const ShimmerBox(width: 108, height: 17, radius: 8),
-                            10.h,
-                            SizedBox(
-                              height: 80,
-                              child: Row(
-                                children: [
-                                  for (var i = 0; i < 5; i++) ...[
-                                    if (i > 0) 8.w,
-                                    const _TileBone(
-                                      width: 64,
-                                      height: 80,
-                                      radius: AppSizes.radiusLg,
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                            AppSizes.spaceLg.h,
-                            // Available slots header + legend
-                            Row(
-                              children: [
-                                const ShimmerBox(
-                                  width: 132,
-                                  height: 17,
-                                  radius: 8,
-                                ).expand(),
-                                const ShimmerBox(
-                                  width: 36,
-                                  height: 10,
-                                  radius: 5,
-                                ),
-                                8.w,
-                                const ShimmerBox(
-                                  width: 36,
-                                  height: 10,
-                                  radius: 5,
-                                ),
-                                8.w,
-                                const ShimmerBox(
-                                  width: 44,
-                                  height: 10,
-                                  radius: 5,
-                                ),
-                              ],
-                            ),
-                            10.h,
-                            GridView.count(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              crossAxisCount: 3,
-                              mainAxisSpacing: 8,
-                              crossAxisSpacing: 8,
-                              childAspectRatio: 1.35,
-                              children: const [
-                                _TileBone(),
-                                _TileBone(),
-                                _TileBone(),
-                                _TileBone(),
-                                _TileBone(),
-                                _TileBone(),
-                              ],
+                              width: 108,
+                              height: 26,
+                              radius: 999,
                             ),
                           ],
-                        ).shimmer(),
-                      ),
-                    ),
+                        ),
+                        14.h,
+                        // Amenities
+                        Row(
+                          children: [
+                            const ShimmerBox(
+                              width: 72,
+                              height: 28,
+                              radius: 999,
+                            ),
+                            8.w,
+                            const ShimmerBox(
+                              width: 88,
+                              height: 28,
+                              radius: 999,
+                            ),
+                            8.w,
+                            const ShimmerBox(
+                              width: 64,
+                              height: 28,
+                              radius: 999,
+                            ),
+                          ],
+                        ),
+                        AppSizes.spaceLg.h,
+                        // Pay-at-ground callout
+                        const ShimmerBox(
+                          width: double.infinity,
+                          height: 78,
+                          radius: AppSizes.radiusLg,
+                        ),
+                        AppSizes.spaceLg.h,
+                        // Choose court
+                        const ShimmerBox(width: 118, height: 17, radius: 8),
+                        10.h,
+                        Row(
+                          children: [
+                            const _TileBone(height: 64).expand(),
+                            10.w,
+                            const _TileBone(height: 64).expand(),
+                          ],
+                        ),
+                        AppSizes.spaceLg.h,
+                        // Pick a date
+                        const ShimmerBox(width: 108, height: 17, radius: 8),
+                        10.h,
+                        SizedBox(
+                          height: 80,
+                          child: Row(
+                            children: [
+                              for (var i = 0; i < 5; i++) ...[
+                                if (i > 0) 8.w,
+                                const _TileBone(
+                                  width: 64,
+                                  height: 80,
+                                  radius: AppSizes.radiusLg,
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        AppSizes.spaceLg.h,
+                        // Available slots header + legend
+                        Row(
+                          children: [
+                            const ShimmerBox(
+                              width: 132,
+                              height: 17,
+                              radius: 8,
+                            ).expand(),
+                            const ShimmerBox(width: 36, height: 10, radius: 5),
+                            8.w,
+                            const ShimmerBox(width: 36, height: 10, radius: 5),
+                            8.w,
+                            const ShimmerBox(width: 44, height: 10, radius: 5),
+                          ],
+                        ),
+                        10.h,
+                        GridView.count(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          crossAxisCount: 3,
+                          mainAxisSpacing: 8,
+                          crossAxisSpacing: 8,
+                          childAspectRatio: 1.35,
+                          children: const [
+                            _TileBone(),
+                            _TileBone(),
+                            _TileBone(),
+                            _TileBone(),
+                            _TileBone(),
+                            _TileBone(),
+                          ],
+                        ),
+                      ],
+                    ).shimmer(),
                   ),
                 ),
               ],

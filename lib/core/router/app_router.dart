@@ -10,6 +10,7 @@ import '../../features/booking/cubit/booking_cubit.dart';
 import '../../features/booking/screen/booking_confirmed_screen.dart';
 import '../../features/booking/screen/checkout_screen.dart';
 import '../../features/booking/screen/pick_slot_screen.dart';
+import '../../features/bookings/cubit/booking_venue_cubit.dart';
 import '../../features/bookings/cubit/bookings_cubit.dart';
 import '../../features/bookings/screen/booking_detail_screen.dart';
 import '../../features/bookings/screen/bookings_screen.dart';
@@ -236,8 +237,16 @@ GoRouter createAppRouter({GlobalKey<NavigatorState>? navigatorKey}) {
           }
           return _appPage(
             state,
-            BlocProvider.value(
-              value: getIt<BookingsCubit>(),
+            MultiBlocProvider(
+              providers: [
+                BlocProvider.value(value: getIt<BookingsCubit>()),
+                BlocProvider(
+                  create: (_) => BookingVenueCubit(
+                    getIt<HomeRepository>(),
+                    booking.venueId,
+                  ),
+                ),
+              ],
               child: BookingDetailScreen(booking: booking),
             ),
           );
@@ -309,7 +318,7 @@ GoRouter createAppRouter({GlobalKey<NavigatorState>? navigatorKey}) {
             state,
             BlocProvider.value(
               value: getIt<BookingCubit>(),
-              child: const PickSlotScreen(),
+              child: const ProfileScope(child: PickSlotScreen()),
             ),
           );
         },

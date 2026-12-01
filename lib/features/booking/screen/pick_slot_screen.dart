@@ -11,7 +11,6 @@ import '../../../core/utils/app_haptics.dart';
 import '../../../core/widgets/app_loading_handler.dart';
 import '../cubit/booking_cubit.dart';
 import '../cubit/booking_state.dart';
-import '../widgets/booking_auth_sheet.dart';
 import '../widgets/booking_sticky_bar.dart';
 import '../widgets/pick_slot_sections.dart';
 import '../widgets/pick_slot_shimmer.dart';
@@ -67,44 +66,24 @@ class PickSlotScreen extends StatelessWidget {
                           AppHaptics.selection();
                           context.pop();
                         },
-                        onSave: () => showBookingAuthSheet(
-                          context,
-                          title: 'Save your favourite venues',
-                          body: 'Log in to save venues and get alerts when your usual courts open up.',
-                          onLogin: () =>
-                              context.push('${AppRoutes.login}?next=home'),
-                          onSignup: () =>
-                              context.push('${AppRoutes.signup}?next=home'),
-                        ),
                       ),
                     ),
-                    SliverToBoxAdapter(
-                      child: Transform.translate(
-                        offset: const Offset(0, -26),
-                        child: DecoratedBox(
-                          decoration: const BoxDecoration(
-                            color: AppColors.background,
-                            borderRadius: BorderRadius.vertical(
-                              top: Radius.circular(26),
-                            ),
-                          ),
-                          child: Padding(
-                            padding: const .fromLTRB(20, 22, 20, 28),
-                            child: Column(
-                              crossAxisAlignment: .start,
-                              children: [
-                                PickSlotVenueIntro(state: state),
-                                AppSizes.spaceLg.h,
-                                const PickSlotPayGroundCallout(),
-                                AppSizes.spaceLg.h,
-                                PickSlotCourtPicker(state: state),
-                                AppSizes.spaceLg.h,
-                                PickSlotDatePicker(state: state),
-                                AppSizes.spaceLg.h,
-                                PickSlotGrid(state: state),
-                              ],
-                            ),
-                          ),
+                    SliverPadding(
+                      padding: const .fromLTRB(20, 18, 20, 28),
+                      sliver: SliverToBoxAdapter(
+                        child: Column(
+                          crossAxisAlignment: .start,
+                          children: [
+                            PickSlotVenueIntro(state: state),
+                            AppSizes.spaceLg.h,
+                            const PickSlotPayGroundCallout(),
+                            AppSizes.spaceLg.h,
+                            PickSlotCourtPicker(state: state),
+                            AppSizes.spaceLg.h,
+                            PickSlotDatePicker(state: state),
+                            AppSizes.spaceLg.h,
+                            PickSlotGrid(state: state),
+                          ],
                         ),
                       ),
                     ),

@@ -208,9 +208,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                   minimumSize: const Size.fromHeight(48),
                   foregroundColor: AppColors.text,
                   side: const BorderSide(color: AppColors.border),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
+                  shape: const StadiumBorder(),
                 ),
                 child: Text(
                   'Cancel',
@@ -239,9 +237,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                   disabledForegroundColor: AppColors.onError.withValues(
                     alpha: 0.7,
                   ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
+                  shape: const StadiumBorder(),
                 ),
                 child: Text(
                   'Delete',

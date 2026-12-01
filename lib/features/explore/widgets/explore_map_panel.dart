@@ -269,7 +269,7 @@ class _ViewButton extends StatelessWidget {
         minimumSize: const Size(76, 44),
         padding: const .symmetric(horizontal: 12),
         tapTargetSize: .shrinkWrap,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: const StadiumBorder(),
       ),
       child: Row(
         mainAxisSize: .min,

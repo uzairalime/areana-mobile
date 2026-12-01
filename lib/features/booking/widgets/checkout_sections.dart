@@ -6,7 +6,6 @@ import '../../../core/enums/app_loading.dart';
 import '../../../core/extensions/extensions.dart';
 import '../../../core/utils/money_format.dart';
 import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/profile_avatar.dart';
 import '../../auth/model/user_model.dart';
 import '../cubit/booking_cubit.dart';
@@ -157,24 +156,47 @@ class CheckoutPromoField extends StatelessWidget {
           ),
         ),
         12.h,
-        Row(
-          children: [
-            AppTextField(
-              label: 'Promo code',
-              controller: cubit.promoController,
-              icon: Icons.local_offer_outlined,
-              hint: 'Enter promo code',
-              onChanged: cubit.setPromoCode,
-            ).expand(),
-            8.w,
-            AppButton(
-              label: 'Apply',
-              loading: state.promoStatus.isLoading,
-              onPressed: state.promoCode.trim().isEmpty
-                  ? null
-                  : cubit.validatePromo,
-            ),
-          ],
+        SizedBox(
+          height: 52,
+          child: Row(
+            crossAxisAlignment: .stretch,
+            children: [
+              TextField(
+                controller: cubit.promoController,
+                onChanged: cubit.setPromoCode,
+                textInputAction: .done,
+                onSubmitted: (_) {
+                  if (state.promoCode.trim().isEmpty) return;
+                  cubit.validatePromo();
+                },
+                style: context.textTheme.titleSmall,
+                decoration: const InputDecoration(
+                  hintText: 'Enter promo code',
+                  isDense: true,
+                  contentPadding: .symmetric(horizontal: 14, vertical: 0),
+                  prefixIcon: Icon(
+                    Icons.local_offer_outlined,
+                    color: AppColors.textSecondary,
+                    size: 20,
+                  ),
+                  prefixIconConstraints: BoxConstraints(
+                    minWidth: 44,
+                    minHeight: 52,
+                  ),
+                ),
+              ).expand(),
+              8.w,
+              AppButton(
+                label: 'Apply',
+                showArrow: false,
+                loading: state.promoStatus.isLoading,
+                minimumSize: const Size(96, 52),
+                onPressed: state.promoCode.trim().isEmpty
+                    ? null
+                    : cubit.validatePromo,
+              ),
+            ],
+          ),
         ),
         if (state.promo != null) ...[
           8.h,

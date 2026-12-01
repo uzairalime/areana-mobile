@@ -204,6 +204,7 @@ class ExplorePinnedChrome extends StatelessWidget {
                 child: SizedBox(
                   height: ExploreChromeMetrics.tabs,
                   child: BuildLabels<ExplorePageTab>(
+                    key: const ValueKey('explore-page-tabs'),
                     expanded: true,
                     labels: ExplorePageTab.values,
                     label: pageTab,
@@ -220,9 +221,10 @@ class ExplorePinnedChrome extends StatelessWidget {
     );
     return SizedBox(
       height: height,
-      child: pageTab == .map
-          ? chrome
-          : ColoredBox(color: AppColors.background, child: chrome),
+      child: ColoredBox(
+        color: pageTab == .map ? Colors.transparent : AppColors.background,
+        child: chrome,
+      ),
     );
   }
 }

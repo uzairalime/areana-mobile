@@ -81,9 +81,7 @@ class NearMePermissionCard extends StatelessWidget {
                 foregroundColor: AppColors.onPrimary,
                 minimumSize: const Size(0, 40),
                 padding: const .symmetric(horizontal: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+                shape: const StadiumBorder(),
               ),
               child: isLoading
                   ? const SizedBox(

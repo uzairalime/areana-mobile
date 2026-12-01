@@ -67,7 +67,7 @@ class AppButton extends StatelessWidget {
         disabledForegroundColor: loading ? foregroundColor : null,
         // A finite minimum also permits use in a Row without Expanded.
         minimumSize: minimumSize ?? const Size(0, AppSizes.buttonHeight),
-        shape: shape,
+        shape: shape ?? const StadiumBorder(),
         textStyle: Theme.of(context).textTheme.titleMedium
             ?.copyWith(fontSize: 16)
             .merge(textStyle),
@@ -86,7 +86,7 @@ class AppButton extends StatelessWidget {
         disabledForegroundColor: loading ? foregroundColor : null,
         minimumSize: minimumSize ?? const Size(0, 52),
         side: side,
-        shape: shape,
+        shape: shape ?? const StadiumBorder(),
         textStyle: Theme.of(context).textTheme.labelLarge?.merge(textStyle),
       ),
       child: _content(),

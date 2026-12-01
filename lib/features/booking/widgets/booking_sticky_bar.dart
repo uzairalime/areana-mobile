@@ -24,7 +24,9 @@ class BookingStickyBar extends StatelessWidget {
   final String? meta;
   final int? total;
   final String disabledLabel;
-  final IconData trailingIcon;
+
+  /// Forward arrow by default. Pass null for a label-only button.
+  final IconData? trailingIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +84,7 @@ class BookingStickyBar extends StatelessWidget {
               : DecoratedBox(
                   decoration: BoxDecoration(
                     color: AppColors.track,
-                    borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+                    borderRadius: BorderRadius.circular(AppSizes.radiusPill),
                   ),
                   child: SizedBox(
                     height: AppSizes.buttonHeight,

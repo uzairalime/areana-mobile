@@ -84,20 +84,13 @@ class SocialAuthButton extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           backgroundColor: isApple ? AppColors.text : AppColors.surface,
           foregroundColor: isApple ? AppColors.surface : AppColors.text,
-          side: BorderSide(
-            color: isApple ? AppColors.text : AppColors.border,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-          ),
+          side: BorderSide(color: isApple ? AppColors.text : AppColors.border),
+          shape: const StadiumBorder(),
         ),
         child: Row(
           mainAxisAlignment: .center,
           children: [
-            if (isApple)
-              const _AppleMark()
-            else
-              const _GoogleMark(),
+            if (isApple) const _AppleMark() else const _GoogleMark(),
             10.w,
             Text(
               isApple ? 'Continue with Apple' : 'Continue with Google',
