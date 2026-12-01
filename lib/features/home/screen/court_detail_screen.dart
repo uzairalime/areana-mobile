@@ -73,6 +73,7 @@ class CourtDetailScreen extends StatelessWidget {
             latitude: detail.venueLat ?? 0,
             longitude: detail.venueLng ?? 0,
             imageUrls: detail.venueImages,
+            videoUrls: detail.venueVideos,
           );
           return Column(
             children: [

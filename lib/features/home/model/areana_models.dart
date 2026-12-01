@@ -34,6 +34,7 @@ class AreanaVenue extends Equatable {
     this.sports = const [],
     this.amenities = const [],
     this.images = const [],
+    this.videos = const [],
     this.rating = 0,
     this.ratingCount = 0,
     this.fromPrice,
@@ -55,6 +56,7 @@ class AreanaVenue extends Equatable {
       sports: _stringList(json['sports']),
       amenities: _stringList(json['amenities']),
       images: _stringList(json['images']),
+      videos: _stringList(json['videos']),
       rating: JsonParsing.doubleOrNull(json['rating']) ?? 0,
       ratingCount: JsonParsing.intValue(json['ratingCount']),
       fromPrice: JsonParsing.doubleOrNull(json['fromPrice']),
@@ -74,6 +76,7 @@ class AreanaVenue extends Equatable {
   final List<String> sports;
   final List<String> amenities;
   final List<String> images;
+  final List<String> videos;
   final double rating;
   final int ratingCount;
   final double? fromPrice;
@@ -100,6 +103,7 @@ class AreanaVenue extends Equatable {
     latitude: lat ?? 0,
     longitude: lng ?? 0,
     imageUrls: images,
+    videoUrls: videos,
   );
 
   Map<String, dynamic> toJson() => {
@@ -113,6 +117,7 @@ class AreanaVenue extends Equatable {
     'sports': sports,
     'amenities': amenities,
     'images': images,
+    'videos': videos,
     'rating': rating,
     'ratingCount': ratingCount,
     'fromPrice': fromPrice,
@@ -209,6 +214,7 @@ class AreanaCourtListItem extends Equatable {
     this.venueRating = 0,
     this.venueRatingCount = 0,
     this.venueImages = const [],
+    this.venueVideos = const [],
     this.distanceKm,
   });
 
@@ -226,6 +232,7 @@ class AreanaCourtListItem extends Equatable {
       venueRating: JsonParsing.doubleOrNull(venueMap['rating']) ?? 0,
       venueRatingCount: JsonParsing.intValue(venueMap['ratingCount']),
       venueImages: _stringList(venueMap['images']),
+      venueVideos: _stringList(venueMap['videos']),
       distanceKm: JsonParsing.doubleOrNull(json['distanceKm']),
     );
   }
@@ -240,6 +247,7 @@ class AreanaCourtListItem extends Equatable {
   final double venueRating;
   final int venueRatingCount;
   final List<String> venueImages;
+  final List<String> venueVideos;
   final double? distanceKm;
 
   /// Venue row for the existing booking flow, filled from the court
@@ -259,6 +267,7 @@ class AreanaCourtListItem extends Equatable {
     latitude: venueLat ?? 0,
     longitude: venueLng ?? 0,
     imageUrls: venueImages,
+    videoUrls: venueVideos,
   );
 
   @override
@@ -307,6 +316,7 @@ class AreanaCourtDetail extends Equatable {
     this.venueRating = 0,
     this.venueRatingCount = 0,
     this.venueImages = const [],
+    this.venueVideos = const [],
     this.venueAmenities = const [],
     this.maxAdvanceDays = 0,
     this.minAdvanceMinutes = 0,
@@ -326,6 +336,7 @@ class AreanaCourtDetail extends Equatable {
       venueRating: JsonParsing.doubleOrNull(venueMap['rating']) ?? 0,
       venueRatingCount: JsonParsing.intValue(venueMap['ratingCount']),
       venueImages: _stringList(venueMap['images']),
+      venueVideos: _stringList(venueMap['videos']),
       venueAmenities: _stringList(venueMap['amenities']),
       maxAdvanceDays: JsonParsing.intValue(venueMap['maxAdvanceDays']),
       minAdvanceMinutes: JsonParsing.intValue(venueMap['minAdvanceMinutes']),
@@ -342,6 +353,7 @@ class AreanaCourtDetail extends Equatable {
   final double venueRating;
   final int venueRatingCount;
   final List<String> venueImages;
+  final List<String> venueVideos;
   final List<String> venueAmenities;
   final int maxAdvanceDays;
   final int minAdvanceMinutes;

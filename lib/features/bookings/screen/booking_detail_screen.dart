@@ -132,6 +132,7 @@ class BookingDetailScreen extends StatelessWidget {
                           child: _Hero(
                             booking: live,
                             imageUrls: _imageUrls(live, detail),
+                            videoUrls: detail?.venue.videos ?? const [],
                             location: place,
                             onBack: () => _leave(context),
                           ),
@@ -306,12 +307,14 @@ class _Hero extends StatelessWidget {
   const _Hero({
     required this.booking,
     required this.imageUrls,
+    required this.videoUrls,
     required this.location,
     required this.onBack,
   });
 
   final UserBooking booking;
   final List<String> imageUrls;
+  final List<String> videoUrls;
   final String location;
   final VoidCallback onBack;
 
@@ -319,6 +322,7 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomImageCarousel(
       urls: imageUrls,
+      videoUrls: videoUrls,
       height: 300,
       showActions: true,
       heroTagPrefix: 'booking-${booking.id}',

@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/consts/app_colors.dart';
 import '../../../core/consts/app_sizes.dart';
 import '../../../core/extensions/extensions.dart';
-import '../../../core/media_slider/cache_image.dart';
+import '../../../core/media_slider/muted_loop_video.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_haptics.dart';
 import '../../../core/utils/money_format.dart';
@@ -56,12 +56,13 @@ class ExploreVenueTile extends StatelessWidget {
                 child: Stack(
                   fit: .expand,
                   children: [
-                    CacheImage(
-                      url: venue.coverUrl,
+                    VenueCover(
+                      imageUrl: venue.coverUrl,
+                      videoUrl: venue.videoUrl,
                       width: double.infinity,
                       height: imageHeight,
                       memCacheWidth: cacheWidth,
-                      errorWidget: CourtHeroCanvas(
+                      fallback: CourtHeroCanvas(
                         color: venue.heroColor,
                         height: imageHeight,
                         showGradient: false,
@@ -140,12 +141,13 @@ class ExploreVenueGridCard extends StatelessWidget {
                 child: Stack(
                   fit: .expand,
                   children: [
-                    CacheImage(
-                      url: venue.coverUrl,
+                    VenueCover(
+                      imageUrl: venue.coverUrl,
+                      videoUrl: venue.videoUrl,
                       width: double.infinity,
                       height: double.infinity,
                       memCacheWidth: 500,
-                      errorWidget: CourtHeroCanvas(
+                      fallback: CourtHeroCanvas(
                         color: venue.heroColor,
                         height: 140,
                         showGradient: false,

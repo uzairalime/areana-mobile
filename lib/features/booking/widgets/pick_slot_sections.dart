@@ -67,6 +67,7 @@ class _PickSlotHeroHeaderState extends State<PickSlotHeroHeader> {
     final location = venue.location.trim();
     return CustomImageCarousel(
       urls: venue.imageUrls,
+      videoUrls: venue.videoUrls,
       height: PickSlotHeroHeader.height,
       showActions: true,
       heroTagPrefix: 'venue-${venue.id}',

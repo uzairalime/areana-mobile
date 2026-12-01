@@ -4,7 +4,7 @@ import '../../../core/consts/app_colors.dart';
 import '../../../core/consts/app_sizes.dart';
 import '../../../core/extensions/extensions.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/media_slider/cache_image.dart';
+import '../../../core/media_slider/muted_loop_video.dart';
 import '../../../core/utils/app_haptics.dart';
 import '../../../core/utils/money_format.dart';
 import '../../../core/widgets/rating_star.dart';
@@ -56,12 +56,13 @@ class VenueCard extends StatelessWidget {
                 child: Stack(
                   fit: .expand,
                   children: [
-                    CacheImage(
-                      url: venue.coverUrl,
+                    VenueCover(
+                      imageUrl: venue.coverUrl,
+                      videoUrl: venue.videoUrl,
                       height: height,
                       width: double.infinity,
                       memCacheWidth: 800,
-                      errorWidget: CourtHeroCanvas(
+                      fallback: CourtHeroCanvas(
                         color: venue.heroColor,
                         height: height,
                         showGradient: false,

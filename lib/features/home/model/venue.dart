@@ -22,6 +22,7 @@ class Venue extends Equatable {
     this.latitude = 0,
     this.longitude = 0,
     this.imageUrls = const [],
+    this.videoUrls = const [],
   });
 
   factory Venue.fromJson(Map<String, dynamic> json) {
@@ -46,6 +47,7 @@ class Venue extends Equatable {
       latitude: JsonParsing.doubleValue(json['latitude']),
       longitude: JsonParsing.doubleValue(json['longitude']),
       imageUrls: _imageUrls(imagesRaw),
+      videoUrls: _imageUrls(json['videos'] ?? json['video_urls']),
     );
   }
 
@@ -65,8 +67,18 @@ class Venue extends Equatable {
   final double latitude;
   final double longitude;
   final List<String> imageUrls;
+  final List<String> videoUrls;
 
   bool get hasCoordinates => latitude != 0 && longitude != 0;
+
+  /// First clip. Cards play this on top of [coverUrl].
+  String get videoUrl {
+    for (final url in videoUrls) {
+      final trimmed = url.trim();
+      if (trimmed.isNotEmpty) return trimmed;
+    }
+    return '';
+  }
 
   String get coverUrl {
     for (final url in imageUrls) {
@@ -98,6 +110,7 @@ class Venue extends Equatable {
     'latitude': latitude,
     'longitude': longitude,
     'image_urls': imageUrls,
+    'videos': videoUrls,
   };
 
   static List<String> _imageUrls(dynamic value) {
@@ -144,5 +157,6 @@ class Venue extends Equatable {
     latitude,
     longitude,
     imageUrls,
+    videoUrls,
   ];
 }

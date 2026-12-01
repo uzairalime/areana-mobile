@@ -91,8 +91,10 @@ void main() {
         'https://cdn.example.com/a.jpg',
         {'url': 'https://cdn.example.com/b.jpg'},
       ],
+      'videos': ['https://cdn.example.com/clip.mp4'],
     }).toVenue();
     expect(withPhotos.coverUrl, 'https://cdn.example.com/a.jpg');
+    expect(withPhotos.videoUrl, 'https://cdn.example.com/clip.mp4');
     expect(withPhotos.hasCover, isTrue);
     expect(AreanaVenue.fromJson(venue.toJson()), venue);
 
