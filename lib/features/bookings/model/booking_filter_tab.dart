@@ -24,6 +24,6 @@ extension BookingFilterTabX on BookingFilterTab {
   IconData get emptyIcon => switch (this) {
     .upcoming => Icons.event_available_rounded,
     .past => Icons.history_rounded,
-    .reviews => Icons.star_outline_rounded,
+    .reviews => Icons.star_rounded,
   };
 }

@@ -57,8 +57,12 @@ class VenueReviewsScreen extends StatelessWidget {
             loading: const VenueReviewsListShimmer(),
             child: state.reviews.isEmpty
                 ? ListView(
-                    padding: const .fromLTRB(20, 48, 20, 28),
+                    padding: const .fromLTRB(20, 12, 20, 28),
                     children: [
+                      if (venue.hasRating) ...[
+                        _ReviewsSummary(venue: venue),
+                        28.h,
+                      ],
                       const Icon(
                         Icons.rate_review_outlined,
                         size: 48,
@@ -66,7 +70,7 @@ class VenueReviewsScreen extends StatelessWidget {
                       ).center(),
                       16.h,
                       Text(
-                        'No reviews yet',
+                        'No written reviews yet',
                         textAlign: .center,
                         style: context.textTheme.headlineMedium?.copyWith(
                           fontSize: 20,
@@ -74,7 +78,7 @@ class VenueReviewsScreen extends StatelessWidget {
                       ),
                       8.h,
                       Text(
-                        'Be the first to rate this arena after you play.',
+                        'Ratings are on the arena. Written reviews show up here after a player finishes a game.',
                         textAlign: .center,
                         style: context.textTheme.bodyMedium?.copyWith(
                           color: AppColors.textSecondary,

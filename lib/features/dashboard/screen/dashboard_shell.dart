@@ -5,10 +5,10 @@ import '../../../core/consts/app_colors.dart';
 import '../../../core/services/locator.dart';
 import '../../../core/services/session_store.dart';
 import '../../../core/widgets/scroll_hide_bottom_nav.dart';
+import '../../../core/widgets/tab_retap_refresh.dart';
 import '../../bookings/cubit/bookings_cubit.dart';
 import '../../conversations/cubit/conversations_cubit.dart';
 import '../../explore/cubit/explore_cubit.dart';
-import '../../home/cubit/home_cubit.dart';
 import '../../notifications/cubit/notifications_cubit.dart';
 import '../../profile/cubit/profile_cubit.dart';
 import '../widgets/app_bottom_nav.dart';
@@ -24,6 +24,7 @@ class DashboardShell extends StatefulWidget {
 
 class _DashboardShellState extends State<DashboardShell> {
   final _navVisibility = BottomNavVisibilityController();
+  final _reselect = TabReselectBus();
 
   @override
   void initState() {
@@ -36,6 +37,7 @@ class _DashboardShellState extends State<DashboardShell> {
   @override
   void dispose() {
     _navVisibility.dispose();
+    _reselect.dispose();
     super.dispose();
   }
 
@@ -50,17 +52,10 @@ class _DashboardShellState extends State<DashboardShell> {
         index != AppBottomNav.exploreIndex) {
       getIt<ExploreCubit>().resetAfterLeave();
     }
+    if (retap) _reselect.ping(index);
     navigationShell.goBranch(index, initialLocation: retap);
     final signedIn = getIt<SessionStore>().isAuthenticated;
-    if (retap) {
-      if (index == AppBottomNav.homeIndex) {
-        getIt<HomeCubit>().refresh();
-      } else if (index == AppBottomNav.bookingsIndex && signedIn) {
-        getIt<BookingsCubit>().refresh();
-      } else if (index == AppBottomNav.exploreIndex) {
-        getIt<ExploreCubit>().refresh();
-      }
-    } else {
+    if (!retap) {
       if (index == AppBottomNav.bookingsIndex && signedIn) {
         getIt<BookingsCubit>().refresh();
       }
@@ -77,24 +72,27 @@ class _DashboardShellState extends State<DashboardShell> {
 
   @override
   Widget build(BuildContext context) {
-    return BottomNavVisibilityScope(
-      controller: _navVisibility,
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        extendBody: true,
-        body: navigationShell,
-        bottomNavigationBar: ListenableBuilder(
-          listenable: _navVisibility,
-          child: AppBottomNav(
-            currentIndex: navigationShell.currentIndex,
-            onTap: _onNavTap,
+    return TabReselectScope(
+      bus: _reselect,
+      child: BottomNavVisibilityScope(
+        controller: _navVisibility,
+        child: Scaffold(
+          backgroundColor: AppColors.background,
+          extendBody: true,
+          body: navigationShell,
+          bottomNavigationBar: ListenableBuilder(
+            listenable: _navVisibility,
+            child: AppBottomNav(
+              currentIndex: navigationShell.currentIndex,
+              onTap: _onNavTap,
+            ),
+            builder: (context, child) {
+              return FadeSlideBottomNav(
+                visible: _navVisibility.visible,
+                child: child!,
+              );
+            },
           ),
-          builder: (context, child) {
-            return FadeSlideBottomNav(
-              visible: _navVisibility.visible,
-              child: child!,
-            );
-          },
         ),
       ),
     );

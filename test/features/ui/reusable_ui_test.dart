@@ -114,7 +114,12 @@ void main() {
         child: StatefulBuilder(
           builder: (context, setState) {
             rebuild = setState;
-            return HomeBody(key: ValueKey(home));
+            return HomeBody(
+              key: ValueKey(home),
+              onAvatarTap: () {},
+              onMessages: () {},
+              onNotifications: () {},
+            );
           },
         ),
       ),

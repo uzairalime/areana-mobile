@@ -9,6 +9,7 @@ import '../../../core/extensions/extensions.dart';
 import '../../../core/services/locator.dart';
 import '../../../core/utils/app_haptics.dart';
 import '../../../core/widgets/app_loading_handler.dart';
+import '../../../core/widgets/rating_star.dart';
 import '../cubit/profile_cubit.dart';
 import '../cubit/profile_state.dart';
 import '../model/user_review.dart';
@@ -235,11 +236,7 @@ class _StarRating extends StatelessWidget {
         for (var i = 1; i <= 5; i++)
           Padding(
             padding: EdgeInsets.only(right: i < 5 ? 2 : 0),
-            child: Icon(
-              i <= rating ? Icons.star_rounded : Icons.star_outline_rounded,
-              size: 18,
-              color: i <= rating ? AppColors.rating : AppColors.border,
-            ),
+            child: RatingStar(filled: i <= rating, size: 18),
           ),
       ],
     );

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/router/app_router.dart';
 import '../../core/services/locator.dart';
+import 'cubit/conversations_client.dart';
 import 'cubit/conversations_repository.dart';
 
 abstract final class ConversationNavigation {
@@ -24,9 +25,9 @@ abstract final class ConversationNavigation {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              error.message.isEmpty
-                  ? 'Could not open chat'
-                  : error.message,
+              conversationErrorMessage(
+                error.message.isEmpty ? 'Could not open chat' : error.message,
+              ),
             ),
             behavior: SnackBarBehavior.floating,
           ),

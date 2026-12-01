@@ -5,6 +5,7 @@ import '../../../core/consts/app_sizes.dart';
 import '../../../core/extensions/extensions.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_shimmer.dart';
+import 'venue_card.dart';
 
 class VenueCardShimmerList extends StatelessWidget {
   const VenueCardShimmerList({super.key, this.count = 3});
@@ -38,47 +39,32 @@ class VenueCardShimmer extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppSizes.radiusXl),
-        child: Column(
-          crossAxisAlignment: .start,
-          children: [
-            const ShimmerBox(width: double.infinity, height: 170, radius: 0),
-            Column(
-              crossAxisAlignment: .start,
-              children: [
-                const ShimmerBox(width: 180, height: 18, radius: 8),
-                10.h,
-                const ShimmerBox(width: 140, height: 12, radius: 6),
-                8.h,
-                const ShimmerBox(width: 120, height: 14, radius: 7),
-                14.h,
-                Row(
+        child: const SizedBox(
+          height: VenueCard.height,
+          width: double.infinity,
+          child: Stack(
+            children: [
+              ShimmerBox(
+                width: double.infinity,
+                height: VenueCard.height,
+                radius: 0,
+              ),
+              Positioned(
+                left: 14,
+                bottom: 14,
+                child: Column(
+                  crossAxisAlignment: .start,
                   children: [
-                    const ShimmerBox(width: 72, height: 26, radius: 999),
-                    8.w,
-                    const ShimmerBox(width: 96, height: 26, radius: 999),
-                    8.w,
-                    const ShimmerBox(width: 88, height: 26, radius: 999),
+                    ShimmerBox(width: 180, height: 16, radius: 8),
+                    SizedBox(height: 8),
+                    ShimmerBox(width: 140, height: 12, radius: 6),
+                    SizedBox(height: 10),
+                    ShimmerBox(width: 88, height: 14, radius: 6),
                   ],
                 ),
-                16.h,
-                const Divider(height: 1, color: AppColors.outline),
-                12.h,
-                Row(
-                  children: [
-                    Column(
-                      crossAxisAlignment: .start,
-                      children: [
-                        const ShimmerBox(width: 36, height: 10, radius: 5),
-                        6.h,
-                        const ShimmerBox(width: 88, height: 16, radius: 6),
-                      ],
-                    ).expand(),
-                    const ShimmerBox(width: 118, height: 44, radius: 14),
-                  ],
-                ),
-              ],
-            ).paddingAll(AppSizes.spaceMd),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     );

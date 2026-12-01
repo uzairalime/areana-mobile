@@ -12,6 +12,8 @@ import '../../../core/widgets/app_loading_handler.dart';
 import '../../../core/widgets/guest_gate.dart';
 import '../../../core/widgets/labels_builder.dart';
 import '../../../core/widgets/scroll_hide_bottom_nav.dart';
+import '../../../core/widgets/tab_retap_refresh.dart';
+import '../../dashboard/widgets/app_bottom_nav.dart';
 import '../cubit/bookings_cubit.dart';
 import '../cubit/bookings_state.dart';
 import '../model/booking_filter_tab.dart';
@@ -103,12 +105,18 @@ class BookingsScreen extends StatelessWidget {
                       errorMessage: state.errorMessage,
                       onRetry: cubit.load,
                       loading: BookingListShimmer(tab: state.tab),
-                      child: _BookingsBody(
-                        state: state,
+                      child: TabRetapRefresh(
+                        tabIndex: AppBottomNav.bookingsIndex,
                         onRefresh: cubit.refresh,
-                        onOpen: (b) => _openBooking(context, b),
-                        onRebook: (b) => _rebook(context, b),
-                        onAddReview: (b) => _addReview(context, b),
+                        builder: (context, scrollController) {
+                          return _BookingsBody(
+                            state: state,
+                            controller: scrollController,
+                            onOpen: (b) => _openBooking(context, b),
+                            onRebook: (b) => _rebook(context, b),
+                            onAddReview: (b) => _addReview(context, b),
+                          );
+                        },
                       ),
                     ),
                   ),
@@ -163,14 +171,14 @@ class _BookingsTabDeepLinkListenerState
 class _BookingsBody extends StatelessWidget {
   const _BookingsBody({
     required this.state,
-    required this.onRefresh,
+    required this.controller,
     required this.onOpen,
     required this.onRebook,
     required this.onAddReview,
   });
 
   final BookingsState state;
-  final Future<void> Function() onRefresh;
+  final ScrollController controller;
   final ValueChanged<UserBooking> onOpen;
   final ValueChanged<UserBooking> onRebook;
   final ValueChanged<UserBooking> onAddReview;
@@ -178,43 +186,43 @@ class _BookingsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ScrollHideBottomNav(
-      child: RefreshIndicator(
-        color: AppColors.primary,
-        backgroundColor: AppColors.surface,
-        onRefresh: onRefresh,
-        child: state.isEmptyForTab
-            ? _BookingsEmpty(tab: state.tab)
-            : switch (state.tab) {
-                .upcoming => _UpcomingList(
-                  featured: state.featuredUpcoming!,
-                  alsoComingUp: state.alsoComingUp,
-                  onOpen: onOpen,
-                ),
-                .past => _PastList(
-                  groups: state.pastByYear,
-                  onOpen: onOpen,
-                  onRebook: onRebook,
-                  onAddReview: onAddReview,
-                ),
-                .reviews => _ReviewsList(
-                  bookings: state.reviewBookings,
-                  onOpen: onOpen,
-                  onRebook: onRebook,
-                  onAddReview: onAddReview,
-                ),
-              },
-      ),
+      child: state.isEmptyForTab
+          ? _BookingsEmpty(tab: state.tab, controller: controller)
+          : switch (state.tab) {
+              .upcoming => _UpcomingList(
+                controller: controller,
+                featured: state.featuredUpcoming!,
+                alsoComingUp: state.alsoComingUp,
+                onOpen: onOpen,
+              ),
+              .past => _PastList(
+                controller: controller,
+                groups: state.pastByYear,
+                onOpen: onOpen,
+                onRebook: onRebook,
+                onAddReview: onAddReview,
+              ),
+              .reviews => _ReviewsList(
+                controller: controller,
+                bookings: state.reviewBookings,
+                onOpen: onOpen,
+                onRebook: onRebook,
+                onAddReview: onAddReview,
+              ),
+            },
     );
   }
 }
 
 class _UpcomingList extends StatelessWidget {
   const _UpcomingList({
+    required this.controller,
     required this.featured,
     required this.alsoComingUp,
     required this.onOpen,
   });
 
+  final ScrollController controller;
   final UserBooking featured;
   final List<UserBooking> alsoComingUp;
   final ValueChanged<UserBooking> onOpen;
@@ -222,6 +230,7 @@ class _UpcomingList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
+      controller: controller,
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const .fromLTRB(
         AppSizes.pagePadding,
@@ -258,12 +267,14 @@ class _UpcomingList extends StatelessWidget {
 
 class _PastList extends StatelessWidget {
   const _PastList({
+    required this.controller,
     required this.groups,
     required this.onOpen,
     required this.onRebook,
     required this.onAddReview,
   });
 
+  final ScrollController controller;
   final List<PastBookingYearGroup> groups;
   final ValueChanged<UserBooking> onOpen;
   final ValueChanged<UserBooking> onRebook;
@@ -272,6 +283,7 @@ class _PastList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
+      controller: controller,
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const .fromLTRB(
         AppSizes.pagePadding,
@@ -323,12 +335,14 @@ class _PastList extends StatelessWidget {
 
 class _ReviewsList extends StatelessWidget {
   const _ReviewsList({
+    required this.controller,
     required this.bookings,
     required this.onOpen,
     required this.onRebook,
     required this.onAddReview,
   });
 
+  final ScrollController controller;
   final List<UserBooking> bookings;
   final ValueChanged<UserBooking> onOpen;
   final ValueChanged<UserBooking> onRebook;
@@ -337,6 +351,7 @@ class _ReviewsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
+      controller: controller,
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const .fromLTRB(
         AppSizes.pagePadding,
@@ -361,13 +376,15 @@ class _ReviewsList extends StatelessWidget {
 }
 
 class _BookingsEmpty extends StatelessWidget {
-  const _BookingsEmpty({required this.tab});
+  const _BookingsEmpty({required this.tab, required this.controller});
 
   final BookingFilterTab tab;
+  final ScrollController controller;
 
   @override
   Widget build(BuildContext context) {
     return ListView(
+      controller: controller,
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
         SizedBox(height: context.screenSize.height * 0.18),

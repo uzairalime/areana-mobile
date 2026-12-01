@@ -9,9 +9,18 @@ import 'app_haptics.dart';
 
 /// Single entry for venue → detail / book-slot flows.
 abstract final class VenueNavigation {
-  static void openDetail(BuildContext context, Venue venue) {
+  static void openDetail(
+    BuildContext context,
+    Venue venue, {
+    bool replace = false,
+  }) {
     AppHaptics.selection();
-    context.push('${AppRoutes.venueDetail}/${venue.id}', extra: venue);
+    final location = '${AppRoutes.venueDetail}/${venue.id}';
+    if (replace) {
+      context.pushReplacement(location, extra: venue);
+      return;
+    }
+    context.push(location, extra: venue);
   }
 
   /// Skips detail — starts availability load and opens pick-slot → checkout → confirm.

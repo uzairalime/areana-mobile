@@ -116,7 +116,10 @@ class HomeCubit extends Cubit<HomeState> {
     final result = await _repository.fetchVenues(
       q: query,
       city: state.selectedCity,
-      sport: sport,
+      sport: state.filter.apiSport ?? sport,
+      sports: state.filter.apiSports,
+      amenities: state.filter.apiAmenities,
+      surface: state.filter.apiSurface,
       sort: state.sort ?? state.filter.apiSort,
       minPrice: state.filter.apiMinPrice,
       maxPrice: state.filter.apiMaxPrice,
@@ -164,7 +167,9 @@ class HomeCubit extends Cubit<HomeState> {
     emit(
       state.copyWith(
         filter: filter,
-        selectedSportId: filter.sportId ?? SportGame.all.id,
+        selectedSportId: filter.sportIds.length == 1
+            ? filter.sportIds.first
+            : SportGame.all.id,
         sort: filter.apiSort,
       ),
     );

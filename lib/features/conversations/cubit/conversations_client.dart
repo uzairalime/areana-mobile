@@ -5,6 +5,19 @@ import '../../../core/services/api_result.dart';
 import '../../../core/services/pagination.dart';
 import '../model/conversation_models.dart';
 
+/// Nest's default 404 (`Cannot GET /api/...`) is not something to show.
+String conversationErrorMessage(String raw) {
+  final message = raw.trim();
+  if (message.isEmpty ||
+      message.startsWith('Cannot ') ||
+      message.contains('/api/') ||
+      message.contains('SocketException') ||
+      message.contains('DioException')) {
+    return 'Could not load messages. Check your connection and try again.';
+  }
+  return message;
+}
+
 class ConversationsClient {
   const ConversationsClient(this._dio);
 

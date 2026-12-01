@@ -6,6 +6,7 @@ import '../../../core/extensions/extensions.dart';
 import '../../../core/media_slider/cache_image.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_haptics.dart';
+import '../../../core/widgets/rating_star.dart';
 import '../../booking/widgets/court_hero_canvas.dart';
 import '../model/user_booking.dart';
 
@@ -148,11 +149,11 @@ class PastBookingTile extends StatelessWidget {
                       _FooterAction(
                         icon: booking.isReviewed
                             ? Icons.check_circle_rounded
-                            : Icons.star_border_rounded,
+                            : RatingStar.icon,
                         label: booking.isReviewed ? 'Reviewed' : 'Add a review',
                         color: booking.isReviewed
                             ? AppColors.freeFee
-                            : AppColors.textBody,
+                            : AppColors.rating,
                         onTap: booking.isReviewed ? null : onAddReview,
                       ).expand(),
                       const VerticalDivider(width: 1, color: AppColors.outline),

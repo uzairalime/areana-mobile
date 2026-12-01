@@ -7,7 +7,6 @@ import '../../../core/extensions/extensions.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/services/session_cubit.dart';
 import '../../../core/utils/app_haptics.dart';
-import '../../../core/widgets/app_custom_app_bar.dart';
 import '../widgets/home_body.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -41,12 +40,11 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppCustomAppBar(
+      body: HomeBody(
         onAvatarTap: () => _onAvatarTap(context),
         onMessages: () => _onMessages(context),
         onNotifications: () => _onNotifications(context),
       ),
-      body: const HomeBody(),
     ).annotatedRegion(.dark);
   }
 }

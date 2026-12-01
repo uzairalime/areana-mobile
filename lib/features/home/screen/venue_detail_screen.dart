@@ -1,12 +1,15 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../core/consts/app_colors.dart';
 import '../../../core/consts/app_sizes.dart';
 import '../../../core/enums/app_loading.dart';
 import '../../../core/extensions/extensions.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/services/session_cubit.dart';
 import '../../../core/utils/app_haptics.dart';
 import '../../../core/utils/money_format.dart';
 import '../../../core/utils/venue_navigation.dart';
@@ -14,6 +17,9 @@ import '../../../core/media_slider/custom_image_carousel.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/venue_map_view.dart';
 import '../../booking/widgets/court_hero_canvas.dart';
+import '../../profile/cubit/profile_cubit.dart';
+import '../../profile/cubit/profile_state.dart';
+import '../../profile/widgets/profile_scope.dart';
 import '../cubit/venue_detail_cubit.dart';
 import '../model/venue.dart';
 import '../widgets/venue_detail_sections.dart';
@@ -48,207 +54,246 @@ class VenueDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Column(
-        children: [
-          Expanded(
-            child: CustomScrollView(
-              slivers: [
-                SliverToBoxAdapter(child: _DetailCarousel(venue: venue)),
-                SliverPadding(
-                  padding: const .fromLTRB(20, 18, 20, 28),
-                  sliver: SliverToBoxAdapter(
-                    child: BlocBuilder<VenueDetailCubit, VenueDetailState>(
-                      builder: (context, detailState) {
-                        final detail = detailState.detail;
-                        final live = detail?.venue;
-                        final rating = (live?.rating ?? 0) > 0
-                            ? live!.rating
-                            : venue.rating;
-                        final reviewCount = (live?.ratingCount ?? 0) > 0
-                            ? live!.ratingCount
-                            : venue.reviewCount;
-                        return Column(
-                          crossAxisAlignment: .start,
-                          children: [
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                if (venue.sport.isNotEmpty)
-                                  _Chip(
-                                    label: venue.sport,
-                                    background: AppColors.primarySoft,
-                                    foreground: AppColors.primary,
-                                  ),
-                                const _Chip(
-                                  label: 'Pay at ground',
-                                  background: AppColors.accentSoft,
-                                  foreground: AppColors.payBadgeText,
-                                ),
-                              ],
-                            ),
-                            12.h,
-                            Text(
-                              venue.name,
-                              style: context.textTheme.headlineMedium?.copyWith(
-                                fontSize: 26,
-                                fontWeight: .w800,
-                                height: 1.15,
-                                letterSpacing: -0.5,
+    return ProfileScope(
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        body: Column(
+          children: [
+            Expanded(
+              child: CustomScrollView(
+                slivers: [
+                  SliverToBoxAdapter(child: _DetailCarousel(venue: venue)),
+                  SliverPadding(
+                    padding: const .fromLTRB(20, 18, 20, 28),
+                    sliver: SliverToBoxAdapter(
+                      child: BlocBuilder<VenueDetailCubit, VenueDetailState>(
+                        builder: (context, detailState) {
+                          final detail = detailState.detail;
+                          final live = detail?.venue;
+                          final rating = (live?.rating ?? 0) > 0
+                              ? live!.rating
+                              : venue.rating;
+                          final reviewCount = (live?.ratingCount ?? 0) > 0
+                              ? live!.ratingCount
+                              : venue.reviewCount;
+                          return Column(
+                            crossAxisAlignment: .start,
+                            children: [
+                              Text(
+                                venue.name,
+                                style: context.textTheme.headlineMedium
+                                    ?.copyWith(
+                                      fontSize: 26,
+                                      fontWeight: .w800,
+                                      height: 1.15,
+                                      letterSpacing: -0.5,
+                                    ),
                               ),
-                            ),
-                            8.h,
-                            Row(
-                              children: [
-                                const Icon(
-                                  Icons.location_on_outlined,
-                                  size: 16,
-                                  color: AppColors.textSecondary,
-                                ),
-                                4.w,
-                                Text(
-                                  venue.location,
-                                  style: context.textTheme.bodyMedium?.copyWith(
-                                    color: AppColors.textSecondary,
-                                  ),
-                                ).expand(),
-                              ],
-                            ),
-                            if (rating > 0) ...[
                               12.h,
-                              VenueRatingLine(
-                                rating: rating,
-                                reviewCount: reviewCount,
-                              ),
-                            ],
-                            AppSizes.spaceLg.h,
-                            if (detail != null)
-                              VenueCourtsSection(detail: detail)
-                            else if (detailState.status.isLoading)
-                              const VenueCourtsShimmer()
-                            else
-                              const SizedBox.shrink(),
-                            if (venue.description.isNotEmpty) ...[
-                              AppSizes.spaceLg.h,
-                              Text(
-                                'About',
-                                style: context.textTheme.titleMedium?.copyWith(
-                                  fontWeight: .w800,
-                                ),
-                              ),
-                              8.h,
-                              Text(
-                                venue.description,
-                                style: context.textTheme.bodyMedium?.copyWith(
-                                  color: AppColors.textBody,
-                                  height: 1.45,
-                                ),
-                              ),
-                            ],
-                            if (venue.openHours.isNotEmpty) ...[
-                              AppSizes.spaceLg.h,
-                              Text(
-                                'Hours',
-                                style: context.textTheme.titleMedium?.copyWith(
-                                  fontWeight: .w800,
-                                ),
-                              ),
-                              10.h,
-                              _InfoRow(
-                                icon: Icons.schedule_rounded,
-                                label: 'Open',
-                                value: venue.openHours,
-                              ),
-                            ],
-                            if (venue.amenities.isNotEmpty) ...[
-                              AppSizes.spaceLg.h,
-                              Text(
-                                'Amenities',
-                                style: context.textTheme.titleMedium?.copyWith(
-                                  fontWeight: .w800,
-                                ),
-                              ),
-                              10.h,
                               Wrap(
                                 spacing: 8,
                                 runSpacing: 8,
                                 children: [
-                                  for (final amenity in venue.amenities)
-                                    DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        color: AppColors.surface,
-                                        borderRadius: BorderRadius.circular(
-                                          AppSizes.radiusPill,
-                                        ),
-                                        border: Border.all(
-                                          color: AppColors.outline,
-                                        ),
-                                      ),
-                                      child:
-                                          Text(
-                                            amenity,
-                                            style: context.textTheme.labelMedium
-                                                ?.copyWith(
-                                                  fontWeight: .w600,
-                                                  fontSize: 12,
-                                                ),
-                                          ).paddingSymmetric(
-                                            horizontal: 12,
-                                            vertical: 8,
-                                          ),
+                                  if (venue.sport.isNotEmpty)
+                                    _Chip(
+                                      label: venue.sport,
+                                      background: AppColors.primarySoft,
+                                      foreground: AppColors.primary,
                                     ),
+                                  const _Chip(
+                                    label: 'Pay at ground',
+                                    background: AppColors.accentSoft,
+                                    foreground: AppColors.payBadgeText,
+                                  ),
                                 ],
                               ),
-                            ],
-                            AppSizes.spaceLg.h,
-                            VenueMapCard(
-                              title: 'Location',
-                              subtitle: venue.location,
-                              venues: [venue],
-                              height: 190,
-                            ),
-                            AppSizes.spaceLg.h,
-                            if (detailState.status.isLoading &&
-                                detailState.reviews.isEmpty)
-                              const VenueReviewsPreviewShimmer()
-                            else
-                              VenueReviewsSection(
-                                reviews: detailState.reviews,
-                                hasMore: detailState.hasMoreReviews,
-                                reviewCount: reviewCount,
-                                onSeeMore: () {
-                                  AppHaptics.selection();
-                                  context.push(
-                                    '${AppRoutes.venueDetail}/${venue.id}/reviews',
-                                    extra: venue,
-                                  );
-                                },
+                              if (rating > 0) ...[
+                                12.h,
+                                VenueRatingLine(
+                                  rating: rating,
+                                  reviewCount: reviewCount,
+                                ),
+                              ],
+                              AppSizes.spaceLg.h,
+                              if (detail != null)
+                                VenueCourtsSection(detail: detail)
+                              else if (detailState.status.isLoading)
+                                const VenueCourtsShimmer()
+                              else
+                                const SizedBox.shrink(),
+                              if (venue.description.isNotEmpty) ...[
+                                AppSizes.spaceLg.h,
+                                Text(
+                                  'About',
+                                  style: context.textTheme.titleMedium
+                                      ?.copyWith(fontWeight: .w800),
+                                ),
+                                8.h,
+                                Text(
+                                  venue.description,
+                                  style: context.textTheme.bodyMedium?.copyWith(
+                                    color: AppColors.textBody,
+                                    height: 1.45,
+                                  ),
+                                ),
+                              ],
+                              if (venue.openHours.isNotEmpty) ...[
+                                AppSizes.spaceLg.h,
+                                Text(
+                                  'Hours',
+                                  style: context.textTheme.titleMedium
+                                      ?.copyWith(fontWeight: .w800),
+                                ),
+                                10.h,
+                                _InfoRow(
+                                  icon: Icons.schedule_rounded,
+                                  label: 'Open',
+                                  value: venue.openHours,
+                                ),
+                              ],
+                              if (venue.amenities.isNotEmpty) ...[
+                                AppSizes.spaceLg.h,
+                                Text(
+                                  'Amenities',
+                                  style: context.textTheme.titleMedium
+                                      ?.copyWith(fontWeight: .w800),
+                                ),
+                                10.h,
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: [
+                                    for (final amenity in venue.amenities)
+                                      DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          color: AppColors.surface,
+                                          borderRadius: BorderRadius.circular(
+                                            AppSizes.radiusPill,
+                                          ),
+                                          border: Border.all(
+                                            color: AppColors.outline,
+                                          ),
+                                        ),
+                                        child:
+                                            Text(
+                                              amenity,
+                                              style: context
+                                                  .textTheme
+                                                  .labelMedium
+                                                  ?.copyWith(
+                                                    fontWeight: .w600,
+                                                    fontSize: 12,
+                                                  ),
+                                            ).paddingSymmetric(
+                                              horizontal: 12,
+                                              vertical: 8,
+                                            ),
+                                      ),
+                                  ],
+                                ),
+                              ],
+                              if (detailState.relatedStatus.isLoading &&
+                                  detailState.related.isEmpty) ...[
+                                AppSizes.spaceLg.h,
+                                const RelatedVenuesShimmer(),
+                              ] else if (detailState.related.isNotEmpty) ...[
+                                AppSizes.spaceLg.h,
+                                RelatedVenuesSection(
+                                  venues: detailState.related,
+                                ),
+                              ],
+                              AppSizes.spaceLg.h,
+                              VenueMapCard(
+                                title: 'Location',
+                                subtitle: venue.location,
+                                venues: [venue],
+                                height: 190,
                               ),
-                          ],
-                        );
-                      },
+                              AppSizes.spaceLg.h,
+                              if (detailState.status.isLoading &&
+                                  detailState.reviews.isEmpty)
+                                const VenueReviewsPreviewShimmer()
+                              else
+                                VenueReviewsSection(
+                                  reviews: detailState.reviews,
+                                  hasMore: detailState.hasMoreReviews,
+                                  reviewCount: reviewCount,
+                                  onSeeMore: () {
+                                    AppHaptics.selection();
+                                    context.push(
+                                      '${AppRoutes.venueDetail}/${venue.id}/reviews',
+                                      extra: live?.toVenue() ?? venue,
+                                    );
+                                  },
+                                ),
+                              AppSizes.spaceLg.h,
+                              const RefundPolicySection(),
+                            ],
+                          );
+                        },
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          _DetailStickyBar(venue: venue),
-        ],
-      ),
-    ).annotatedRegion(.dark);
+            _DetailStickyBar(venue: venue),
+          ],
+        ),
+      ).annotatedRegion(.dark),
+    );
   }
 }
 
-class _DetailCarousel extends StatelessWidget {
+class _DetailCarousel extends StatefulWidget {
   const _DetailCarousel({required this.venue});
 
   final Venue venue;
 
   @override
+  State<_DetailCarousel> createState() => _DetailCarouselState();
+}
+
+class _DetailCarouselState extends State<_DetailCarousel> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<ProfileCubit>().ensureSavedVenueIds();
+    });
+  }
+
+  Future<void> _favorite() async {
+    final session = context.read<SessionCubit>().state;
+    if (!session.isAuthenticated) {
+      context.push(AppRoutes.login);
+      return;
+    }
+    await context.read<ProfileCubit>().toggleSavedVenue(widget.venue.id);
+  }
+
+  Future<void> _share() async {
+    final venue = widget.venue;
+    final text = [
+      venue.name,
+      if (venue.location.trim().isNotEmpty) venue.location.trim(),
+      if (venue.priceFrom > 0) 'From ${MoneyFormat.pkr(venue.priceFrom)} /hr',
+    ].join('\n');
+    try {
+      await Share.share(text, subject: venue.name);
+    } catch (_) {
+      await Clipboard.setData(ClipboardData(text: text));
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Venue details copied')));
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final venue = widget.venue;
+    final location = venue.location.trim();
     return CustomImageCarousel(
       urls: venue.imageUrls,
       height: 320,
@@ -258,11 +303,108 @@ class _DetailCarousel extends StatelessWidget {
         AppHaptics.selection();
         context.pop();
       },
+      topRight: BlocBuilder<ProfileCubit, ProfileState>(
+        buildWhen: (previous, current) =>
+            previous.isVenueSaved(venue.id) != current.isVenueSaved(venue.id),
+        builder: (context, profile) {
+          final saved = profile.isVenueSaved(venue.id);
+          return Row(
+            mainAxisSize: .min,
+            children: [
+              _HeroIconButton(
+                icon: saved
+                    ? Icons.favorite_rounded
+                    : Icons.favorite_border_rounded,
+                color: saved ? AppColors.error : Colors.white,
+                tooltip: saved ? 'Saved' : 'Save',
+                onTap: _favorite,
+              ),
+              8.w,
+              _HeroIconButton(
+                icon: Icons.ios_share_rounded,
+                tooltip: 'Share',
+                onTap: _share,
+              ),
+            ],
+          );
+        },
+      ),
+      bottomLeft: location.isEmpty ? null : _ImageLocation(label: location),
       fallback: CourtHeroCanvas(
         color: venue.heroColor,
         height: 320,
         showGradient: false,
       ),
+    );
+  }
+}
+
+class _HeroIconButton extends StatelessWidget {
+  const _HeroIconButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+    this.color = Colors.white,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child:
+          DecoratedBox(
+            decoration: const BoxDecoration(
+              color: Colors.black45,
+              shape: .circle,
+            ),
+            child: Padding(
+              padding: const .all(10),
+              child: Icon(icon, color: color, size: 20),
+            ),
+          ).onTap(() {
+            AppHaptics.selection();
+            onTap();
+          }),
+    );
+  }
+}
+
+class _ImageLocation extends StatelessWidget {
+  const _ImageLocation({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Colors.black45,
+        borderRadius: BorderRadius.circular(AppSizes.radiusPill),
+      ),
+      child: Row(
+        mainAxisSize: .min,
+        children: [
+          const Icon(Icons.location_on_rounded, size: 14, color: Colors.white),
+          4.w,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: .ellipsis,
+              style: context.textTheme.labelMedium?.copyWith(
+                color: Colors.white,
+                fontWeight: .w700,
+                fontSize: 12,
+              ),
+            ),
+          ),
+        ],
+      ).paddingSymmetric(horizontal: 10, vertical: 6),
     );
   }
 }
@@ -401,14 +543,18 @@ class _DetailStickyBar extends StatelessWidget {
                   ),
                 ],
               ),
-              16.w,
-              AppButton(
-                label: 'Book slot',
-                showArrow: false,
-                icon: Icons.arrow_forward_rounded,
-                onPressed: () => VenueNavigation.openBookSlot(context, venue),
-                minimumSize: const Size(0, AppSizes.buttonHeight),
-              ).expand(),
+              const Spacer(),
+              SizedBox(
+                width: 148,
+                height: 48,
+                child: AppButton(
+                  label: 'Book slot',
+                  showArrow: false,
+                  onPressed: () => VenueNavigation.openBookSlot(context, venue),
+                  minimumSize: const Size(148, 48),
+                  shape: const StadiumBorder(),
+                ),
+              ),
             ],
           ),
         ),

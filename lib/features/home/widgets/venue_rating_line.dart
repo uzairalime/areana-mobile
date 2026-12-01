@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/consts/app_colors.dart';
 import '../../../core/extensions/extensions.dart';
+import '../../../core/widgets/rating_star.dart';
 
 /// Star + `4.5 (21 reviews)` — hidden when the venue has no rating.
 class VenueRatingLine extends StatelessWidget {
@@ -24,7 +25,7 @@ class VenueRatingLine extends StatelessWidget {
     final countLabel = reviewCount == 1 ? 'review' : 'reviews';
     return Row(
       children: [
-        Icon(Icons.star_rounded, size: iconSize, color: AppColors.accent),
+        RatingStar(size: iconSize),
         4.w,
         Text(
           rating.toStringAsFixed(1),

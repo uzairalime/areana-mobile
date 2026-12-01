@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/money_format.dart';
 import '../../booking/widgets/court_hero_canvas.dart';
 import '../../home/model/venue.dart';
+import '../../home/widgets/sport_type_badge.dart';
 
 /// Full-width list row (not a grid cell) for Explore Venues.
 class ExploreVenueTile extends StatelessWidget {
@@ -51,25 +52,22 @@ class ExploreVenueTile extends StatelessWidget {
                         showGradient: false,
                       ),
                     ),
-                    Positioned(
-                      left: 8,
-                      top: 8,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: AppColors.surface.withValues(alpha: 0.94),
-                          borderRadius: BorderRadius.circular(
-                            AppSizes.radiusPill,
+                    if (venue.sport.trim().isNotEmpty)
+                      Positioned(
+                        left: 8,
+                        top: 8,
+                        right: 8,
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: SportTypeBadge(
+                            sport: venue.sport,
+                            fontSize: 11,
+                            iconSize: 13,
+                            horizontal: 8,
+                            vertical: 4,
                           ),
                         ),
-                        child: Text(
-                          venue.sport,
-                          style: context.textTheme.labelSmall?.copyWith(
-                            fontWeight: .w800,
-                            fontSize: 11,
-                          ),
-                        ).paddingSymmetric(horizontal: 8, vertical: 4),
                       ),
-                    ),
                   ],
                 ),
               ),

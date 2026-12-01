@@ -32,7 +32,7 @@ class AppColors {
   static const Color track = Color(0xFFE6EAE6);
   static const Color freeFee = Color(0xFF2F6B1A);
   static const Color payBadgeText = Color(0xFF2F4A0E);
-  static const Color rating = Color(0xFFF5A623);
+  static const Color rating = Color(0xFFE39B12);
   static const Color scrim = Color(0x8C0D1B14);
 
   /// ReelStay-matched skeleton sweep.

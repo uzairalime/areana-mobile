@@ -13,6 +13,8 @@ import '../../../core/services/session_state.dart';
 import '../../auth/cubit/auth_repository.dart';
 import '../../../core/utils/app_haptics.dart';
 import '../../../core/widgets/app_loading_handler.dart';
+import '../../../core/widgets/tab_retap_refresh.dart';
+import '../../dashboard/widgets/app_bottom_nav.dart';
 import '../../../core/widgets/guest_gate.dart';
 import '../cubit/profile_cubit.dart';
 import '../cubit/profile_state.dart';
@@ -100,7 +102,13 @@ class _ProfileHub extends StatelessWidget {
             loading: const ProfileHubShimmer(),
             child: user == null
                 ? const SizedBox.shrink()
-                : CustomScrollView(
+                : TabRetapRefresh(
+                    tabIndex: AppBottomNav.accountIndex,
+                    edgeOffset: MediaQuery.paddingOf(context).top,
+                    onRefresh: cubit.load,
+                    builder: (context, controller) {
+                      return CustomScrollView(
+                    controller: controller,
                     physics: const BouncingScrollPhysics(
                       parent: AlwaysScrollableScrollPhysics(),
                     ),
@@ -127,6 +135,8 @@ class _ProfileHub extends StatelessWidget {
                         ),
                       ),
                     ],
+                  );
+                    },
                   ),
           );
         },
@@ -179,7 +189,8 @@ class _ProfileMenus extends StatelessWidget {
               onTap: () => context.push(AppRoutes.myReviews),
             ),
             ProfileMenuTile(
-              icon: Icons.star_border_rounded,
+              icon: Icons.star_rounded,
+              iconColor: AppColors.rating,
               label: 'Rate us',
               onTap: () {
                 AppHaptics.selection();

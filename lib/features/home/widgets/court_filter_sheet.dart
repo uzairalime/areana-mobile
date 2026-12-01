@@ -1,5 +1,3 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/consts/app_colors.dart';
@@ -62,74 +60,94 @@ class _CourtFilterSheetState extends State<CourtFilterSheet> {
     final height = MediaQuery.sizeOf(context).height;
     const radius = BorderRadius.vertical(top: Radius.circular(28));
 
+    final count = _draft.activeCount;
     return ClipRRect(
       borderRadius: radius,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            border: Border(
-              top: BorderSide(color: AppColors.outline.withValues(alpha: 0.9)),
-            ),
-            gradient: LinearGradient(
-              begin: .topCenter,
-              end: .bottomCenter,
-              colors: [
-                AppColors.surface.withValues(alpha: 0.96),
-                AppColors.surface.withValues(alpha: 0.92),
-              ],
-            ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: radius,
+          border: Border(
+            top: BorderSide(color: AppColors.outline.withValues(alpha: 0.9)),
           ),
-          child: SizedBox(
-            height: height * 0.88,
-            child: Column(
-              children: [
-                const _Handle(),
-                Padding(
-                  padding: const .fromLTRB(20, 4, 20, 8),
-                  child: Align(
-                    alignment: .centerLeft,
-                    child: Text(
-                      'Find your court',
+        ),
+        child: SizedBox(
+          height: height * 0.9,
+          child: Column(
+            children: [
+              const _Handle(),
+              Padding(
+                padding: const .fromLTRB(20, 4, 20, 0),
+                child: Row(
+                  children: [
+                    Text(
+                      'Filters',
                       style: context.textTheme.headlineSmall?.copyWith(
                         fontSize: 24,
                         fontWeight: .w800,
-                        letterSpacing: -0.5,
+                        letterSpacing: -0.4,
                       ),
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: ListView(
-                    padding: const .only(bottom: 12),
-                    children: [
-                      _SortSection(
-                        selected: _draft.sort,
-                        onSelected: (sort) => _set(_draft.copyWith(sort: sort)),
-                      ),
-                      _SportsSection(
-                        sports: widget.sports,
-                        selectedId: _draft.sportId,
-                        onSelected: (id) => _set(_draft.toggleSport(id)),
-                      ),
-                      _BudgetSection(
-                        range: _draft.priceRange,
-                        onChanged: (values) =>
-                            _set(_draft.withPriceRange(values)),
-                        onReset: () => _set(
-                          _draft.copyWith(
-                            minPrice: CourtFilterPresets.priceMin,
-                            maxPrice: CourtFilterPresets.priceMax,
+                    ).expand(),
+                    if (count > 0)
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: AppColors.primarySoft,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          '$count selected',
+                          style: context.textTheme.labelMedium?.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: .w800,
                           ),
+                        ).paddingSymmetric(horizontal: 10, vertical: 6),
+                      ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: ListView(
+                  padding: const .only(bottom: 12),
+                  children: [
+                    _SortSection(
+                      selected: _draft.sort,
+                      onSelected: (sort) => _set(_draft.copyWith(sort: sort)),
+                    ),
+                    _SportsSection(
+                      sports: widget.sports,
+                      selectedIds: _draft.sportIds,
+                      onSelected: (id) => _set(_draft.toggleSport(id)),
+                      onClear: _draft.sportIds.isEmpty
+                          ? null
+                          : () => _set(_draft.copyWith(clearSport: true)),
+                    ),
+                    _AmenitySection(
+                      selected: _draft.amenities,
+                      onSelected: (name) => _set(_draft.toggleAmenity(name)),
+                      onClear: _draft.amenities.isEmpty
+                          ? null
+                          : () => _set(_draft.copyWith(clearAmenities: true)),
+                    ),
+                    _SurfaceSection(
+                      selected: _draft.surface,
+                      onSelected: (id) => _set(_draft.toggleSurface(id)),
+                    ),
+                    _BudgetSection(
+                      range: _draft.priceRange,
+                      onChanged: (values) =>
+                          _set(_draft.withPriceRange(values)),
+                      onReset: () => _set(
+                        _draft.copyWith(
+                          minPrice: CourtFilterPresets.priceMin,
+                          maxPrice: CourtFilterPresets.priceMax,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                _Footer(onApply: _apply, onClear: _clear),
-              ],
-            ),
+              ),
+              _Footer(count: count, onApply: _apply, onClear: _clear),
+            ],
           ),
         ),
       ),
@@ -161,12 +179,11 @@ class _SectionLabel extends StatelessWidget {
       child: Row(
         children: [
           Text(
-            title.toUpperCase(),
-            style: context.textTheme.labelMedium?.copyWith(
-              color: AppColors.textSecondary,
-              fontWeight: .w700,
-              fontSize: 12,
-              letterSpacing: 0.7,
+            title,
+            style: context.textTheme.titleSmall?.copyWith(
+              fontWeight: .w800,
+              fontSize: 16,
+              letterSpacing: -0.2,
             ),
           ).expand(),
           if (action != null)
@@ -195,7 +212,7 @@ class _SortSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: .start,
       children: [
-        const _SectionLabel('Sort by signal'),
+        const _SectionLabel('Sort'),
         Padding(
           padding: const .symmetric(horizontal: 20),
           child: Wrap(
@@ -222,13 +239,15 @@ class _SortSection extends StatelessWidget {
 class _SportsSection extends StatelessWidget {
   const _SportsSection({
     required this.sports,
-    required this.selectedId,
+    required this.selectedIds,
     required this.onSelected,
+    this.onClear,
   });
 
   final List<SportGame> sports;
-  final String? selectedId;
+  final List<String> selectedIds;
   final ValueChanged<String> onSelected;
+  final VoidCallback? onClear;
 
   @override
   Widget build(BuildContext context) {
@@ -237,9 +256,22 @@ class _SportsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: .start,
       children: [
-        const _SectionLabel('Sports'),
+        _SectionLabel(
+          'Sports',
+          action: onClear == null ? null : 'Clear',
+          onAction: onClear,
+        ),
+        Padding(
+          padding: const .fromLTRB(20, 0, 20, 10),
+          child: Text(
+            'Select every game you want to play',
+            style: context.textTheme.bodySmall?.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
         SizedBox(
-          height: 128,
+          height: 118,
           child: ListView.separated(
             scrollDirection: .horizontal,
             padding: const .symmetric(horizontal: 20),
@@ -249,7 +281,7 @@ class _SportsSection extends StatelessWidget {
               final sport = cards[index];
               return _SportCard(
                 sport: sport,
-                selected: selectedId == sport.id,
+                selected: selectedIds.contains(sport.id),
                 onTap: () {
                   AppHaptics.selection();
                   onSelected(sport.id);
@@ -298,16 +330,31 @@ class _SportCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: .start,
               children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: AppColors.surface.withValues(alpha: 0.78),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: SizedBox(
-                    width: 40,
-                    height: 40,
-                    child: Icon(sport.icon, color: sport.foreground, size: 22),
-                  ),
+                Row(
+                  children: [
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: AppColors.surface.withValues(alpha: 0.78),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: SizedBox(
+                        width: 40,
+                        height: 40,
+                        child: Icon(
+                          sport.icon,
+                          color: sport.foreground,
+                          size: 22,
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    if (selected)
+                      Icon(
+                        Icons.check_circle_rounded,
+                        size: 18,
+                        color: sport.foreground,
+                      ),
+                  ],
                 ),
                 const Spacer(),
                 Text(
@@ -326,6 +373,87 @@ class _SportCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _AmenitySection extends StatelessWidget {
+  const _AmenitySection({
+    required this.selected,
+    required this.onSelected,
+    this.onClear,
+  });
+
+  final List<String> selected;
+  final ValueChanged<String> onSelected;
+  final VoidCallback? onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: .start,
+      children: [
+        _SectionLabel(
+          'Amenities',
+          action: onClear == null ? null : 'Clear',
+          onAction: onClear,
+        ),
+        Padding(
+          padding: const .symmetric(horizontal: 20),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final amenity in CourtFilterPresets.amenityOptions)
+                _FilterChip(
+                  label: amenity.name,
+                  icon: amenity.icon,
+                  selected: selected.contains(amenity.name),
+                  onTap: () {
+                    AppHaptics.selection();
+                    onSelected(amenity.name);
+                  },
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SurfaceSection extends StatelessWidget {
+  const _SurfaceSection({required this.selected, required this.onSelected});
+
+  final String? selected;
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: .start,
+      children: [
+        const _SectionLabel('Surface'),
+        Padding(
+          padding: const .symmetric(horizontal: 20),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final surface in CourtFilterPresets.surfaces)
+                _FilterChip(
+                  label: surface.label,
+                  icon: surface.icon,
+                  selected: selected == surface.id,
+                  onTap: () {
+                    AppHaptics.selection();
+                    onSelected(surface.id);
+                  },
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -516,27 +644,35 @@ class _FilterChip extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.icon,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
     final fg = selected ? AppColors.onPrimary : AppColors.text;
 
     return Material(
-      color: selected ? AppColors.primary : AppColors.track,
-      borderRadius: BorderRadius.circular(22),
+      color: selected ? AppColors.primary : AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: BorderSide(
+          color: selected ? AppColors.primary : AppColors.outline,
+        ),
+      ),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(22),
         child: Padding(
-          padding: const .symmetric(horizontal: 14, vertical: 10),
+          padding: const .symmetric(horizontal: 12, vertical: 9),
           child: Row(
             mainAxisSize: .min,
             children: [
+              if (icon != null) ...[Icon(icon, size: 16, color: fg), 6.w],
               Text(
                 label,
                 maxLines: 1,
@@ -556,8 +692,13 @@ class _FilterChip extends StatelessWidget {
 }
 
 class _Footer extends StatelessWidget {
-  const _Footer({required this.onApply, required this.onClear});
+  const _Footer({
+    required this.count,
+    required this.onApply,
+    required this.onClear,
+  });
 
+  final int count;
   final VoidCallback onApply;
   final VoidCallback onClear;
 
@@ -571,7 +712,7 @@ class _Footer extends StatelessWidget {
           mainAxisSize: .min,
           children: [
             AppButton(
-              label: 'Show courts',
+              label: count == 0 ? 'Show courts' : 'Show courts ($count)',
               showArrow: false,
               onPressed: onApply,
             ),

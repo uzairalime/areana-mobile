@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/enums/app_loading.dart';
 import '../model/conversation_models.dart';
 import 'chat_state.dart';
+import 'conversations_client.dart';
 import 'conversations_repository.dart';
 
 class ChatCubit extends Cubit<ChatState> {
@@ -51,7 +52,7 @@ class ChatCubit extends Cubit<ChatState> {
           state.copyWith(
             status: AppLoading.error,
             thread: nextThread,
-            errorMessage: error.message,
+            errorMessage: conversationErrorMessage(error.message),
           ),
         );
       },
@@ -106,7 +107,12 @@ class ChatCubit extends Cubit<ChatState> {
         return true;
       },
       failure: (error) {
-        emit(state.copyWith(sending: false, errorMessage: error.message));
+        emit(
+          state.copyWith(
+            sending: false,
+            errorMessage: conversationErrorMessage(error.message),
+          ),
+        );
         return false;
       },
     );

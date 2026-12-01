@@ -20,6 +20,8 @@ class HomeClient {
     String? q,
     String? city,
     String? sport,
+    String? sports,
+    String? amenities,
     String? surface,
     String? sort,
     double? lat,
@@ -32,6 +34,8 @@ class HomeClient {
       if (q != null && q.isNotEmpty) 'q': q,
       if (city != null && city.isNotEmpty) 'city': city,
       if (sport != null && sport.isNotEmpty) 'sport': sport,
+      if (sports != null && sports.isNotEmpty) 'sports': sports,
+      if (amenities != null && amenities.isNotEmpty) 'amenities': amenities,
       if (surface != null && surface.isNotEmpty) 'surface': surface,
       if (sort != null && sort.isNotEmpty) 'sort': sort,
       if (lat != null && lng != null) 'lat': lat,
@@ -45,16 +49,16 @@ class HomeClient {
   Future<ApiResult<List<SportGame>>> fetchSports() async {
     try {
       final response = await _dio.get<dynamic>(ApiEndpoints.sports);
-      final page = parseOffsetPage(
-        response.data,
-        (json) => json,
-      );
+      final page = parseOffsetPage(response.data, (json) => json);
       // Server items are `{name}` (see user-web BrowsePage); map the
       // name to both id and label so catalog presets still match.
-      final sports = page.items.map((item) {
-        final name = item['name']?.toString() ?? '';
-        return SportGame.fromJson({'id': name, 'name': name});
-      }).where((s) => s.label.isNotEmpty).toList();
+      final sports = page.items
+          .map((item) {
+            final name = item['name']?.toString() ?? '';
+            return SportGame.fromJson({'id': name, 'name': name});
+          })
+          .where((s) => s.label.isNotEmpty)
+          .toList();
       return ApiSuccess(sports, statusCode: response.statusCode);
     } on DioException catch (error) {
       return ApiError.fromDio(error);
@@ -93,6 +97,8 @@ class HomeClient {
     String? q,
     String? city,
     String? sport,
+    String? sports,
+    String? amenities,
     String? surface,
     String? sort,
     String type = 'all',
@@ -116,6 +122,8 @@ class HomeClient {
             q: q,
             city: city,
             sport: sport,
+            sports: sports,
+            amenities: amenities,
             surface: surface,
             sort: sort,
             lat: lat,
@@ -233,10 +241,7 @@ class HomeClient {
     try {
       final response = await _dio.get<dynamic>(
         ApiEndpoints.venueReviews(venueId),
-        queryParameters: {
-          'cursor': ?cursor,
-          'limit': limit,
-        },
+        queryParameters: {'cursor': ?cursor, 'limit': limit},
       );
       return ApiSuccess(
         parseCursorPage(response.data, AreanaReview.fromJson),
@@ -255,10 +260,7 @@ class HomeClient {
     try {
       final response = await _dio.get<dynamic>(
         ApiEndpoints.courtReviews(courtId),
-        queryParameters: {
-          'cursor': ?cursor,
-          'limit': limit,
-        },
+        queryParameters: {'cursor': ?cursor, 'limit': limit},
       );
       return ApiSuccess(
         parseCursorPage(response.data, AreanaReview.fromJson),
@@ -273,9 +275,7 @@ class HomeClient {
     try {
       final response = await _dio.get<dynamic>(
         ApiEndpoints.banners,
-        queryParameters: {
-          if (city != null && city.isNotEmpty) 'city': city,
-        },
+        queryParameters: {if (city != null && city.isNotEmpty) 'city': city},
       );
       final page = parseOffsetPage(response.data, AreanaBanner.fromJson);
       return ApiSuccess(page.items, statusCode: response.statusCode);
@@ -326,11 +326,7 @@ class HomeClient {
     try {
       await _dio.post<dynamic>(
         ApiEndpoints.venueEvents(venueId),
-        data: {
-          'type': type,
-          'courtId': ?courtId,
-          'visitorId': ?visitorId,
-        },
+        data: {'type': type, 'courtId': ?courtId, 'visitorId': ?visitorId},
       );
     } catch (_) {
       // Analytics only.

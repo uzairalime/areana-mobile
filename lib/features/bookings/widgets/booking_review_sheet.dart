@@ -4,6 +4,7 @@ import '../../../core/consts/app_colors.dart';
 import '../../../core/extensions/extensions.dart';
 import '../../../core/utils/app_haptics.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/rating_star.dart';
 import '../../../core/widgets/app_sheet_handle.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../model/user_booking.dart';
@@ -90,11 +91,7 @@ class _ReviewSheetBodyState extends State<_ReviewSheetBody> {
                         AppHaptics.selection();
                         setState(() => _rating = i);
                       },
-                      icon: Icon(
-                        i <= _rating ? Icons.star : Icons.star_border,
-                        color: AppColors.primary,
-                        size: 36,
-                      ),
+                      icon: RatingStar(filled: i <= _rating, size: 34),
                     ),
                 ],
               ),

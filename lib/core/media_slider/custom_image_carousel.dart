@@ -23,17 +23,22 @@ class CustomImageCarousel extends StatefulWidget {
     this.radius,
     this.showActions = true,
     this.onBack,
+    this.topRight,
+    this.bottomLeft,
     this.fallback,
     this.heroTagPrefix = 'media',
   });
 
   final List<String> urls;
+
   /// Played before [urls]. Never passed to the image cache.
   final List<String> videoUrls;
   final double height;
   final BorderRadius? radius;
   final bool showActions;
   final VoidCallback? onBack;
+  final Widget? topRight;
+  final Widget? bottomLeft;
   final Widget? fallback;
   final String heroTagPrefix;
 
@@ -201,6 +206,29 @@ class _CustomImageCarouselState extends State<CustomImageCarousel> {
                 ),
               ),
             ),
+          if (widget.topRight != null)
+            Positioned(
+              top: 0,
+              right: 0,
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const .only(right: 15, top: 8),
+                  child: widget.topRight,
+                ),
+              ),
+            ),
+          if (widget.bottomLeft != null)
+            Positioned(
+              left: 16,
+              bottom: 16,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width - 120,
+                ),
+                child: widget.bottomLeft!,
+              ),
+            ),
           if (total > 1)
             Positioned(
               bottom: 15,
@@ -295,8 +323,8 @@ class _MediaSlideViewState extends State<MediaSlideView> {
                 return ActiveSlideVideo(
                   url: slide.url,
                   active: _currentIndex.value == index,
-                  fallback: widget.fallback ??
-                      const ColoredBox(color: Colors.black),
+                  fallback:
+                      widget.fallback ?? const ColoredBox(color: Colors.black),
                 );
               }
               final tag = '${widget.heroTagPrefix}-$index';

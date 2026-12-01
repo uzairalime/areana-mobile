@@ -9,6 +9,7 @@ import '../../../core/utils/app_haptics.dart';
 import '../../../core/utils/money_format.dart';
 import '../../booking/widgets/court_hero_canvas.dart';
 import '../model/nearby_venue.dart';
+import '../model/sport_game.dart';
 
 class NearMeVenueCard extends StatelessWidget {
   const NearMeVenueCard({super.key, required this.item, required this.onTap});
@@ -19,6 +20,7 @@ class NearMeVenueCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final venue = item.venue;
+    final sport = SportGame.match(venue.sport);
     return SizedBox(
       width: 168,
       child: Material(
@@ -99,16 +101,28 @@ class NearMeVenueCard extends StatelessWidget {
                         ),
                       ),
                       4.h,
-                      Text(
-                        venue.sport,
-                        maxLines: 1,
-                        overflow: .ellipsis,
-                        style: context.textTheme.labelMedium?.copyWith(
-                          color: AppColors.textSecondary,
-                          fontWeight: .w600,
-                          fontSize: 11,
+                      if (venue.sport.trim().isNotEmpty)
+                        Row(
+                          children: [
+                            Icon(
+                              sport?.icon ?? Icons.sports,
+                              size: 13,
+                              color:
+                                  sport?.foreground ?? AppColors.textSecondary,
+                            ),
+                            4.w,
+                            Text(
+                              venue.sport,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: context.textTheme.labelMedium?.copyWith(
+                                color: AppColors.textSecondary,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 11,
+                              ),
+                            ).expand(),
+                          ],
                         ),
-                      ),
                       6.h,
                       Text(
                         '${MoneyFormat.pkr(venue.priceFrom)}/hr',

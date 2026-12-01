@@ -12,6 +12,8 @@ import '../../../core/widgets/guest_gate.dart';
 import '../../../core/widgets/labels_builder.dart';
 import '../../../core/widgets/pagination_loader.dart';
 import '../../../core/widgets/profile_avatar.dart';
+import '../../../core/widgets/tab_retap_refresh.dart';
+import '../../dashboard/widgets/app_bottom_nav.dart';
 import '../cubit/conversations_cubit.dart';
 import '../cubit/conversations_state.dart';
 import '../model/conversation_models.dart';
@@ -94,11 +96,13 @@ class _ThreadList extends StatelessWidget {
           errorMessage: state.errorMessage,
           onRetry: cubit.load,
           loading: const ConversationThreadShimmer(),
-          child: RefreshIndicator(
-            color: AppColors.primary,
+          child: TabRetapRefresh(
+            tabIndex: AppBottomNav.chatsIndex,
             onRefresh: cubit.refresh,
-            child: state.visibleThreads.isEmpty
+            builder: (context, controller) {
+              return state.visibleThreads.isEmpty
                 ? ListView(
+                    controller: controller,
                     physics: const AlwaysScrollableScrollPhysics(),
                     children: [
                       80.h,
@@ -128,6 +132,8 @@ class _ThreadList extends StatelessWidget {
                     ],
                   )
                 : ListView.separated(
+                    controller: controller,
+                    physics: const AlwaysScrollableScrollPhysics(),
                     padding: const .fromLTRB(
                       AppSizes.pagePadding,
                       8,
@@ -159,7 +165,8 @@ class _ThreadList extends StatelessWidget {
                         },
                       );
                     },
-                  ),
+                  );
+            },
           ),
         );
       },

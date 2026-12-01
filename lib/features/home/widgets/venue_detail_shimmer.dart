@@ -160,3 +160,64 @@ class _ReviewBone extends StatelessWidget {
     );
   }
 }
+
+class RelatedVenuesShimmer extends StatelessWidget {
+  const RelatedVenuesShimmer({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: .start,
+      children: [
+        const ShimmerBox(width: 140, height: 18, radius: 8),
+        12.h,
+        const SizedBox(
+          height: 168,
+          child: Row(
+            children: [
+              _RelatedBone(),
+              SizedBox(width: 12),
+              _RelatedBone(),
+            ],
+          ),
+        ),
+      ],
+    ).shimmer();
+  }
+}
+
+class _RelatedBone extends StatelessWidget {
+  const _RelatedBone();
+
+  @override
+  Widget build(BuildContext context) {
+    return const DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.all(Radius.circular(AppSizes.radiusLg)),
+      ),
+      child: SizedBox(
+        width: 168,
+        child: Column(
+          crossAxisAlignment: .start,
+          children: [
+            ShimmerBox(width: 168, height: 96, radius: 0),
+            Padding(
+              padding: .fromLTRB(10, 8, 10, 10),
+              child: Column(
+                crossAxisAlignment: .start,
+                children: [
+                  ShimmerBox(width: 120, height: 12, radius: 6),
+                  SizedBox(height: 8),
+                  ShimmerBox(width: 96, height: 10, radius: 5),
+                  SizedBox(height: 8),
+                  ShimmerBox(width: 72, height: 12, radius: 6),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

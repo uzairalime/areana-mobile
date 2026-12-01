@@ -185,6 +185,7 @@ class _BuildLabelsState<T> extends State<BuildLabels<T>> {
               children: [
                 if (_indicatorReady)
                   AnimatedPositioned(
+                    key: const Key('tab-indicator'),
                     duration: _animationDuration,
                     curve: Curves.easeInOut,
                     width: _indicatorWidth,

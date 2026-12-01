@@ -15,6 +15,7 @@ import '../../booking/widgets/court_hero_canvas.dart';
 import '../cubit/venue_detail_cubit.dart';
 import '../model/venue.dart';
 import '../widgets/venue_detail_sections.dart';
+import '../widgets/venue_rating_line.dart';
 
 /// Court detail, mirroring user-web `/courts/[id]`: court spec +
 /// price, its venue (name, city, amenities, rating), and public
@@ -118,29 +119,9 @@ class CourtDetailScreen extends StatelessWidget {
                           ),
                           if (detail.venueRating > 0) ...[
                             12.h,
-                            Row(
-                              children: [
-                                const Icon(
-                                  Icons.star_rounded,
-                                  size: 18,
-                                  color: AppColors.accent,
-                                ),
-                                4.w,
-                                Text(
-                                  detail.venueRating.toStringAsFixed(1),
-                                  style: context.textTheme.titleSmall?.copyWith(
-                                    fontWeight: .w800,
-                                  ),
-                                ),
-                                6.w,
-                                Text(
-                                  '(${detail.venueRatingCount} reviews)',
-                                  style: context.textTheme.labelMedium
-                                      ?.copyWith(
-                                        color: AppColors.textSecondary,
-                                      ),
-                                ),
-                              ],
+                            VenueRatingLine(
+                              rating: detail.venueRating,
+                              reviewCount: detail.venueRatingCount,
                             ),
                           ],
                           AppSizes.spaceLg.h,
@@ -255,21 +236,25 @@ class CourtDetailScreen extends StatelessWidget {
                             ),
                           ],
                         ),
-                        16.w,
-                        AppButton(
-                          label: 'Book slot',
-                          showArrow: false,
-                          icon: Icons.arrow_forward_rounded,
-                          onPressed: () {
-                            AppHaptics.selection();
-                            VenueNavigation.openBookSlot(
-                              context,
-                              venue,
-                              preselectedCourtId: court.id,
-                            );
-                          },
-                          minimumSize: const Size(0, AppSizes.buttonHeight),
-                        ).expand(),
+                        const Spacer(),
+                        SizedBox(
+                          width: 148,
+                          height: 48,
+                          child: AppButton(
+                            label: 'Book slot',
+                            showArrow: false,
+                            onPressed: () {
+                              AppHaptics.selection();
+                              VenueNavigation.openBookSlot(
+                                context,
+                                venue,
+                                preselectedCourtId: court.id,
+                              );
+                            },
+                            minimumSize: const Size(148, 48),
+                            shape: const StadiumBorder(),
+                          ),
+                        ),
                       ],
                     ),
                   ),

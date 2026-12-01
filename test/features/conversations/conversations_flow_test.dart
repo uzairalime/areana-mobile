@@ -100,6 +100,17 @@ void main() {
     expect(cubit.state.messages, hasLength(2));
   });
 
+  test('route errors stay readable in the inbox', () {
+    expect(
+      conversationErrorMessage('Cannot GET /api/conversations?limit=30'),
+      'Could not load messages. Check your connection and try again.',
+    );
+    expect(
+      conversationErrorMessage('Chat opens after you book this arena'),
+      'Chat opens after you book this arena',
+    );
+  });
+
   test('booking chip formats court and slot', () {
     const chip = ConversationBookingChip(
       id: 'b',

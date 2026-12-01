@@ -9,6 +9,7 @@ import '../../../core/services/locator.dart';
 import '../../../core/services/location/location_cubit.dart';
 import '../../../core/utils/app_haptics.dart';
 import '../../../core/utils/money_format.dart';
+import '../../../core/widgets/rating_star.dart';
 import '../../../core/utils/venue_map_clustering.dart';
 import '../../../core/widgets/venue_map_view.dart';
 import '../../booking/widgets/court_hero_canvas.dart';
@@ -28,6 +29,7 @@ class ExploreMapPanel extends StatefulWidget {
     this.showBackToOrigin = false,
     this.backToOriginLabel = '',
     this.onBackToOrigin,
+    this.overlayTop = 12,
   });
 
   final List<Venue> venues;
@@ -40,6 +42,9 @@ class ExploreMapPanel extends StatefulWidget {
   final bool showBackToOrigin;
   final String backToOriginLabel;
   final VoidCallback? onBackToOrigin;
+
+  /// Clears the floating search and tabs so controls stay on the map.
+  final double overlayTop;
 
   @override
   State<ExploreMapPanel> createState() => _ExploreMapPanelState();
@@ -94,6 +99,7 @@ class _ExploreMapPanelState extends State<ExploreMapPanel> {
           venues: widget.venues,
           onVenueTap: _select,
           showControls: true,
+          controlsTop: widget.overlayTop,
           showPriceMarkers: true,
           enableClustering: true,
           focus: widget.focus,
@@ -107,7 +113,7 @@ class _ExploreMapPanelState extends State<ExploreMapPanel> {
         ),
         if (widget.showBackToOrigin && widget.backToOriginLabel.isNotEmpty)
           Positioned(
-            top: 12,
+            top: widget.overlayTop,
             left: 12,
             right: 72,
             child: _BackToOriginCard(
@@ -124,7 +130,8 @@ class _ExploreMapPanelState extends State<ExploreMapPanel> {
             left: 12,
             right: 12,
             bottom: 108,
-            child: _VenuePreviewCard(
+            child: VenueMapPreviewCard(
+              key: ValueKey(selected.id),
               venue: selected,
               onView: () {
                 AppHaptics.selection();
@@ -137,89 +144,151 @@ class _ExploreMapPanelState extends State<ExploreMapPanel> {
   }
 }
 
-class _VenuePreviewCard extends StatelessWidget {
-  const _VenuePreviewCard({required this.venue, required this.onView});
+class VenueMapPreviewCard extends StatelessWidget {
+  const VenueMapPreviewCard({
+    super.key,
+    required this.venue,
+    required this.onView,
+  });
 
   final Venue venue;
   final VoidCallback onView;
 
   @override
   Widget build(BuildContext context) {
+    final place = venue.location.trim().isEmpty ? venue.sport : venue.location;
     return Material(
       color: AppColors.surface,
-      elevation: 6,
-      shadowColor: AppColors.shadow.withValues(alpha: 0.22),
-      borderRadius: BorderRadius.circular(AppSizes.radiusLg),
-      child: Padding(
-        padding: const .all(10),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-              child: SizedBox(
-                width: 72,
-                height: 72,
-                child: CacheImage(
-                  url: venue.coverUrl,
-                  width: 72,
-                  height: 72,
-                  memCacheWidth: 160,
-                  errorWidget: CourtHeroCanvas(
-                    color: venue.heroColor,
-                    height: 72,
-                    showGradient: false,
-                  ),
-                ),
-              ),
-            ),
-            10.w,
-            Column(
-              crossAxisAlignment: .start,
-              mainAxisSize: .min,
+      elevation: 8,
+      shadowColor: AppColors.shadow.withValues(alpha: 0.18),
+      borderRadius: BorderRadius.circular(AppSizes.radiusXl),
+      child: InkWell(
+        onTap: onView,
+        borderRadius: BorderRadius.circular(AppSizes.radiusXl),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppSizes.radiusXl),
+            border: Border.all(color: AppColors.outline),
+          ),
+          child: Padding(
+            padding: const .all(10),
+            child: Row(
               children: [
-                Text(
-                  venue.name,
-                  maxLines: 1,
-                  overflow: .ellipsis,
-                  style: context.textTheme.titleSmall?.copyWith(
-                    fontWeight: .w800,
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: SizedBox(
+                    width: 76,
+                    height: 76,
+                    child: CacheImage(
+                      url: venue.coverUrl,
+                      width: 76,
+                      height: 76,
+                      memCacheWidth: 180,
+                      errorWidget: CourtHeroCanvas(
+                        color: venue.heroColor,
+                        height: 76,
+                        showGradient: false,
+                      ),
+                    ),
                   ),
                 ),
-                4.h,
-                Text(
-                  venue.location.isEmpty ? venue.sport : venue.location,
-                  maxLines: 1,
-                  overflow: .ellipsis,
-                  style: context.textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                6.h,
-                Text(
-                  '${MoneyFormat.pkr(venue.priceFrom)}/hr',
-                  style: context.textTheme.labelLarge?.copyWith(
-                    fontWeight: .w800,
-                    color: AppColors.primary,
-                  ),
-                ),
+                12.w,
+                Column(
+                  crossAxisAlignment: .start,
+                  mainAxisSize: .min,
+                  children: [
+                    Text(
+                      venue.name,
+                      maxLines: 1,
+                      overflow: .ellipsis,
+                      style: context.textTheme.titleSmall?.copyWith(
+                        fontWeight: .w800,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                    if (place.isNotEmpty) ...[
+                      4.h,
+                      Text(
+                        place,
+                        maxLines: 1,
+                        overflow: .ellipsis,
+                        style: context.textTheme.bodySmall?.copyWith(
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                    6.h,
+                    Row(
+                      children: [
+                        Text(
+                          '${MoneyFormat.pkr(venue.priceFrom)}/hr',
+                          style: context.textTheme.labelLarge?.copyWith(
+                            fontWeight: .w800,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        if (venue.hasRating) ...[
+                          8.w,
+                          const RatingStar(size: 15),
+                          2.w,
+                          Text(
+                            venue.rating.toStringAsFixed(1),
+                            style: context.textTheme.labelLarge?.copyWith(
+                              fontWeight: .w800,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
+                ).expand(),
+                10.w,
+                _ViewButton(onPressed: onView),
               ],
-            ).expand(),
-            8.w,
-            FilledButton(
-              onPressed: onView,
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.accent,
-                minimumSize: const Size(64, 40),
-                padding: const .symmetric(horizontal: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-                ),
-              ),
-              child: const Text('View'),
             ),
-          ],
+          ),
         ),
+      ),
+    );
+  }
+}
+
+class _ViewButton extends StatelessWidget {
+  const _ViewButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return FilledButton(
+      onPressed: onPressed,
+      style: FilledButton.styleFrom(
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.onPrimary,
+        minimumSize: const Size(76, 44),
+        padding: const .symmetric(horizontal: 12),
+        tapTargetSize: .shrinkWrap,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+      child: Row(
+        mainAxisSize: .min,
+        children: [
+          Text(
+            'View',
+            maxLines: 1,
+            style: context.textTheme.labelLarge?.copyWith(
+              color: AppColors.onPrimary,
+              fontWeight: .w700,
+            ),
+          ),
+          4.w,
+          const Icon(
+            Icons.arrow_forward_rounded,
+            size: 16,
+            color: AppColors.accent,
+          ),
+        ],
       ),
     );
   }

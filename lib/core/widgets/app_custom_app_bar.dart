@@ -18,6 +18,7 @@ class AppCustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.onNotifications,
     this.onMessages,
     this.backgroundColor = AppColors.background,
+    this.includeSafeArea = true,
   });
 
   final VoidCallback onAvatarTap;
@@ -25,10 +26,14 @@ class AppCustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onMessages;
   final Color backgroundColor;
 
-  static const double _toolbarHeight = 68;
+  /// False when a parent already insets for the status bar, such as the
+  /// home header that collapses this toolbar on scroll.
+  final bool includeSafeArea;
+
+  static const double toolbarHeight = 68;
 
   @override
-  Size get preferredSize => const Size.fromHeight(_toolbarHeight);
+  Size get preferredSize => const Size.fromHeight(toolbarHeight);
 
   static String greetingFor(DateTime now) {
     final hour = now.hour;
@@ -39,13 +44,9 @@ class AppCustomAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: backgroundColor,
-      child: SafeArea(
-        bottom: false,
-        child: SizedBox(
-          height: _toolbarHeight,
-          child: Padding(
+    final bar = SizedBox(
+      height: toolbarHeight,
+      child: Padding(
             padding: const .symmetric(horizontal: AppSizes.pagePadding),
             child: BlocBuilder<SessionCubit, SessionState>(
               buildWhen: (previous, current) => previous.user != current.user,
@@ -104,24 +105,56 @@ class AppCustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                       ),
                       8.w,
                     ],
-                    BlocBuilder<NotificationsCubit, NotificationsState>(
-                      buildWhen: (previous, current) =>
-                          previous.hasUnread != current.hasUnread,
-                      builder: (context, notifications) {
-                        return AppBarIconButton(
-                          icon: Icons.notifications_none_rounded,
-                          onTap: onNotifications,
-                          showDot: isAuthed && notifications.hasUnread,
-                        );
-                      },
+                    _NotificationButton(
+                      onTap: onNotifications,
+                      showDot: isAuthed,
                     ),
                   ],
                 );
               },
             ),
-          ),
-        ),
       ),
+    );
+    return Material(
+      color: backgroundColor,
+      child: includeSafeArea ? SafeArea(bottom: false, child: bar) : bar,
+    );
+  }
+}
+
+NotificationsCubit? _notificationsCubit(BuildContext context) {
+  try {
+    return BlocProvider.of<NotificationsCubit>(context, listen: false);
+  } on FlutterError {
+    return null;
+  }
+}
+
+class _NotificationButton extends StatelessWidget {
+  const _NotificationButton({required this.onTap, required this.showDot});
+
+  final VoidCallback onTap;
+  final bool showDot;
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = _notificationsCubit(context);
+    if (cubit == null || !showDot) {
+      return AppBarIconButton(
+        icon: Icons.notifications_none_rounded,
+        onTap: onTap,
+      );
+    }
+    return BlocBuilder<NotificationsCubit, NotificationsState>(
+      bloc: cubit,
+      buildWhen: (previous, current) => previous.hasUnread != current.hasUnread,
+      builder: (context, notifications) {
+        return AppBarIconButton(
+          icon: Icons.notifications_none_rounded,
+          onTap: onTap,
+          showDot: notifications.hasUnread,
+        );
+      },
     );
   }
 }

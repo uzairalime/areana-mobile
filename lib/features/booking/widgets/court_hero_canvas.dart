@@ -25,6 +25,16 @@ class CourtHeroCanvas extends StatelessWidget {
         fit: .expand,
         children: [
           ColoredBox(color: color),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0x33FFFFFF), Color(0x00000000), Color(0x590D1B14)],
+                stops: [0, 0.45, 1],
+              ),
+            ),
+          ),
           CustomPaint(painter: CourtLinesPainter(color)),
           if (showGradient)
             const DecoratedBox(
@@ -32,8 +42,8 @@ class CourtHeroCanvas extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: .topCenter,
                   end: .bottomCenter,
-                  colors: [Color(0x800D1B14), Color(0x000D1B14)],
-                  stops: [0, 0.45],
+                  colors: [Color(0x660D1B14), Color(0x000D1B14)],
+                  stops: [0, 0.42],
                 ),
               ),
             ),
@@ -55,18 +65,20 @@ class CourtLinesPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = AppColors.surface.withValues(alpha: 0.16)
+      ..color = AppColors.surface.withValues(alpha: 0.28)
       ..style = .stroke
-      ..strokeWidth = 2;
-    final inset = size.shortestSide * 0.12;
+      ..strokeWidth = 1.4
+      ..strokeCap = .round;
+    final insetX = size.width * 0.08;
+    final insetY = size.height * 0.16;
     final rect = Rect.fromLTWH(
-      inset,
-      inset * 0.8,
-      size.width - inset * 2,
-      size.height - inset * 1.6,
+      insetX,
+      insetY,
+      size.width - insetX * 2,
+      size.height - insetY * 2,
     );
     canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, const Radius.circular(12)),
+      RRect.fromRectAndRadius(rect, const Radius.circular(8)),
       paint,
     );
     canvas.drawLine(
@@ -74,9 +86,21 @@ class CourtLinesPainter extends CustomPainter {
       Offset(size.width / 2, rect.bottom),
       paint,
     );
-    canvas.drawCircle(
-      Offset(size.width / 2, size.height / 2),
-      size.shortestSide * 0.12,
+    canvas.drawCircle(rect.center, rect.shortestSide * 0.16, paint);
+    final boxW = rect.width * 0.16;
+    final boxH = rect.height * 0.42;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(rect.left, rect.center.dy - boxH / 2, boxW, boxH),
+        const Radius.circular(4),
+      ),
+      paint,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(rect.right - boxW, rect.center.dy - boxH / 2, boxW, boxH),
+        const Radius.circular(4),
+      ),
       paint,
     );
   }

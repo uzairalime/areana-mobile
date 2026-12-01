@@ -275,6 +275,13 @@ class _BottomBar extends StatelessWidget {
       ),
     );
 
+    final buttonShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+    );
+    final labelStyle = context.textTheme.labelLarge?.copyWith(
+      fontWeight: .w800,
+    );
+
     return SafeArea(
       top: false,
       child: Padding(
@@ -283,6 +290,26 @@ class _BottomBar extends StatelessWidget {
             ? Column(
                 children: [
                   chatButton,
+                  10.h,
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: managing ? null : onUpdate,
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(
+                          AppSizes.buttonHeight,
+                        ),
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: AppColors.onPrimary,
+                        shape: buttonShape,
+                      ),
+                      child: Text(
+                        'Update slot',
+                        maxLines: 1,
+                        style: labelStyle?.copyWith(color: AppColors.onPrimary),
+                      ),
+                    ),
+                  ),
                   10.h,
                   Row(
                     children: [
@@ -293,17 +320,14 @@ class _BottomBar extends StatelessWidget {
                             minimumSize: const Size.fromHeight(
                               AppSizes.buttonHeight,
                             ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                AppSizes.radiusMd,
-                              ),
-                            ),
+                            padding: const .symmetric(horizontal: 12),
+                            shape: buttonShape,
                           ),
                           child: Text(
                             'Reschedule',
-                            style: context.textTheme.labelLarge?.copyWith(
-                              fontWeight: .w800,
-                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: labelStyle,
                           ),
                         ),
                       ),
@@ -315,13 +339,10 @@ class _BottomBar extends StatelessWidget {
                             minimumSize: const Size.fromHeight(
                               AppSizes.buttonHeight,
                             ),
+                            padding: const .symmetric(horizontal: 12),
                             foregroundColor: AppColors.error,
                             side: const BorderSide(color: AppColors.error),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                AppSizes.radiusMd,
-                              ),
-                            ),
+                            shape: buttonShape,
                           ),
                           child: managing
                               ? const SizedBox(
@@ -333,37 +354,12 @@ class _BottomBar extends StatelessWidget {
                                 )
                               : Text(
                                   'Cancel',
-                                  style: context.textTheme.labelLarge?.copyWith(
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: labelStyle?.copyWith(
                                     color: AppColors.error,
-                                    fontWeight: .w800,
                                   ),
                                 ),
-                        ),
-                      ),
-                      12.w,
-                      Expanded(
-                        flex: 2,
-                        child: FilledButton(
-                          onPressed: managing ? null : onUpdate,
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size.fromHeight(
-                              AppSizes.buttonHeight,
-                            ),
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: AppColors.onPrimary,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                AppSizes.radiusMd,
-                              ),
-                            ),
-                          ),
-                          child: Text(
-                            'Update slot',
-                            style: context.textTheme.labelLarge?.copyWith(
-                              color: AppColors.onPrimary,
-                              fontWeight: .w800,
-                            ),
-                          ),
                         ),
                       ),
                     ],

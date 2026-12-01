@@ -225,7 +225,7 @@ class ExploreCubit extends Cubit<ExploreState> {
       state.copyWith(
         filter: filter,
         selectedSportId: filter.sportId,
-        clearSport: filter.sportId == null,
+        clearSport: filter.sportIds.length != 1,
       ),
     );
     await load();
@@ -326,7 +326,10 @@ class ExploreCubit extends Cubit<ExploreState> {
               ? 'distance'
               : state.filter.apiSort);
     return _repository.fetchVenues(
-      sport: SportGame.apiName(state.selectedSportId),
+      sport: state.filter.apiSport ?? SportGame.apiName(state.selectedSportId),
+      sports: state.filter.apiSports,
+      amenities: state.filter.apiAmenities,
+      surface: state.filter.apiSurface,
       sort: sort,
       minPrice: state.filter.apiMinPrice,
       maxPrice: state.filter.apiMaxPrice,

@@ -6,6 +6,7 @@ import '../../../core/enums/app_loading.dart';
 import '../../../core/services/session_aware_cubit.dart';
 import '../../../core/services/session_cubit.dart';
 import '../model/conversation_models.dart';
+import 'conversations_client.dart';
 import 'conversations_repository.dart';
 import 'conversations_state.dart';
 
@@ -78,7 +79,7 @@ class ConversationsCubit extends Cubit<ConversationsState>
         emit(
           state.copyWith(
             status: showLoading ? AppLoading.error : state.status,
-            errorMessage: error.message,
+            errorMessage: conversationErrorMessage(error.message),
           ),
         );
       },
@@ -107,7 +108,12 @@ class ConversationsCubit extends Cubit<ConversationsState>
         );
       },
       failure: (error) {
-        emit(state.copyWith(isLoadingMore: false, errorMessage: error.message));
+        emit(
+          state.copyWith(
+            isLoadingMore: false,
+            errorMessage: conversationErrorMessage(error.message),
+          ),
+        );
       },
     );
   }

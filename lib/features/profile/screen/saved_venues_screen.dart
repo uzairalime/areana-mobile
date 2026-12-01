@@ -102,8 +102,6 @@ class _SavedVenuesScreenState extends State<SavedVenuesScreen> {
                         },
                         onOpen: () =>
                             VenueNavigation.openDetail(context, venue),
-                        onBook: () =>
-                            VenueNavigation.openBookSlot(context, venue),
                       );
                     },
                   ),

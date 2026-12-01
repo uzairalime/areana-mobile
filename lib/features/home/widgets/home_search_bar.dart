@@ -3,17 +3,20 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/consts/app_colors.dart';
 import '../../../core/consts/app_sizes.dart';
 import '../../../core/extensions/extensions.dart';
+import '../../../core/widgets/filter_icon_button.dart';
 
 class HomeSearchBar extends StatelessWidget {
   const HomeSearchBar({
     super.key,
     required this.onSearchTap,
     required this.onFilter,
+    this.filterCount = 0,
     this.hint = 'Search venue, sport or area',
   });
 
   final VoidCallback onSearchTap;
   final VoidCallback onFilter;
+  final int filterCount;
   final String hint;
 
   @override
@@ -56,20 +59,7 @@ class HomeSearchBar extends StatelessWidget {
           ),
         ).expand(),
         10.w,
-        SizedBox(
-          width: AppSizes.searchHeight,
-          height: AppSizes.searchHeight,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: AppColors.primary,
-              borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-            ),
-            child: const Icon(
-              Icons.tune_rounded,
-              color: AppColors.accent,
-            ).center(),
-          ),
-        ).onTap(onFilter),
+        FilterIconButton(onTap: onFilter, count: filterCount),
       ],
     );
   }

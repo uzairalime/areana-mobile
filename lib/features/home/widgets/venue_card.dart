@@ -7,16 +7,16 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/media_slider/cache_image.dart';
 import '../../../core/utils/app_haptics.dart';
 import '../../../core/utils/money_format.dart';
+import '../../../core/widgets/rating_star.dart';
 import '../../booking/widgets/court_hero_canvas.dart';
 import '../model/venue.dart';
-import 'venue_rating_line.dart';
+import 'sport_type_badge.dart';
 
 class VenueCard extends StatelessWidget {
   const VenueCard({
     super.key,
     required this.venue,
     required this.onOpen,
-    required this.onBook,
     this.isFavorite = false,
     this.onFavoriteTap,
     this.showFavorite = true,
@@ -24,17 +24,19 @@ class VenueCard extends StatelessWidget {
 
   final Venue venue;
   final VoidCallback onOpen;
-  final VoidCallback onBook;
   final bool isFavorite;
   final VoidCallback? onFavoriteTap;
 
-  /// When true, shows the heart on the hero (requires [onFavoriteTap]).
+  /// When true, shows the heart on the photo (requires [onFavoriteTap]).
   final bool showFavorite;
+
+  static const double height = 248;
 
   @override
   Widget build(BuildContext context) {
+    final favoriteTap = showFavorite ? onFavoriteTap : null;
     return Material(
-      color: AppColors.surface,
+      color: AppColors.primary,
       borderRadius: BorderRadius.circular(AppSizes.radiusXl),
       child: InkWell(
         onTap: onOpen,
@@ -42,137 +44,72 @@ class VenueCard extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppSizes.radiusXl),
-            border: Border.all(color: AppColors.outline),
             boxShadow: AppTheme.cardShadow,
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(AppSizes.radiusXl),
-            child: Column(
-              crossAxisAlignment: .start,
-              children: [
-                _VenueHero(
-                  venue: venue,
-                  isFavorite: isFavorite,
-                  onFavoriteTap: showFavorite ? onFavoriteTap : null,
-                ),
-                Column(
-                  crossAxisAlignment: .start,
+            child: SizedBox(
+              height: height,
+              width: double.infinity,
+              child: Hero(
+                tag: 'venue-hero-${venue.id}',
+                child: Stack(
+                  fit: .expand,
                   children: [
-                    Text(
-                      venue.name,
-                      style: context.textTheme.titleMedium?.copyWith(
-                        fontWeight: .w800,
-                        letterSpacing: -0.2,
+                    CacheImage(
+                      url: venue.coverUrl,
+                      height: height,
+                      width: double.infinity,
+                      memCacheWidth: 800,
+                      errorWidget: CourtHeroCanvas(
+                        color: venue.heroColor,
+                        height: height,
+                        showGradient: false,
                       ),
                     ),
-                    6.h,
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.location_on_outlined,
-                          size: 16,
-                          color: AppColors.textSecondary,
-                        ),
-                        4.w,
-                        Text(
-                          venue.location,
-                          style: context.textTheme.bodySmall?.copyWith(
-                            color: AppColors.textSecondary,
-                            fontSize: 13,
-                          ),
-                        ).expand(),
-                      ],
-                    ),
-                    if (venue.hasRating) ...[
-                      8.h,
-                      VenueRatingLine(
-                        rating: venue.rating,
-                        reviewCount: venue.reviewCount,
-                        iconSize: 16,
-                        compact: true,
-                      ),
-                    ],
-                    if (venue.amenities.isNotEmpty) 12.h,
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final amenity in venue.amenities)
-                          DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: AppColors.background,
-                              borderRadius: BorderRadius.circular(
-                                AppSizes.radiusPill,
-                              ),
-                            ),
-                            child: Text(
-                              amenity,
-                              style: context.textTheme.labelMedium?.copyWith(
-                                color: AppColors.textBody,
-                                fontSize: 12,
-                                fontWeight: .w600,
-                              ),
-                            ).paddingSymmetric(horizontal: 10, vertical: 6),
-                          ),
-                      ],
-                    ),
-                    16.h,
-                    const Divider(height: 1, color: AppColors.outline),
-                    12.h,
-                    Row(
-                      children: [
-                        Column(
-                          crossAxisAlignment: .start,
-                          children: [
-                            Text(
-                              'From',
-                              style: context.textTheme.labelSmall?.copyWith(
-                                color: AppColors.textSecondary,
-                                fontSize: 11,
-                                fontWeight: .w600,
-                              ),
-                            ),
-                            2.h,
-                            Text(
-                              '${MoneyFormat.pkr(venue.priceFrom)}/hr',
-                              style: context.textTheme.titleSmall?.copyWith(
-                                fontWeight: .w800,
-                              ),
-                            ),
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: .topCenter,
+                          end: .bottomCenter,
+                          colors: [
+                            Color(0x730D1B14),
+                            Color(0x000D1B14),
+                            Color(0x140D1B14),
+                            Color(0xE60D1B14),
                           ],
-                        ).expand(),
-                        FilledButton.icon(
-                          onPressed: () {
-                            AppHaptics.selection();
-                            onBook();
-                          },
-                          style: FilledButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: AppColors.onPrimary,
-                            minimumSize: const Size(0, 44),
-                            padding: const EdgeInsets.symmetric(horizontal: 18),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
-                          icon: const Icon(
-                            Icons.arrow_forward,
-                            size: 16,
-                            color: AppColors.accent,
-                          ),
-                          label: Text(
-                            'Book slot',
-                            style: context.textTheme.labelLarge?.copyWith(
-                              color: AppColors.onPrimary,
-                              fontWeight: .w700,
-                            ),
-                          ),
+                          stops: [0, 0.28, 0.48, 1],
                         ),
-                      ],
+                      ),
+                    ),
+                    if (venue.sport.trim().isNotEmpty)
+                      Positioned(
+                        top: 14,
+                        left: 14,
+                        right: 56,
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: SportTypeBadge(sport: venue.sport),
+                        ),
+                      ),
+                    if (favoriteTap != null)
+                      Positioned(
+                        top: 12,
+                        right: 12,
+                        child: _FavoriteButton(
+                          isFavorite: isFavorite,
+                          onTap: favoriteTap,
+                        ),
+                      ),
+                    Positioned(
+                      left: 14,
+                      right: 14,
+                      bottom: 14,
+                      child: _VenueOverlay(venue: venue),
                     ),
                   ],
-                ).paddingAll(AppSizes.spaceMd),
-              ],
+                ),
+              ),
             ),
           ),
         ),
@@ -181,81 +118,70 @@ class VenueCard extends StatelessWidget {
   }
 }
 
-class _VenueHero extends StatelessWidget {
-  const _VenueHero({
-    required this.venue,
-    required this.isFavorite,
-    this.onFavoriteTap,
-  });
+class _VenueOverlay extends StatelessWidget {
+  const _VenueOverlay({required this.venue});
 
   final Venue venue;
-  final bool isFavorite;
-  final VoidCallback? onFavoriteTap;
 
   @override
   Widget build(BuildContext context) {
-    return Hero(
-      tag: 'venue-hero-${venue.id}',
-      child: SizedBox(
-        height: 170,
-        width: double.infinity,
-        child: Stack(
-          fit: .expand,
+    return Column(
+      crossAxisAlignment: .start,
+      mainAxisSize: .min,
+      children: [
+        Text(
+          venue.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: context.textTheme.titleMedium?.copyWith(
+            color: AppColors.surface,
+            fontWeight: .w800,
+            letterSpacing: -0.2,
+          ),
+        ),
+        4.h,
+        Row(
           children: [
-            CacheImage(
-              url: venue.coverUrl,
-              height: 170,
-              width: double.infinity,
-              memCacheWidth: 800,
-              errorWidget: CourtHeroCanvas(
-                color: venue.heroColor,
-                height: 170,
-                showGradient: false,
-              ),
+            const Icon(
+              Icons.location_on_outlined,
+              size: 15,
+              color: Color(0xE6FFFFFF),
             ),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: .topCenter,
-                  end: .bottomCenter,
-                  colors: [Color(0x330D1B14), Color(0x000D1B14)],
+            4.w,
+            Text(
+              venue.location,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.textTheme.bodySmall?.copyWith(
+                color: const Color(0xE6FFFFFF),
+                fontSize: 13,
+              ),
+            ).expand(),
+            if (venue.hasRating) ...[
+              8.w,
+              const RatingStar(size: 16),
+              2.w,
+              Text(
+                venue.rating.toStringAsFixed(1),
+                style: context.textTheme.labelLarge?.copyWith(
+                  color: AppColors.surface,
+                  fontWeight: .w800,
                 ),
               ),
-            ),
-            Positioned(
-              top: 14,
-              left: 14,
-              child: _PillBadge(
-                label: venue.sport,
-                background: AppColors.surface.withValues(alpha: 0.94),
-                foreground: AppColors.text,
-              ),
-            ),
-            Positioned(
-              top: 14,
-              right: 14,
-              child: Row(
-                mainAxisSize: .min,
-                children: [
-                  const _PillBadge(
-                    label: 'Pay at ground',
-                    background: AppColors.accent,
-                    foreground: AppColors.text,
-                    icon: Icons.account_balance_wallet_outlined,
-                  ),
-                  if (onFavoriteTap != null) ...[
-                    8.w,
-                    _FavoriteButton(
-                      isFavorite: isFavorite,
-                      onTap: onFavoriteTap!,
-                    ),
-                  ],
-                ],
-              ),
-            ),
+            ],
           ],
         ),
-      ),
+        8.h,
+        Text(
+          '${MoneyFormat.pkr(venue.priceFrom)}/hr',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: context.textTheme.titleSmall?.copyWith(
+            color: AppColors.accent,
+            fontWeight: .w800,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -287,44 +213,6 @@ class _FavoriteButton extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _PillBadge extends StatelessWidget {
-  const _PillBadge({
-    required this.label,
-    required this.background,
-    required this.foreground,
-    this.icon,
-  });
-
-  final String label;
-  final Color background;
-  final Color foreground;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(AppSizes.radiusPill),
-      ),
-      child: Row(
-        mainAxisSize: .min,
-        children: [
-          if (icon != null) ...[Icon(icon, size: 14, color: foreground), 4.w],
-          Text(
-            label,
-            style: context.textTheme.labelMedium?.copyWith(
-              color: foreground,
-              fontSize: 12,
-              fontWeight: .w800,
-            ),
-          ),
-        ],
-      ).paddingSymmetric(horizontal: 10, vertical: 6),
     );
   }
 }

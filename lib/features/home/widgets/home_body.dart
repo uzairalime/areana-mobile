@@ -18,6 +18,8 @@ import '../cubit/home_cubit.dart';
 import '../cubit/home_state.dart';
 import '../../../core/widgets/pagination_loader.dart';
 import '../../../core/widgets/scroll_hide_bottom_nav.dart';
+import '../../../core/widgets/tab_retap_refresh.dart';
+import '../../dashboard/widgets/app_bottom_nav.dart';
 import '../model/sport_game.dart';
 import '../model/venue.dart';
 import 'court_filter_sheet.dart';
@@ -27,7 +29,16 @@ import 'venue_card.dart';
 import 'venue_card_shimmer.dart';
 
 class HomeBody extends StatefulWidget {
-  const HomeBody({super.key});
+  const HomeBody({
+    super.key,
+    required this.onAvatarTap,
+    required this.onMessages,
+    required this.onNotifications,
+  });
+
+  final VoidCallback onAvatarTap;
+  final VoidCallback onMessages;
+  final VoidCallback onNotifications;
 
   @override
   State<HomeBody> createState() => _HomeBodyState();
@@ -88,19 +99,32 @@ class _HomeBodyState extends State<HomeBody> {
           builder: (context, state) {
             final cubit = context.read<HomeCubit>();
 
-            return ScrollHideBottomNav(
+            return TabRetapRefresh(
+              tabIndex: AppBottomNav.homeIndex,
+              edgeOffset: HomeChromeDelegate.expandedExtent(
+                MediaQuery.paddingOf(context).top,
+              ),
+              onRefresh: cubit.refresh,
+              builder: (context, scrollController) {
+                return ScrollHideBottomNav(
               child: CustomScrollView(
+                controller: scrollController,
                 physics: const BouncingScrollPhysics(
                   parent: AlwaysScrollableScrollPhysics(),
                 ),
                 slivers: [
                   SliverPersistentHeader(
                     pinned: true,
-                    delegate: HomeStickySearchDelegate(
+                    delegate: HomeChromeDelegate(
+                      topInset: MediaQuery.paddingOf(context).top,
+                      onAvatarTap: widget.onAvatarTap,
+                      onMessages: widget.onMessages,
+                      onNotifications: widget.onNotifications,
                       onSearchTap: () {
                         AppHaptics.selection();
                         context.push(AppRoutes.search);
                       },
+                      filterCount: state.filter.activeCount,
                       onFilter: () async {
                         final catalog = state.sports
                             .where((sport) => !sport.isAll)
@@ -217,10 +241,6 @@ class _HomeBodyState extends State<HomeBody> {
                                     _onFavorite(context, venue),
                                 onOpen: () =>
                                     VenueNavigation.openDetail(context, venue),
-                                onBook: () => VenueNavigation.openBookSlot(
-                                  context,
-                                  venue,
-                                ),
                               );
                             },
                           );
@@ -230,6 +250,8 @@ class _HomeBodyState extends State<HomeBody> {
                   ],
                 ],
               ),
+                );
+              },
             );
           },
         ),
