@@ -7,21 +7,21 @@ import 'cache_image.dart';
 /// Turns a stored `/uploads/...` path into an absolute URL. Full URLs pass through.
 String resolveMediaUrl(String url) {
   final trimmed = url.trim();
-  if (trimmed.isEmpty || trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+  if (trimmed.isEmpty ||
+      trimmed.startsWith('http://') ||
+      trimmed.startsWith('https://')) {
     return trimmed;
   }
   final base = ApiEndpoints.baseUrl.replaceAll(RegExp(r'/+$'), '');
-  final origin = base.endsWith('/api') ? base.substring(0, base.length - 4) : base;
+  final origin = base.endsWith('/api')
+      ? base.substring(0, base.length - 4)
+      : base;
   return '$origin${trimmed.startsWith('/') ? trimmed : '/$trimmed'}';
 }
 
 /// Card clip. The photo stays underneath, so a failed video never blanks the card.
 class MutedLoopVideo extends StatefulWidget {
-  const MutedLoopVideo({
-    super.key,
-    required this.url,
-    required this.fallback,
-  });
+  const MutedLoopVideo({super.key, required this.url, required this.fallback});
 
   final String url;
   final Widget fallback;
@@ -123,11 +123,16 @@ class ActiveSlideVideo extends StatefulWidget {
     required this.url,
     required this.active,
     required this.fallback,
+    this.muted = true,
   });
 
   final String url;
   final bool active;
   final Widget fallback;
+
+  /// Volume follows this flag. The carousel draws the mute control so it
+  /// can sit above the page count instead of under it.
+  final bool muted;
 
   @override
   State<ActiveSlideVideo> createState() => _ActiveSlideVideoState();
@@ -136,7 +141,6 @@ class ActiveSlideVideo extends StatefulWidget {
 class _ActiveSlideVideoState extends State<ActiveSlideVideo> {
   VideoPlayerController? _controller;
   var _ready = false;
-  var _muted = true;
 
   @override
   void initState() {
@@ -156,6 +160,10 @@ class _ActiveSlideVideoState extends State<ActiveSlideVideo> {
       _open();
     } else if (!widget.active && oldWidget.active) {
       _close();
+      return;
+    }
+    if (widget.muted != oldWidget.muted) {
+      _controller?.setVolume(widget.muted ? 0 : 1);
     }
   }
 
@@ -168,7 +176,7 @@ class _ActiveSlideVideoState extends State<ActiveSlideVideo> {
     try {
       await controller.initialize();
       await controller.setLooping(true);
-      await controller.setVolume(_muted ? 0 : 1);
+      await controller.setVolume(widget.muted ? 0 : 1);
       await controller.play();
       if (!mounted || !widget.active || _controller != controller) {
         await controller.dispose();
@@ -213,29 +221,6 @@ class _ActiveSlideVideoState extends State<ActiveSlideVideo> {
               width: controller.value.size.width,
               height: controller.value.size.height,
               child: VideoPlayer(controller),
-            ),
-          ),
-        if (_ready)
-          Positioned(
-            right: 12,
-            bottom: 12,
-            child: DecoratedBox(
-              decoration: const BoxDecoration(
-                color: Colors.black54,
-                shape: BoxShape.circle,
-              ),
-              child: IconButton(
-                onPressed: () async {
-                  final next = !_muted;
-                  await controller?.setVolume(next ? 0 : 1);
-                  if (mounted) setState(() => _muted = next);
-                },
-                icon: Icon(
-                  _muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
-                  color: Colors.white,
-                  size: 20,
-                ),
-              ),
             ),
           ),
       ],

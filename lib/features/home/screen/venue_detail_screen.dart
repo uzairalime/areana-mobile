@@ -308,10 +308,11 @@ class _DetailCarouselState extends State<_DetailCarousel> {
   Widget build(BuildContext context) {
     final venue = widget.venue;
     final location = venue.location.trim();
+    final mediaHeight = MediaQuery.sizeOf(context).height * 0.5;
     return CustomImageCarousel(
       urls: venue.imageUrls,
       videoUrls: venue.videoUrls,
-      height: 320,
+      height: mediaHeight,
       showActions: true,
       heroTagPrefix: 'venue-${venue.id}',
       onBack: () {
@@ -350,7 +351,7 @@ class _DetailCarouselState extends State<_DetailCarousel> {
       bottomLeft: location.isEmpty ? null : _ImageLocation(label: location),
       fallback: CourtHeroCanvas(
         color: venue.heroColor,
-        height: 320,
+        height: mediaHeight,
         showGradient: false,
       ),
     );

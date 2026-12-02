@@ -49,6 +49,7 @@ class CustomImageCarousel extends StatefulWidget {
 class _CustomImageCarouselState extends State<CustomImageCarousel> {
   final _currentIndex = ValueNotifier<int>(0);
   static const _preloadCount = 3;
+  var _muted = true;
 
   List<MediaSlide> get _slides {
     final videos = widget.videoUrls
@@ -94,16 +95,17 @@ class _CustomImageCarouselState extends State<CustomImageCarousel> {
     }
   }
 
-  void _openFullscreen(int index) {
+  Future<void> _openFullscreen(int index) async {
     if (_slides.isEmpty) return;
     AppHaptics.selection();
-    Navigator.of(context).push(
-      PageRouteBuilder<void>(
+    final muted = await Navigator.of(context).push<bool>(
+      PageRouteBuilder<bool>(
         opaque: false,
         barrierDismissible: true,
         pageBuilder: (_, _, _) => MediaSlideView(
           slides: _slides,
           initialIndex: index,
+          initialMuted: _muted,
           heroTagPrefix: widget.heroTagPrefix,
           fallback: widget.fallback,
         ),
@@ -111,6 +113,13 @@ class _CustomImageCarouselState extends State<CustomImageCarousel> {
             FadeTransition(opacity: anim, child: child),
       ),
     );
+    if (!mounted || muted == null || muted == _muted) return;
+    setState(() => _muted = muted);
+  }
+
+  void _toggleMute() {
+    AppHaptics.selection();
+    setState(() => _muted = !_muted);
   }
 
   @override
@@ -148,6 +157,7 @@ class _CustomImageCarouselState extends State<CustomImageCarousel> {
                   return ActiveSlideVideo(
                     url: slide.url,
                     active: _currentIndex.value == index,
+                    muted: _muted,
                     fallback: CacheImage(
                       url: posterUrl ?? '',
                       height: widget.height,
@@ -155,20 +165,25 @@ class _CustomImageCarouselState extends State<CustomImageCarousel> {
                       memCacheWidth: cacheWidth,
                       errorWidget: widget.fallback,
                     ),
-                  );
+                  ).onTap(() {
+                    _openFullscreen(index);
+                  });
                 }
                 final tag = '${widget.heroTagPrefix}-$index';
                 return Hero(
                   tag: tag,
                   child: Material(
                     type: .transparency,
-                    child: CacheImage(
-                      url: slide.url,
-                      height: widget.height,
-                      width: double.infinity,
-                      memCacheWidth: cacheWidth,
-                      errorWidget: widget.fallback,
-                    ).onTap(() => _openFullscreen(index)),
+                    child:
+                        CacheImage(
+                          url: slide.url,
+                          height: widget.height,
+                          width: double.infinity,
+                          memCacheWidth: cacheWidth,
+                          errorWidget: widget.fallback,
+                        ).onTap(() {
+                          _openFullscreen(index);
+                        }),
                   ),
                 );
               },
@@ -229,31 +244,32 @@ class _CustomImageCarouselState extends State<CustomImageCarousel> {
                 child: widget.bottomLeft!,
               ),
             ),
-          if (total > 1)
-            Positioned(
-              bottom: 15,
-              right: 15,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Colors.black45,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Padding(
-                  padding: const .symmetric(horizontal: 10, vertical: 4),
-                  child: ValueListenableBuilder<int>(
-                    valueListenable: _currentIndex,
-                    builder: (_, currentIndex, _) => Text(
-                      '${currentIndex + 1}/$total',
-                      style: context.textTheme.labelMedium?.copyWith(
-                        color: Colors.white,
-                        fontWeight: .w700,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+          Positioned(
+            bottom: 15,
+            right: 15,
+            child: ValueListenableBuilder<int>(
+              valueListenable: _currentIndex,
+              builder: (_, currentIndex, _) {
+                final onVideo =
+                    currentIndex >= 0 &&
+                    currentIndex < _slides.length &&
+                    _slides[currentIndex].isVideo;
+                if (!onVideo && total <= 1) return const SizedBox.shrink();
+                return Column(
+                  mainAxisSize: .min,
+                  crossAxisAlignment: .end,
+                  children: [
+                    if (onVideo) ...[
+                      _MuteButton(muted: _muted, onTap: _toggleMute),
+                      if (total > 1) 8.h,
+                    ],
+                    if (total > 1)
+                      _SlideCount(label: '${currentIndex + 1}/$total'),
+                  ],
+                );
+              },
             ),
+          ),
         ],
       ),
     );
@@ -271,12 +287,14 @@ class MediaSlideView extends StatefulWidget {
     super.key,
     required this.slides,
     required this.initialIndex,
+    this.initialMuted = true,
     this.heroTagPrefix = 'media',
     this.fallback,
   });
 
   final List<MediaSlide> slides;
   final int initialIndex;
+  final bool initialMuted;
   final String heroTagPrefix;
   final Widget? fallback;
 
@@ -287,12 +305,21 @@ class MediaSlideView extends StatefulWidget {
 class _MediaSlideViewState extends State<MediaSlideView> {
   late final PageController _pageController;
   late final ValueNotifier<int> _currentIndex;
+  late bool _muted;
 
   @override
   void initState() {
     super.initState();
     _pageController = PageController(initialPage: widget.initialIndex);
     _currentIndex = ValueNotifier(widget.initialIndex);
+    _muted = widget.initialMuted;
+  }
+
+  void _close() => Navigator.of(context).pop(_muted);
+
+  void _toggleMute() {
+    AppHaptics.selection();
+    setState(() => _muted = !_muted);
   }
 
   @override
@@ -305,97 +332,173 @@ class _MediaSlideViewState extends State<MediaSlideView> {
   @override
   Widget build(BuildContext context) {
     final total = widget.slides.length;
-    return Scaffold(
-      backgroundColor: Colors.black.withValues(alpha: 0.92),
-      body: Stack(
-        fit: .expand,
-        children: [
-          PageView.builder(
-            controller: _pageController,
-            itemCount: total,
-            onPageChanged: (i) {
-              _currentIndex.value = i;
-              setState(() {});
-            },
-            itemBuilder: (context, index) {
-              final slide = widget.slides[index];
-              if (slide.isVideo) {
-                return ActiveSlideVideo(
-                  url: slide.url,
-                  active: _currentIndex.value == index,
-                  fallback:
-                      widget.fallback ?? const ColoredBox(color: Colors.black),
-                );
-              }
-              final tag = '${widget.heroTagPrefix}-$index';
-              return InteractiveViewer(
-                minScale: 1,
-                maxScale: 4,
-                child: Hero(
-                  tag: tag,
-                  child: CacheImage(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _close();
+      },
+      child: Scaffold(
+        backgroundColor: Colors.black.withValues(alpha: 0.92),
+        body: Stack(
+          fit: .expand,
+          children: [
+            PageView.builder(
+              controller: _pageController,
+              itemCount: total,
+              onPageChanged: (i) {
+                _currentIndex.value = i;
+                setState(() {});
+              },
+              itemBuilder: (context, index) {
+                final slide = widget.slides[index];
+                if (slide.isVideo) {
+                  return ActiveSlideVideo(
                     url: slide.url,
-                    height: double.infinity,
-                    width: double.infinity,
-                    fit: .contain,
-                  ),
-                ).center(),
-              );
-            },
-          ),
-          Positioned(
-            top: MediaQuery.paddingOf(context).top + 10,
-            left: 10,
-            right: 10,
-            child: Row(
-              children: [
-                DecoratedBox(
-                  decoration: const BoxDecoration(
-                    color: Colors.black54,
-                    shape: .circle,
-                  ),
-                  child: const Padding(
-                    padding: .all(10),
-                    child: Icon(
-                      Icons.arrow_back_rounded,
-                      color: Colors.white,
-                      size: 20,
+                    active: _currentIndex.value == index,
+                    muted: _muted,
+                    fallback:
+                        widget.fallback ??
+                        const ColoredBox(color: Colors.black),
+                  );
+                }
+                final tag = '${widget.heroTagPrefix}-$index';
+                return InteractiveViewer(
+                  minScale: 1,
+                  maxScale: 4,
+                  child: Hero(
+                    tag: tag,
+                    child: CacheImage(
+                      url: slide.url,
+                      height: double.infinity,
+                      width: double.infinity,
+                      fit: .contain,
+                    ),
+                  ).center(),
+                );
+              },
+            ),
+            Positioned(
+              top: MediaQuery.paddingOf(context).top + 10,
+              left: 10,
+              right: 10,
+              child: Row(
+                children: [
+                  DecoratedBox(
+                    decoration: const BoxDecoration(
+                      color: Colors.black54,
+                      shape: .circle,
+                    ),
+                    child: const Padding(
+                      padding: .all(10),
+                      child: Icon(
+                        Icons.arrow_back_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ),
+                  ).onTap(() {
+                    AppHaptics.selection();
+                    _close();
+                  }),
+                  const Spacer(),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Colors.black54,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Padding(
+                      padding: const .symmetric(horizontal: 12, vertical: 6),
+                      child: ValueListenableBuilder<int>(
+                        valueListenable: _currentIndex,
+                        builder: (_, value, _) {
+                          final invalid = value < 0 || total == 0;
+                          return Text(
+                            invalid ? '0 / 0' : '${value + 1} / $total',
+                            style: context.textTheme.labelLarge?.copyWith(
+                              color: Colors.white,
+                              fontWeight: .w700,
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   ),
-                ).onTap(() {
-                  AppHaptics.selection();
-                  Navigator.of(context).pop();
-                }),
-                const Spacer(),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: Colors.black54,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Padding(
-                    padding: const .symmetric(horizontal: 12, vertical: 6),
+                  const Spacer(),
+                  SizedBox(
+                    width: 40,
+                    height: 40,
                     child: ValueListenableBuilder<int>(
                       valueListenable: _currentIndex,
-                      builder: (_, value, _) {
-                        final invalid = value < 0 || total == 0;
-                        return Text(
-                          invalid ? '0 / 0' : '${value + 1} / $total',
-                          style: context.textTheme.labelLarge?.copyWith(
-                            color: Colors.white,
-                            fontWeight: .w700,
-                          ),
-                        );
+                      builder: (_, index, _) {
+                        final onVideo =
+                            index >= 0 &&
+                            index < total &&
+                            widget.slides[index].isVideo;
+                        if (!onVideo) return const SizedBox.shrink();
+                        return _MuteButton(muted: _muted, onTap: _toggleMute);
                       },
                     ),
                   ),
-                ),
-                const Spacer(),
-                const SizedBox(width: 40),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     ).annotatedRegion(.light);
+  }
+}
+
+class _MuteButton extends StatelessWidget {
+  const _MuteButton({required this.muted, required this.onTap});
+
+  final bool muted;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: muted ? 'Unmute' : 'Mute',
+      child: DecoratedBox(
+        decoration: const BoxDecoration(color: Colors.black45, shape: .circle),
+        child: Padding(
+          padding: const .all(10),
+          child: Icon(
+            muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+            color: Colors.white,
+            size: 20,
+          ),
+        ),
+      ).onTap(onTap),
+    );
+  }
+}
+
+class _SlideCount extends StatelessWidget {
+  const _SlideCount({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Colors.black45,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Padding(
+        padding: const .symmetric(horizontal: 10, vertical: 4),
+        child: Text(
+          label,
+          style: context.textTheme.labelMedium?.copyWith(
+            color: Colors.white,
+            fontWeight: .w700,
+            fontSize: 12,
+          ),
+        ),
+      ),
+    );
   }
 }
