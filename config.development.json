@@ -4,7 +4,7 @@
   "API_BASE_URL": "https://api.arenax.buzz/api/",
   "USE_MOCK_API": "false",
   "GOOGLE_SERVER_CLIENT_ID": "",
-  "GOOGLE_ANDROID_CLIENT_ID": "777093148678-7e8rtcsr5p29ne8vbsbp2h57opmq79p2.apps.googleusercontent.com",
-  "GOOGLE_IOS_CLIENT_ID": "777093148678-morcmf0fm6lbhotqq1mo4n5op1nvdo46.apps.googleusercontent.com",
+  "GOOGLE_ANDROID_CLIENT_ID": "404837736422-q2c7hr5bm655qql40m2kgfq5lkf9bcbh.apps.googleusercontent.com",
+  "GOOGLE_IOS_CLIENT_ID": "404837736422-nhs8s9781o6e9m8151inncnhuqpgs9is.apps.googleusercontent.com",
   "CLARITY_PROJECT_ID": "zj4sw76dfz"
 }

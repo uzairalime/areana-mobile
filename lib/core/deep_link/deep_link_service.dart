@@ -120,6 +120,16 @@ class DeepLinkService {
         if (filter != null) {
           getIt<BookingsCubit>().setTab(filter);
         }
+      case BookingDetailIntent(:final bookingId):
+        final booking = await getIt<BookingsCubit>().bookingFor(bookingId);
+        final current = _router;
+        if (current == null) return;
+        current.go(AppRoutes.bookings);
+        await _afterFrames(2);
+        _router?.push(
+          '${AppRoutes.bookingDetail}/$bookingId',
+          extra: booking,
+        );
       case HomeIntent():
         router.go(AppRoutes.home);
       case VenueIntent(:final venueId):
@@ -136,6 +146,17 @@ class DeepLinkService {
     _subscription = null;
     _router = null;
     _ready = false;
+  }
+}
+
+/// Lets `go` finish painting the bookings tab before the detail is pushed.
+Future<void> _afterFrames(int count) async {
+  for (var i = 0; i < count; i++) {
+    final done = Completer<void>();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!done.isCompleted) done.complete();
+    });
+    await done.future;
   }
 }
 

@@ -24,7 +24,7 @@ AppDeepLinkIntent resolveDeepLinkIntent(Uri uri) {
           ? ChatThreadIntent(uri: uri, threadId: segments[1])
           : MessagesListIntent(uri: uri),
     'notifications' => NotificationsIntent(uri: uri),
-    'bookings' => BookingsIntent(uri: uri, tab: _bookingsTab(uri, segments)),
+    'bookings' => _bookingsIntent(uri, segments),
     'home' => HomeIntent(uri: uri),
     'venues' || 'venue' =>
       segments.length >= 2 && segments[1].isNotEmpty
@@ -32,6 +32,19 @@ AppDeepLinkIntent resolveDeepLinkIntent(Uri uri) {
           : UnsupportedDeepLinkIntent(uri: uri),
     _ => UnsupportedDeepLinkIntent(uri: uri),
   };
+}
+
+AppDeepLinkIntent _bookingsIntent(Uri uri, List<String> segments) {
+  if (segments.length >= 3 &&
+      segments[1] == 'detail' &&
+      segments[2].isNotEmpty) {
+    return BookingDetailIntent(uri: uri, bookingId: segments[2]);
+  }
+  final tab = _bookingsTab(uri, segments);
+  if (tab == null && segments.length >= 2 && segments[1].isNotEmpty) {
+    return BookingDetailIntent(uri: uri, bookingId: segments[1]);
+  }
+  return BookingsIntent(uri: uri, tab: tab);
 }
 
 /// `/bookings?tab=past` or `/bookings/past`.

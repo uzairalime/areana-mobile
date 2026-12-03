@@ -28,6 +28,13 @@ final class BookingsIntent extends AppDeepLinkIntent {
   final String? tab;
 }
 
+final class BookingDetailIntent extends AppDeepLinkIntent {
+  const BookingDetailIntent({required super.uri, required this.bookingId})
+    : super(requiresAuth: true);
+
+  final String bookingId;
+}
+
 final class HomeIntent extends AppDeepLinkIntent {
   const HomeIntent({required super.uri}) : super(requiresAuth: false);
 }

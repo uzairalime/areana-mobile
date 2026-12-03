@@ -10,7 +10,6 @@ import '../../features/booking/cubit/booking_cubit.dart';
 import '../../features/booking/screen/booking_confirmed_screen.dart';
 import '../../features/booking/screen/checkout_screen.dart';
 import '../../features/booking/screen/pick_slot_screen.dart';
-import '../../features/bookings/cubit/booking_venue_cubit.dart';
 import '../../features/bookings/cubit/bookings_cubit.dart';
 import '../../features/bookings/screen/booking_detail_screen.dart';
 import '../../features/bookings/screen/bookings_screen.dart';
@@ -228,26 +227,14 @@ GoRouter createAppRouter({GlobalKey<NavigatorState>? navigatorKey}) {
       GoRoute(
         path: '${AppRoutes.bookingDetail}/:id',
         pageBuilder: (context, state) {
-          final booking = BookingDetailScreen.resolve(state);
-          if (booking == null) {
-            return _appPage(
-              state,
-              const Scaffold(body: Center(child: Text('Booking not found'))),
-            );
-          }
           return _appPage(
             state,
-            MultiBlocProvider(
-              providers: [
-                BlocProvider.value(value: getIt<BookingsCubit>()),
-                BlocProvider(
-                  create: (_) => BookingVenueCubit(
-                    getIt<HomeRepository>(),
-                    booking.venueId,
-                  ),
-                ),
-              ],
-              child: BookingDetailScreen(booking: booking),
+            BlocProvider.value(
+              value: getIt<BookingsCubit>(),
+              child: BookingDetailEntry(
+                bookingId: state.pathParameters['id'] ?? '',
+                booking: BookingDetailScreen.resolve(state),
+              ),
             ),
           );
         },

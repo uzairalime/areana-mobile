@@ -70,6 +70,8 @@ class SearchIdleBody extends StatelessWidget {
                 style: TextButton.styleFrom(
                   visualDensity: .compact,
                   padding: const .symmetric(horizontal: 8),
+                  splashFactory: NoSplash.splashFactory,
+                  overlayColor: Colors.transparent,
                 ),
                 child: Text(
                   'Clear',
@@ -96,16 +98,17 @@ class SearchIdleBody extends StatelessWidget {
                 },
                 tooltip: 'Remove',
                 visualDensity: .compact,
+                style: IconButton.styleFrom(
+                  splashFactory: NoSplash.splashFactory,
+                  overlayColor: Colors.transparent,
+                ),
                 icon: const Icon(
                   Icons.close_rounded,
                   size: 18,
                   color: AppColors.textSecondary,
                 ),
               ),
-              onTap: () {
-                AppHaptics.selection();
-                onRecentTap(item);
-              },
+              onTap: () => onRecentTap(item),
             ),
         ] else ...[
           28.h,
@@ -156,36 +159,57 @@ class _SuggestionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: .zero,
+    return GestureDetector(
+      behavior: .opaque,
       onTap: onTap == null
           ? null
           : () {
               AppHaptics.selection();
               onTap!();
             },
-      leading: DecoratedBox(
-        decoration: BoxDecoration(
-          color: iconBg,
-          borderRadius: const .all(Radius.circular(12)),
-        ),
-        child: SizedBox(
-          width: 40,
-          height: 40,
-          child: Icon(icon, color: iconColor, size: 20),
+      child: Padding(
+        padding: const .symmetric(vertical: 8),
+        child: Row(
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: iconBg,
+                borderRadius: const .all(Radius.circular(12)),
+              ),
+              child: SizedBox(
+                width: 40,
+                height: 40,
+                child: Icon(icon, color: iconColor, size: 20),
+              ),
+            ),
+            12.w,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: .start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                    style: context.textTheme.titleSmall?.copyWith(
+                      fontWeight: .w700,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                    style: context.textTheme.labelMedium?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            ?trailing,
+          ],
         ),
       ),
-      title: Text(
-        title,
-        style: context.textTheme.titleSmall?.copyWith(fontWeight: .w700),
-      ),
-      subtitle: Text(
-        subtitle,
-        style: context.textTheme.labelMedium?.copyWith(
-          color: AppColors.textSecondary,
-        ),
-      ),
-      trailing: trailing,
     );
   }
 }

@@ -262,7 +262,7 @@ class PickSlotCourtPicker extends StatelessWidget {
       crossAxisAlignment: .start,
       children: [
         Text(
-          'Choose court',
+          state.isEditing ? 'Court' : 'Choose court',
           style: context.textTheme.titleMedium?.copyWith(
             fontSize: 17,
             fontWeight: .w800,
@@ -279,7 +279,7 @@ class PickSlotCourtPicker extends StatelessWidget {
                 name: court.name,
                 note: court.specLine,
                 price: court.pricePerHour,
-                onTap: () => cubit.selectCourt(court.id),
+                onTap: state.isEditing ? null : () => cubit.selectCourt(court.id),
               ),
           ],
         ),
@@ -301,7 +301,7 @@ class _CourtTile extends StatelessWidget {
   final String name;
   final String note;
   final int price;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {

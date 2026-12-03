@@ -11,6 +11,7 @@ class AppLoader {
   static final AppLoader instance = AppLoader._();
 
   OverlayEntry? _entry;
+  var _ticket = 0;
 
   void show(
     BuildContext context, {
@@ -22,18 +23,37 @@ class AppLoader {
     if (overlay == null) {
       return;
     }
+    final ticket = ++_ticket;
     _entry = OverlayEntry(
-      builder: (context) => _AppLoaderOverlay(title: title, text: text),
+      builder: (context) {
+        if (ticket != _ticket) return const SizedBox.shrink();
+        return _AppLoaderOverlay(title: title, text: text);
+      },
     );
     overlay.insert(_entry!);
   }
 
   void hide() {
+    _ticket++;
     final entry = _entry;
     _entry = null;
-    if (entry != null && entry.mounted) {
+    if (entry == null) return;
+    if (entry.mounted) entry.markNeedsBuild();
+    _removeWhenReady(entry);
+  }
+
+  /// A hide that lands before the overlay paints must still remove the
+  /// entry. Dropping it while [OverlayEntry.mounted] is false leaves
+  /// the dialog on the next screen.
+  void _removeWhenReady(OverlayEntry entry, [int attempt = 0]) {
+    if (entry.mounted) {
       entry.remove();
+      return;
     }
+    if (attempt >= 3) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _removeWhenReady(entry, attempt + 1);
+    });
   }
 }
 

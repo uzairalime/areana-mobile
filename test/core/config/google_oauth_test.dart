@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('GoogleOAuth', () {
     test('keeps Android and iOS client IDs distinct', () {
-      expect(GoogleOAuth.androidClientId, contains('7e8rtcsr5p29ne8vbsbp2h57opmq79p2'));
-      expect(GoogleOAuth.iosClientId, contains('morcmf0fm6lbhotqq1mo4n5op1nvdo46'));
+      expect(GoogleOAuth.androidClientId, contains('q2c7hr5bm655qql40m2kgfq5lkf9bcbh'));
+      expect(GoogleOAuth.iosClientId, contains('nhs8s9781o6e9m8151inncnhuqpgs9is'));
       expect(GoogleOAuth.androidClientId, isNot(GoogleOAuth.iosClientId));
     });
 

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/booking/cubit/booking_cubit.dart';
+import '../../features/booking/cubit/booking_state.dart';
 import '../../features/home/model/venue.dart';
 import '../router/app_router.dart';
 import '../services/locator.dart';
@@ -28,9 +29,14 @@ abstract final class VenueNavigation {
     BuildContext context,
     Venue venue, {
     String? preselectedCourtId,
+    BookingEdit? edit,
   }) {
     AppHaptics.medium();
-    getIt<BookingCubit>().start(venue, preselectedCourtId: preselectedCourtId);
+    getIt<BookingCubit>().start(
+      venue,
+      preselectedCourtId: preselectedCourtId,
+      edit: edit,
+    );
     context.push(AppRoutes.pickSlot);
   }
 

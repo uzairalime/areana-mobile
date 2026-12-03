@@ -129,13 +129,22 @@ void main() {
       }).link,
       '/chat/c1',
     );
-    expect(
-      NotificationPayload.fromRemoteData({
-        'type': 'booking_confirmed',
-        'bookingId': 'b1',
-      }).link,
-      '/bookings',
-    );
+    for (final type in const [
+      'booking_created',
+      'booking_confirmed',
+      'booking_updated',
+      'booking_cancelled',
+    ]) {
+      expect(
+        NotificationPayload.fromRemoteData({
+          'type': type,
+          'bookingId': 'b1',
+          'link': '/bookings',
+        }).link,
+        '/bookings/b1',
+        reason: type,
+      );
+    }
   });
 }
 

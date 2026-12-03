@@ -39,7 +39,10 @@ class PickSlotScreen extends StatelessWidget {
               loading: const PickSlotShimmer(),
               onRetry: venue == null
                   ? null
-                  : () => context.read<BookingCubit>().start(venue),
+                  : () => context.read<BookingCubit>().start(
+                      venue,
+                      preserveEdit: true,
+                    ),
               child: const PickSlotShimmer(),
             );
           }
@@ -49,7 +52,10 @@ class PickSlotScreen extends StatelessWidget {
               errorMessage: state.errorMessage,
               onRetry: venue == null
                   ? null
-                  : () => context.read<BookingCubit>().start(venue),
+                  : () => context.read<BookingCubit>().start(
+                      venue,
+                      preserveEdit: true,
+                    ),
               child: const SizedBox.shrink(),
             );
           }

@@ -17,7 +17,7 @@ class NearbyVenue extends Equatable {
 
 abstract final class NearbyVenueSorter {
   static const defaultLimit = 8;
-  static const defaultMaxKm = 25.0;
+  static const defaultMaxKm = 50.0;
 
   static List<NearbyVenue> fromVenues({
     required List<Venue> venues,

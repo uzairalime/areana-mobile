@@ -12,12 +12,14 @@ class ProfileSubpageScaffold extends StatelessWidget {
     required this.body,
     this.actions,
     this.bottomBar,
+    this.floatingActionButton,
   });
 
   final String title;
   final Widget body;
   final List<Widget>? actions;
   final Widget? bottomBar;
+  final Widget? floatingActionButton;
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +62,7 @@ class ProfileSubpageScaffold extends StatelessWidget {
         actions: actions,
       ),
       body: body,
+      floatingActionButton: floatingActionButton,
       bottomNavigationBar: bottomBar,
     );
   }

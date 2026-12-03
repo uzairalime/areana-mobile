@@ -22,6 +22,22 @@ String formatDate(DateTime date) {
   return '$y-$m-$d';
 }
 
+/// An existing booking whose date and start time are being moved.
+/// Court and duration stay on that booking.
+class BookingEdit {
+  const BookingEdit({
+    required this.bookingId,
+    required this.date,
+    required this.startMinutes,
+    required this.durationMinutes,
+  });
+
+  final String bookingId;
+  final String date;
+  final int startMinutes;
+  final int durationMinutes;
+}
+
 class BookingState extends Equatable {
   const BookingState({
     this.status = AppLoading.initial,
@@ -42,6 +58,8 @@ class BookingState extends Equatable {
     this.promoStatus = AppLoading.initial,
     this.confirmation,
     this.share,
+    this.editingBookingId,
+    this.slotUpdated = false,
   });
 
   final AppLoading status;
@@ -67,6 +85,14 @@ class BookingState extends Equatable {
   final AppLoading promoStatus;
   final BookingConfirmation? confirmation;
   final ShareResult? share;
+
+  /// Set while Update slot is moving this booking instead of creating one.
+  final String? editingBookingId;
+
+  /// The reschedule request was saved on [editingBookingId].
+  final bool slotUpdated;
+
+  bool get isEditing => editingBookingId != null;
 
   AreanaCourt? get selectedCourt {
     for (final court in courts) {
@@ -157,9 +183,12 @@ class BookingState extends Equatable {
     AppLoading? promoStatus,
     BookingConfirmation? confirmation,
     ShareResult? share,
+    String? editingBookingId,
+    bool? slotUpdated,
     bool clearSlot = false,
     bool clearPromo = false,
     bool clearConfirmation = false,
+    bool clearEditing = false,
   }) {
     return BookingState(
       status: status ?? this.status,
@@ -184,6 +213,10 @@ class BookingState extends Equatable {
           ? null
           : confirmation ?? this.confirmation,
       share: share ?? this.share,
+      editingBookingId: clearEditing
+          ? null
+          : editingBookingId ?? this.editingBookingId,
+      slotUpdated: slotUpdated ?? this.slotUpdated,
     );
   }
 
@@ -207,5 +240,7 @@ class BookingState extends Equatable {
     promoStatus,
     confirmation,
     share,
+    editingBookingId,
+    slotUpdated,
   ];
 }

@@ -5,12 +5,14 @@ import 'package:go_router/go_router.dart';
 import '../../../core/consts/app_colors.dart';
 import '../../../core/consts/app_icons.dart';
 import '../../../core/consts/app_sizes.dart';
+import '../../../core/consts/app_strings.dart';
 import '../../../core/enums/app_loading.dart';
 import '../../../core/extensions/extensions.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/services/locator.dart';
 import '../../../core/services/location/location_cubit.dart';
 import '../../../core/utils/app_haptics.dart';
+import '../../../core/widgets/app_loader.dart';
 import '../../../core/widgets/app_shimmer.dart';
 import '../../explore/cubit/explore_cubit.dart';
 import '../cubit/search_cubit.dart';
@@ -28,6 +30,7 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   final _focusNode = FocusNode();
   var _nearbyLoading = false;
+  var _opening = false;
 
   @override
   void initState() {
@@ -41,6 +44,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   void dispose() {
+    if (_opening) AppLoader.instance.hide();
     _focusNode.dispose();
     super.dispose();
   }
@@ -57,34 +61,50 @@ class _SearchScreenState extends State<SearchScreen> {
     context.go(AppRoutes.explore);
   }
 
-  Future<void> _pickPlace(PlaceSuggestion place) async {
-    final resolved = await context.read<SearchCubit>().resolvePlace(place);
-    if (!mounted || resolved == null || !resolved.hasCoordinates) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Couldn’t load that place. Try another search.'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-      return;
-    }
-    await _openExplore(resolved);
+  Future<void> _pickPlace(PlaceSuggestion place) {
+    return _openWhenReady(
+      () => context.read<SearchCubit>().resolvePlace(place),
+      emptyMessage: 'Couldn’t load that place. Try another search.',
+    );
   }
 
-  Future<void> _pickRecent(RecentPlace recent) async {
-    final resolved = await context.read<SearchCubit>().resolveRecent(recent);
-    if (!mounted || resolved == null || !resolved.hasCoordinates) {
+  Future<void> _pickRecent(RecentPlace recent) {
+    return _openWhenReady(
+      () => context.read<SearchCubit>().resolveRecent(recent),
+      emptyMessage: 'Couldn’t open that search. Try it again.',
+    );
+  }
+
+  Future<void> _openWhenReady(
+    Future<PlaceSuggestion?> Function() resolve, {
+    required String emptyMessage,
+  }) async {
+    if (_opening) return;
+    setState(() => _opening = true);
+    AppLoader.instance.show(
+      context,
+      title: 'Opening place',
+      text: AppStrings.pleaseWait,
+    );
+    try {
+      final resolved = await resolve();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Couldn’t open that search. Try it again.'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-      return;
+      if (resolved == null || !resolved.hasCoordinates) {
+        AppLoader.instance.hide();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(emptyMessage),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        return;
+      }
+      AppLoader.instance.hide();
+      await _openExplore(resolved);
+    } finally {
+      AppLoader.instance.hide();
+      if (mounted) setState(() => _opening = false);
     }
-    await _openExplore(resolved);
   }
 
   Future<void> _pickNearby() async {
@@ -118,9 +138,11 @@ class _SearchScreenState extends State<SearchScreen> {
         lng: position.longitude,
       );
       if (!mounted) return;
-      final label = (named?.displayLabel.trim().isNotEmpty ?? false)
-          ? named!.displayLabel
-          : 'Current location';
+      final label = named?.specificLabel ?? named?.displayLabel ?? 'Current location';
+      context.read<SearchCubit>().queryController.value = TextEditingValue(
+        text: label,
+        selection: TextSelection.collapsed(offset: label.length),
+      );
       await _openExplore(
         PlaceSuggestion(
           id: named?.id.isNotEmpty == true ? named!.id : 'nearby',
@@ -309,38 +331,60 @@ class _PlaceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: .zero,
+    return GestureDetector(
+      behavior: .opaque,
       onTap: onTap,
-      leading: const DecoratedBox(
-        decoration: BoxDecoration(
-          color: AppColors.primarySoft,
-          borderRadius: BorderRadius.all(Radius.circular(12)),
+      child: Padding(
+        padding: const .symmetric(vertical: 8),
+        child: Row(
+          children: [
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                color: AppColors.primarySoft,
+                borderRadius: BorderRadius.all(Radius.circular(12)),
+              ),
+              child: SizedBox(
+                width: 40,
+                height: 40,
+                child: Icon(
+                  Icons.location_on_outlined,
+                  color: AppColors.primary,
+                  size: 20,
+                ),
+              ),
+            ),
+            12.w,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: .start,
+                children: [
+                  Text(
+                    place.primaryText,
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                    style: context.textTheme.titleSmall?.copyWith(
+                      fontWeight: .w700,
+                    ),
+                  ),
+                  if (place.secondaryText.isNotEmpty)
+                    Text(
+                      place.secondaryText,
+                      maxLines: 1,
+                      overflow: .ellipsis,
+                      style: context.textTheme.labelMedium?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.north_west_rounded,
+              size: 16,
+              color: AppColors.textSecondary,
+            ),
+          ],
         ),
-        child: SizedBox(
-          width: 40,
-          height: 40,
-          child: Icon(
-            Icons.location_on_outlined,
-            color: AppColors.primary,
-            size: 20,
-          ),
-        ),
-      ),
-      title: Text(
-        place.primaryText,
-        style: context.textTheme.titleSmall?.copyWith(fontWeight: .w700),
-      ),
-      subtitle: Text(
-        place.secondaryText,
-        style: context.textTheme.labelMedium?.copyWith(
-          color: AppColors.textSecondary,
-        ),
-      ),
-      trailing: const Icon(
-        Icons.north_west_rounded,
-        size: 16,
-        color: AppColors.textSecondary,
       ),
     );
   }

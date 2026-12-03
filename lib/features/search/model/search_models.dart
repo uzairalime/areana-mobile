@@ -2,6 +2,14 @@ import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
 
+bool isGenericPlaceLabel(String value) {
+  final label = value.trim().toLowerCase();
+  return label.isEmpty ||
+      label == 'current location' ||
+      label == 'nearby' ||
+      label == 'near me';
+}
+
 /// Place suggestion from `GET /places/autocomplete` / details / reverse.
 class PlaceSuggestion extends Equatable {
   const PlaceSuggestion({
@@ -55,6 +63,21 @@ class PlaceSuggestion extends Equatable {
   final double? lng;
 
   bool get isNearby => id == nearby.id;
+
+  /// Area name for the search field. Generic fallbacks are dropped so
+  /// a formatted address can be used instead.
+  String? get specificLabel {
+    final named = displayLabel.trim();
+    if (!isGenericPlaceLabel(named)) return named;
+    final short = secondaryText
+        .split(',')
+        .map((part) => part.trim())
+        .where((part) => part.isNotEmpty)
+        .take(2)
+        .join(', ');
+    if (isGenericPlaceLabel(short)) return null;
+    return short;
+  }
 
   bool get hasCoordinates => lat != null && lng != null;
 

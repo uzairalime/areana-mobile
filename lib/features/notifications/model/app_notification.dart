@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../core/services/notification/notification_payload.dart';
 import 'notification_type.dart';
 
 class AppNotification extends Equatable {
@@ -23,8 +24,7 @@ class AppNotification extends Equatable {
         DateTime.now();
     final data = json['data'];
     final dataMap = data is Map ? Map<String, dynamic>.from(data) : const {};
-    final link =
-        dataMap['link']?.toString() ?? dataMap['url']?.toString() ?? '';
+    final link = linkForNotificationData(Map<String, dynamic>.from(dataMap));
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final day = DateTime(createdAt.year, createdAt.month, createdAt.day);

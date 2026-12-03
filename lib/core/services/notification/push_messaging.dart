@@ -18,9 +18,17 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   // backgrounded or killed. Do not show a second local banner.
 }
 
-/// FCM on Android + iOS, modeled on ReelStay:
-/// permission, APNs wait, token upload, tap → deep link.
-/// Difference: while the app is open, banners are suppressed.
+typedef ForegroundPushBanner = void Function({
+  required Map<String, dynamic> data,
+  String? title,
+  String? body,
+});
+
+/// FCM on Android + iOS: permission, APNs wait, token upload, tap → deep link.
+///
+/// A background or killed app lets the OS show the FCM notification payload.
+/// An open app shows one local banner through [presentBanner]. iOS system
+/// presentation stays off so that banner is not shown twice.
 class PushMessagingService {
   PushMessagingService({
     required this.tokens,
@@ -28,6 +36,7 @@ class PushMessagingService {
     required this.deepLinks,
     this.messaging,
     this.onForegroundInbox,
+    this.presentBanner,
   });
 
   static const _tag = 'PushMessaging';
@@ -39,6 +48,7 @@ class PushMessagingService {
   final DeepLinkService deepLinks;
   final FirebaseMessaging? messaging;
   final void Function()? onForegroundInbox;
+  final ForegroundPushBanner? presentBanner;
 
   var _initialized = false;
   String? _token;
@@ -93,13 +103,20 @@ class PushMessagingService {
   }
 
   /// Test seam: FCM `onMessage` while the app is open.
+  ///
+  /// Returns true when a banner was requested.
   @visibleForTesting
-  bool handleForegroundPush(Map<String, dynamic> data) {
+  bool handleForegroundPush(
+    Map<String, dynamic> data, {
+    String? title,
+    String? body,
+  }) {
     onForegroundInbox?.call();
-    if (!shouldPresentPushBanner(appOpen: true)) {
-      debugPrint('[$_tag] Foreground push suppressed type=${data['type']}');
+    if (!shouldPresentPushBanner(appOpen: true) || presentBanner == null) {
+      debugPrint('[$_tag] Foreground push not shown type=${data['type']}');
       return false;
     }
+    presentBanner!(data: data, title: title, body: body);
     return true;
   }
 
@@ -112,7 +129,12 @@ class PushMessagingService {
   }
 
   void _onForeground(RemoteMessage message) {
-    handleForegroundPush(Map<String, dynamic>.from(message.data));
+    final notification = message.notification;
+    handleForegroundPush(
+      Map<String, dynamic>.from(message.data),
+      title: notification?.title,
+      body: notification?.body,
+    );
   }
 
   void _onOpened(RemoteMessage message) {

@@ -225,6 +225,43 @@ class UserBooking extends Equatable {
   /// Confirmed / pending can reschedule or cancel.
   bool get canModify => status == .confirmed || status == .pending;
 
+  /// Calendar day the server stored, `YYYY-MM-DD`.
+  String get calendarDate {
+    final raw = dateLabel.trim();
+    return raw.length >= 10 ? raw.substring(0, 10) : raw;
+  }
+
+  /// First clock time in [timeLabel], minutes from midnight.
+  int? get startMinutes {
+    final match = RegExp(r'(\d{1,2}):(\d{2})').firstMatch(timeLabel);
+    if (match == null) return null;
+    final hour = int.tryParse(match.group(1)!);
+    final minute = int.tryParse(match.group(2)!);
+    if (hour == null || minute == null || hour > 23 || minute > 59) {
+      return null;
+    }
+    return hour * 60 + minute;
+  }
+
+  /// Length of the booked slot. The update request keeps this duration.
+  int get durationMinutes {
+    final clocks = RegExp(r'(\d{1,2}):(\d{2})').allMatches(timeLabel).toList();
+    if (clocks.length >= 2) {
+      int? minutes(RegExpMatch match) {
+        final hour = int.tryParse(match.group(1)!);
+        final minute = int.tryParse(match.group(2)!);
+        if (hour == null || minute == null) return null;
+        return hour * 60 + minute;
+      }
+
+      final start = minutes(clocks[0]);
+      final end = minutes(clocks[1]);
+      if (start != null && end != null && end > start) return end - start;
+    }
+    final digits = RegExp(r'(\d+)').firstMatch(durationLabel);
+    return int.tryParse(digits?.group(1) ?? '') ?? 60;
+  }
+
   String get displayDate => PlayerDateFormat.card(occurredAt);
 
   String get scheduleLine => '$displayDate · $timeLabel';

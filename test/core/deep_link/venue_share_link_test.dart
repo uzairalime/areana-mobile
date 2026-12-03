@@ -28,6 +28,22 @@ void main() {
     expect(intent.requiresAuth, isFalse);
   });
 
+  test('booking inbox link opens that booking', () {
+    final intent = resolveDeepLinkIntent(
+      Uri.parse('https://api.arenax.buzz/bookings/booking-1'),
+    );
+    expect(intent, isA<BookingDetailIntent>());
+    expect((intent as BookingDetailIntent).bookingId, 'booking-1');
+  });
+
+  test('bookings tab link still opens the list', () {
+    final intent = resolveDeepLinkIntent(
+      Uri.parse('https://api.arenax.buzz/bookings?tab=past'),
+    );
+    expect(intent, isA<BookingsIntent>());
+    expect((intent as BookingsIntent).tab, 'past');
+  });
+
   test('custom scheme venue link opens the same venue', () {
     final intent = resolveDeepLinkIntent(
       Uri.parse('pitchside://venues/venue-20'),

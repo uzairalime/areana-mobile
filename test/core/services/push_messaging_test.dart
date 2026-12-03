@@ -20,8 +20,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  test('open app never presents a push banner; background does', () {
-    expect(shouldPresentPushBanner(appOpen: true), isFalse);
+  test('open app and background both present a push banner', () {
+    expect(shouldPresentPushBanner(appOpen: true), isTrue);
     expect(shouldPresentPushBanner(appOpen: false), isTrue);
   });
 
@@ -64,22 +64,36 @@ void main() {
     );
   });
 
-  test('foreground FCM is swallowed instead of showing a banner', () {
+  test('foreground FCM shows one banner and refreshes the inbox', () {
+    final shown = <Map<String, String?>>[];
+    var inboxRefreshes = 0;
     final push = PushMessagingService(
       tokens: DeviceTokenRepository(DeviceTokenClient(Dio())),
       session: SessionStore(secureStorage: InMemorySecureStorage()),
       deepLinks: DeepLinkService(
         SessionStore(secureStorage: InMemorySecureStorage()),
       ),
+      onForegroundInbox: () => inboxRefreshes++,
+      presentBanner: ({required data, title, body}) {
+        shown.add({'title': title, 'body': body, 'type': data['type'] as String?});
+      },
     );
     expect(
-      push.handleForegroundPush({
-        'type': 'chat_message',
-        'conversationId': 'c1',
-        'link': '/chat/c1',
-      }),
-      isFalse,
+      push.handleForegroundPush(
+        {'type': 'booking', 'bookingId': 'b1', 'link': '/bookings'},
+        title: 'Booking confirmed',
+        body: 'Your slot is confirmed.',
+      ),
+      isTrue,
     );
+    expect(inboxRefreshes, 1);
+    expect(shown, [
+      {
+        'title': 'Booking confirmed',
+        'body': 'Your slot is confirmed.',
+        'type': 'booking',
+      },
+    ]);
   });
 
   test('tapping a tray notification opens the chat deep link', () {

@@ -57,10 +57,30 @@ class CheckoutScreen extends StatelessWidget {
               return AppFormListener(
                 status: state.confirmStatus,
                 errorMessage: state.errorMessage,
-                loadingTitle: 'Confirming',
-                errorTitle: 'Booking failed',
+                loadingTitle: state.isEditing ? 'Updating booking' : 'Confirming',
+                errorTitle: state.isEditing
+                    ? 'Could not update booking'
+                    : 'Booking failed',
                 onSuccess: () {
-                  _syncListsAfterConfirm(cubit.state);
+                  final current = cubit.state;
+                  if (current.slotUpdated) {
+                    if (getIt.isRegistered<BookingsCubit>()) {
+                      unawaited(getIt<BookingsCubit>().refresh());
+                    }
+                    final messenger = ScaffoldMessenger.of(context);
+                    if (context.canPop()) context.pop();
+                    if (context.canPop()) context.pop();
+                    messenger.showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'New time requested for this booking. It stays on the current slot until the arena confirms.',
+                        ),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                    return;
+                  }
+                  _syncListsAfterConfirm(current);
                   context.push(AppRoutes.bookingConfirmed);
                 },
                 onErrorDismissed: cubit.clearConfirmError,
@@ -74,7 +94,9 @@ class CheckoutScreen extends StatelessWidget {
                           alignment: Alignment.center,
                           children: [
                             Text(
-                              'Confirm booking',
+                              state.isEditing
+                                  ? 'Update booking'
+                                  : 'Confirm booking',
                               style: context.textTheme.titleLarge?.copyWith(
                                 fontWeight: .w800,
                                 letterSpacing: -0.3,
@@ -140,7 +162,7 @@ class CheckoutScreen extends StatelessWidget {
                     ).expand(),
                     BookingStickyBar(
                       enabled: state.canContinue,
-                      ctaLabel: 'Confirm',
+                      ctaLabel: state.isEditing ? 'Update' : 'Confirm',
                       trailingIcon: null,
                       onPressed: () => _onConfirm(
                         context,
@@ -165,7 +187,7 @@ class CheckoutScreen extends StatelessWidget {
     required BookingState state,
     required BookingCubit cubit,
   }) async {
-    if (isGuest) {
+    if (isGuest && !state.isEditing) {
       await showBookingAuthSheet(
         context,
         title: 'Log in to confirm your booking',

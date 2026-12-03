@@ -6,6 +6,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/enums/app_loading.dart';
 import '../../../core/services/notification/notification_service.dart';
 import '../../../core/utils/app_haptics.dart';
+import '../../bookings/cubit/bookings_repository.dart';
+import '../../home/model/areana_models.dart';
 import '../../home/model/venue.dart';
 import 'booking_repository.dart';
 import 'booking_state.dart';
@@ -15,27 +17,45 @@ import 'booking_state.dart';
 /// confirm pay-at-venue. The server is the final guard: a clash or a
 /// changed price surfaces as its 400/409 message, never a local guess.
 class BookingCubit extends Cubit<BookingState> {
-  BookingCubit(this._repository, this._notifications)
-    : super(const BookingState());
+  BookingCubit(
+    this._repository,
+    this._notifications, {
+    this._bookings,
+  }) : super(const BookingState());
 
   final BookingRepository _repository;
   final NotificationService _notifications;
+  final BookingsRepository? _bookings;
   final promoController = TextEditingController();
   int _flowId = 0;
   int _availabilityRequestId = 0;
   int _promoRequestId = 0;
+  BookingEdit? _edit;
+  String? _editCourtId;
 
-  Future<void> start(Venue venue, {String? preselectedCourtId}) async {
+  Future<void> start(
+    Venue venue, {
+    String? preselectedCourtId,
+    BookingEdit? edit,
+    bool preserveEdit = false,
+  }) async {
     final flowId = ++_flowId;
     _availabilityRequestId++;
     _promoRequestId++;
+    if (!preserveEdit) {
+      _edit = edit;
+      _editCourtId = preselectedCourtId;
+    }
+    final activeEdit = _edit;
+    final courtPreference = preselectedCourtId ?? _editCourtId;
     promoController.clear();
     emit(
       BookingState(
         status: AppLoading.loading,
         venue: venue,
         payMethod: PayMethod.ground,
-        selectedDate: formatDate(DateTime.now()),
+        selectedDate: activeEdit?.date ?? formatDate(DateTime.now()),
+        editingBookingId: activeEdit?.bookingId,
       ),
     );
     final result = await _repository.fetchVenueCourts(venue.id);
@@ -43,21 +63,31 @@ class BookingCubit extends Cubit<BookingState> {
     await result.when(
       success: (courts) async {
         final selectedId =
-            preselectedCourtId != null &&
-                courts.any((c) => c.id == preselectedCourtId)
-            ? preselectedCourtId
-            : (courts.isEmpty ? null : courts.first.id);
+            courtPreference != null &&
+                courts.any((c) => c.id == courtPreference)
+            ? courtPreference
+            : (activeEdit != null
+                  ? null
+                  : (courts.isEmpty ? null : courts.first.id));
+        final court = courts.where((item) => item.id == selectedId);
+        final slotMinutes = court.isEmpty ? 60 : court.first.slotMinutes;
+        final rawCount = activeEdit == null
+            ? 1
+            : activeEdit.durationMinutes ~/ (slotMinutes <= 0 ? 60 : slotMinutes);
+        final slotCount = rawCount < 1 ? 1 : (rawCount > 80 ? 80 : rawCount);
         emit(
           state.copyWith(
             status: AppLoading.success,
             courts: courts,
             selectedCourtId: selectedId,
+            slotCount: slotCount,
             slotsStatus: selectedId != null
                 ? AppLoading.loading
                 : AppLoading.initial,
             errorMessage: '',
             clearSlot: true,
             clearConfirmation: true,
+            slotUpdated: false,
           ),
         );
         if (selectedId != null) await _loadAvailability();
@@ -92,12 +122,18 @@ class BookingCubit extends Cubit<BookingState> {
     if (isClosed || requestId != _availabilityRequestId) return;
     result.when(
       success: (availability) {
+        final slots = _withCurrentBookingFree(availability.slots);
+        final kept = _edit?.startMinutes;
+        final keepSelection =
+            kept != null &&
+            slots.any((slot) => slot.startMinutes == kept && slot.available);
         emit(
           state.copyWith(
             slotsStatus: AppLoading.success,
-            slots: availability.slots,
+            slots: slots,
             errorMessage: '',
-            clearSlot: true,
+            clearSlot: !keepSelection,
+            selectedStartMinutes: keepSelection ? kept : null,
           ),
         );
       },
@@ -112,10 +148,33 @@ class BookingCubit extends Cubit<BookingState> {
     );
   }
 
+  List<AvailabilitySlot> _withCurrentBookingFree(List<AvailabilitySlot> slots) {
+    final edit = _edit;
+    if (edit == null || state.selectedDate != edit.date) return slots;
+    final end = edit.startMinutes + edit.durationMinutes;
+    return [
+      for (final slot in slots)
+        if (!slot.available &&
+            slot.startMinutes >= edit.startMinutes &&
+            slot.startMinutes < end)
+          AvailabilitySlot(
+            startMinutes: slot.startMinutes,
+            endMinutes: slot.endMinutes,
+            available: true,
+            price: slot.price,
+            peak: slot.peak,
+            deal: slot.deal,
+          )
+        else
+          slot,
+    ];
+  }
+
   Future<void> reloadAvailability() => _loadAvailability();
 
   Future<void> selectCourt(String id) async {
-    if (state.confirmStatus.isLoading ||
+    if (state.isEditing ||
+        state.confirmStatus.isLoading ||
         id == state.selectedCourtId ||
         !state.courts.any((court) => court.id == id)) {
       return;
@@ -160,7 +219,8 @@ class BookingCubit extends Cubit<BookingState> {
   }
 
   void selectSlotCount(int count) {
-    if (state.confirmStatus.isLoading ||
+    if (state.isEditing ||
+        state.confirmStatus.isLoading ||
         count < 1 ||
         count == state.slotCount) {
       return;
@@ -234,8 +294,56 @@ class BookingCubit extends Cubit<BookingState> {
       return false;
     }
     final flowId = _flowId;
+    final editingId = state.editingBookingId;
     AppHaptics.medium();
-    emit(state.copyWith(confirmStatus: AppLoading.loading, errorMessage: ''));
+    emit(
+      state.copyWith(
+        confirmStatus: AppLoading.loading,
+        errorMessage: '',
+        slotUpdated: false,
+      ),
+    );
+    if (editingId != null) {
+      final bookings = _bookings;
+      if (bookings == null) {
+        emit(
+          state.copyWith(
+            confirmStatus: AppLoading.error,
+            errorMessage: 'Could not update this booking',
+          ),
+        );
+        return false;
+      }
+      final moved = await bookings.requestReschedule(
+        bookingId: editingId,
+        date: date,
+        startMinutes: start,
+      );
+      if (isClosed || flowId != _flowId) return false;
+      return moved.when(
+        success: (_) {
+          AppHaptics.success();
+          emit(
+            state.copyWith(
+              confirmStatus: AppLoading.success,
+              slotUpdated: true,
+              errorMessage: '',
+              clearConfirmation: true,
+            ),
+          );
+          return true;
+        },
+        failure: (error) {
+          emit(
+            state.copyWith(
+              confirmStatus: AppLoading.error,
+              errorMessage: error.message,
+            ),
+          );
+          return false;
+        },
+      );
+    }
     final result = await _repository.confirmBooking(
       courtId: courtId,
       date: date,

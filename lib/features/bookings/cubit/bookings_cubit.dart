@@ -36,6 +36,18 @@ class BookingsCubit extends Cubit<BookingsState>
   /// Show the just-confirmed court on Upcoming immediately. In-flight
   /// list requests are dropped so a slower `GET /bookings/me` cannot
   /// wipe the new row.
+  /// Cached row, or one `GET /bookings/:id` for an inbox deep link.
+  /// Does not insert the row into the open tab.
+  Future<UserBooking?> bookingFor(String id) async {
+    final key = id.trim();
+    if (key.isEmpty) return null;
+    final cached = state.bookingById(key);
+    if (cached != null) return cached;
+    final result = await _repository.fetchBooking(key);
+    if (isClosed) return null;
+    return result.dataOrNull;
+  }
+
   void ingestUpcoming(UserBooking booking) {
     if (!booking.isUpcoming || isClosed) return;
     _requestId++;

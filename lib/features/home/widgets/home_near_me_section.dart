@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/consts/app_colors.dart';
-import '../../../core/consts/app_sizes.dart';
 import '../../../core/extensions/extensions.dart';
 import '../../../core/services/location/location_cubit.dart';
 import '../../../core/services/location/location_state.dart';
@@ -108,7 +107,7 @@ class _NearbyList extends StatelessWidget {
 
     if (nearby.isEmpty) {
       return Text(
-        'No courts within 25 km of your location yet.',
+        'No courts within ${NearbyVenueSorter.defaultMaxKm.toStringAsFixed(0)} km of your location yet.',
         style: context.textTheme.bodyMedium?.copyWith(
           color: AppColors.textSecondary,
         ),
@@ -116,11 +115,11 @@ class _NearbyList extends StatelessWidget {
     }
 
     return SizedBox(
-      height: 196,
+      height: 198,
       child: ListView.separated(
         scrollDirection: .horizontal,
         itemCount: nearby.length,
-        separatorBuilder: (_, _) => 10.w,
+        separatorBuilder: (_, _) => 12.w,
         itemBuilder: (context, index) {
           final item = nearby[index];
           return NearMeVenueCard(
@@ -139,32 +138,25 @@ class _NearMeShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 196,
+      height: 198,
       child: ListView.separated(
         scrollDirection: .horizontal,
         physics: const NeverScrollableScrollPhysics(),
         itemCount: 3,
-        separatorBuilder: (_, _) => 10.w,
-        itemBuilder: (_, _) => const DecoratedBox(
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: .all(Radius.circular(AppSizes.radiusLg)),
-          ),
-          child: SizedBox(
-            width: 168,
-            child: Padding(
-              padding: .all(10),
-              child: Column(
-                crossAxisAlignment: .start,
-                children: [
-                  ShimmerBox(height: 96, radius: 12),
-                  SizedBox(height: 10),
-                  ShimmerBox(width: 120, height: 12, radius: 6),
-                  SizedBox(height: 8),
-                  ShimmerBox(width: 72, height: 10, radius: 5),
-                ],
-              ),
-            ),
+        separatorBuilder: (_, _) => 12.w,
+        itemBuilder: (_, _) => const SizedBox(
+          width: 168,
+          child: Column(
+            crossAxisAlignment: .start,
+            children: [
+              ShimmerBox(height: 112, radius: 16),
+              SizedBox(height: 8),
+              ShimmerBox(width: 48, height: 12, radius: 6),
+              SizedBox(height: 6),
+              ShimmerBox(width: 120, height: 14, radius: 6),
+              SizedBox(height: 6),
+              ShimmerBox(width: 96, height: 11, radius: 5),
+            ],
           ),
         ),
       ),

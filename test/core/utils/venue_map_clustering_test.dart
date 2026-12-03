@@ -1,4 +1,5 @@
 import 'package:arana360/core/utils/venue_map_clustering.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:arana360/features/explore/model/explore_models.dart';
 import 'package:arana360/features/home/model/venue.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,6 +48,29 @@ void main() {
     expect(zoomedOut.length, lessThanOrEqualTo(VenueMapClustering.maxMarkers));
     expect(zoomedIn.length, greaterThan(zoomedOut.length));
     expect(zoomedIn.length, lessThanOrEqualTo(VenueMapClustering.maxMarkers));
+  });
+
+  test('a place search keeps the nearest 20 as pins and clusters the rest', () {
+    final venues = [
+      for (var i = 0; i < 23; i++)
+        _venue('c$i', 31.52 + i * 0.001, 74.35 + i * 0.001),
+    ];
+    final clusters = VenueMapClustering.build(
+      venues: venues,
+      zoom: 11,
+      anchor: const LatLng(31.52, 74.35),
+    );
+    final pins = clusters.where((cluster) => cluster.isSingle).toList();
+    final groups = clusters.where((cluster) => !cluster.isSingle).toList();
+    expect(pins, hasLength(20));
+    expect(pins.map((cluster) => cluster.first.id), contains('c0'));
+    expect(pins.map((cluster) => cluster.first.id), isNot(contains('c22')));
+    expect(groups, hasLength(1));
+    expect(groups.single.count, 3);
+    expect(
+      clusters.fold<int>(0, (sum, cluster) => sum + cluster.count),
+      venues.length,
+    );
   });
 
   test('origin card appears only after the map leaves the search pin', () {

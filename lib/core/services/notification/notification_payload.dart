@@ -38,21 +38,9 @@ class NotificationPayload {
 
   /// Build from a future FCM / API data map (same keys ReelStay uses).
   factory NotificationPayload.fromRemoteData(Map<String, dynamic> data) {
-    var link = (data['link'] ?? data['url'] ?? data['deep_link'])?.toString() ?? '';
-    if (link.isEmpty) {
-      final conversationId = data['conversationId']?.toString() ?? '';
-      if (conversationId.isNotEmpty) {
-        link = '/chat/$conversationId';
-      } else {
-        final type = data['type']?.toString() ?? '';
-        if (type.startsWith('booking') || type.startsWith('reschedule')) {
-          link = '/bookings';
-        }
-      }
-    }
     return NotificationPayload(
       type: NotificationTypeX.fromJson(data['type'] as String?),
-      link: link,
+      link: linkForNotificationData(data),
       id: data['id']?.toString() ?? data['notification_id']?.toString() ?? '',
     );
   }
@@ -68,4 +56,34 @@ class NotificationPayload {
   };
 
   String encode() => jsonEncode(toJson());
+}
+
+/// Inbox and push links. A booking id opens that booking, not the list.
+String linkForNotificationData(Map<String, dynamic> data, {String? link}) {
+  final bookingId =
+      (data['bookingId'] ?? data['booking_id'])?.toString().trim() ?? '';
+  var resolved =
+      (link ?? data['link'] ?? data['url'] ?? data['deep_link'])
+          ?.toString()
+          .trim() ??
+      '';
+  if (bookingId.isNotEmpty && _shouldOpenBooking(resolved, data)) {
+    if (!resolved.contains('/bookings/$bookingId') &&
+        !resolved.contains('/bookings/detail/$bookingId')) {
+      resolved = '/bookings/$bookingId';
+    }
+  }
+  if (resolved.isEmpty) {
+    final conversationId = data['conversationId']?.toString() ?? '';
+    if (conversationId.isNotEmpty) return '/chat/$conversationId';
+  }
+  return resolved;
+}
+
+bool _shouldOpenBooking(String link, Map<String, dynamic> data) {
+  final type = data['type']?.toString() ?? '';
+  if (type.startsWith('booking') || type.startsWith('reschedule')) return true;
+  if (link.isEmpty || link == '/bookings') return true;
+  final path = link.startsWith('http') ? (Uri.tryParse(link)?.path ?? link) : link;
+  return path == '/bookings' || path.endsWith('/bookings');
 }

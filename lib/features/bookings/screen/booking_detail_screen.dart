@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/consts/app_colors.dart';
+import '../../../core/services/locator.dart';
 import '../../../core/consts/app_sizes.dart';
 import '../../../core/consts/app_strings.dart';
 import '../../../core/extensions/extensions.dart';
@@ -17,17 +18,83 @@ import '../../../core/widgets/app_loader.dart';
 import '../../../core/widgets/venue_map_view.dart';
 import '../../booking/widgets/court_hero_canvas.dart';
 import '../../conversations/conversation_navigation.dart';
+import '../../home/cubit/home_repository.dart';
 import '../../home/model/areana_models.dart';
 import '../../home/model/venue.dart';
 import '../../home/model/venue_about.dart';
 import '../../home/widgets/venue_detail_sections.dart';
 import '../../home/widgets/venue_rating_line.dart';
+import '../../booking/cubit/booking_state.dart';
 import '../cubit/booking_venue_cubit.dart';
 import '../cubit/bookings_cubit.dart';
 import '../cubit/bookings_state.dart';
 import '../model/user_booking.dart';
 import '../widgets/booking_cancel_dialog.dart';
 import '../widgets/booking_status_chip.dart';
+
+/// Opens one booking from a push or inbox tap.
+///
+/// The route id is enough: when the notification did not pass the
+/// booking object, it is loaded before the screen is shown.
+class BookingDetailEntry extends StatefulWidget {
+  const BookingDetailEntry({
+    super.key,
+    required this.bookingId,
+    this.booking,
+  });
+
+  final String bookingId;
+  final UserBooking? booking;
+
+  @override
+  State<BookingDetailEntry> createState() => _BookingDetailEntryState();
+}
+
+class _BookingDetailEntryState extends State<BookingDetailEntry> {
+  late final Future<UserBooking?> _booking;
+
+  @override
+  void initState() {
+    super.initState();
+    final known = widget.booking;
+    _booking = known != null
+        ? Future<UserBooking?>.value(known)
+        : context.read<BookingsCubit>().bookingFor(widget.bookingId);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final known = widget.booking;
+    if (known != null) return _screen(known);
+    return FutureBuilder<UserBooking?>(
+      future: _booking,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        final booking = snapshot.data;
+        if (booking == null) {
+          return const Scaffold(
+            body: Center(child: Text('Booking not found')),
+          );
+        }
+        return _screen(booking);
+      },
+    );
+  }
+
+  Widget _screen(UserBooking booking) {
+    return BlocProvider(
+      create: (_) => BookingVenueCubit(
+        getIt<HomeRepository>(),
+        booking.venueId,
+      ),
+      child: BookingDetailScreen(booking: booking),
+    );
+  }
+}
 
 class BookingDetailScreen extends StatelessWidget {
   const BookingDetailScreen({super.key, required this.booking});
@@ -42,10 +109,19 @@ class BookingDetailScreen extends StatelessWidget {
 
   Future<void> _update(BuildContext context, UserBooking booking) async {
     AppHaptics.medium();
+    final start = booking.startMinutes;
     VenueNavigation.openBookSlot(
       context,
       booking.toVenue(),
       preselectedCourtId: booking.courtId.isEmpty ? null : booking.courtId,
+      edit: start == null
+          ? null
+          : BookingEdit(
+              bookingId: booking.id,
+              date: booking.calendarDate,
+              startMinutes: start,
+              durationMinutes: booking.durationMinutes,
+            ),
     );
   }
 

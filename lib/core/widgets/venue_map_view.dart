@@ -181,7 +181,11 @@ class _VenueMapViewState extends State<VenueMapView> {
     if (!widget.enableClustering) {
       return [for (final v in inView) VenueCluster.single(v)];
     }
-    return VenueMapClustering.build(venues: inView, zoom: _zoom);
+    return VenueMapClustering.build(
+      venues: inView,
+      zoom: _zoom,
+      anchor: widget.focus,
+    );
   }
 
   @override

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 
@@ -76,6 +78,15 @@ void setupLocator() {
         onForegroundInbox: () {
           getIt<NotificationsCubit>().refreshUnread();
         },
+        presentBanner: ({required data, title, body}) {
+          unawaited(
+            getIt<RemoteNotificationBridge>().showFromRemoteData(
+              data: data,
+              title: title,
+              body: body,
+            ),
+          );
+        },
       ),
     )
     ..registerLazySingleton<LocationService>(LocationService.new)
@@ -112,6 +123,7 @@ void setupLocator() {
       () => BookingCubit(
         getIt<BookingRepository>(),
         getIt<NotificationService>(),
+        bookings: getIt<BookingsRepository>(),
       ),
     )
     ..registerLazySingleton<BookingsClient>(() => BookingsClient(getIt<Dio>()))

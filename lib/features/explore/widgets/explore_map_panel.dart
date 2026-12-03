@@ -117,15 +117,18 @@ class _ExploreMapPanelState extends State<ExploreMapPanel> {
         if (widget.showBackToOrigin && widget.backToOriginLabel.isNotEmpty)
           Positioned(
             top: widget.overlayTop,
-            left: 12,
-            right: 72,
-            child: _BackToOriginCard(
-              label: widget.backToOriginLabel,
-              onTap: () {
-                AppHaptics.selection();
-                _clear();
-                widget.onBackToOrigin?.call();
-              },
+            left: 16,
+            right: 16,
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: _BackToOriginCard(
+                label: widget.backToOriginLabel,
+                onTap: () {
+                  AppHaptics.selection();
+                  _clear();
+                  widget.onBackToOrigin?.call();
+                },
+              ),
             ),
           ),
         if (selected != null)
@@ -165,6 +168,7 @@ class VenueMapPreviewCard extends StatelessWidget {
       elevation: 10,
       shadowColor: AppColors.shadow.withValues(alpha: 0.22),
       borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onView,
         borderRadius: BorderRadius.circular(20),
@@ -172,29 +176,34 @@ class VenueMapPreviewCard extends StatelessWidget {
           height: 118,
           child: Row(
             children: [
-              SizedBox(
-                width: 112,
-                child: Stack(
-                  fit: .expand,
-                  children: [
-                    VenueCover(
-                      imageUrl: venue.coverUrl,
-                      videoUrl: venue.videoUrl,
-                      width: 112,
-                      height: 118,
-                      memCacheWidth: 280,
-                      fallback: CourtHeroCanvas(
-                        color: venue.heroColor,
+              ClipRRect(
+                borderRadius: const BorderRadius.horizontal(
+                  left: Radius.circular(20),
+                ),
+                child: SizedBox(
+                  width: 112,
+                  child: Stack(
+                    fit: .expand,
+                    children: [
+                      VenueCover(
+                        imageUrl: venue.coverUrl,
+                        videoUrl: venue.videoUrl,
+                        width: 112,
                         height: 118,
-                        showGradient: false,
+                        memCacheWidth: 280,
+                        fallback: CourtHeroCanvas(
+                          color: venue.heroColor,
+                          height: 118,
+                          showGradient: false,
+                        ),
                       ),
-                    ),
-                    Positioned(
-                      left: 8,
-                      top: 8,
-                      child: _MapFavorite(venueId: venue.id),
-                    ),
-                  ],
+                      Positioned(
+                        left: 8,
+                        top: 8,
+                        child: _MapFavorite(venueId: venue.id),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               Expanded(
@@ -354,32 +363,34 @@ class _BackToOriginCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.surface,
-      elevation: 3,
-      shadowColor: AppColors.shadow.withValues(alpha: 0.2),
+      elevation: 8,
+      shadowColor: AppColors.shadow.withValues(alpha: 0.16),
       borderRadius: BorderRadius.circular(AppSizes.radiusPill),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppSizes.radiusPill),
         child: Padding(
-          padding: const .fromLTRB(12, 10, 14, 10),
+          padding: const .symmetric(horizontal: 18, vertical: 14),
           child: Row(
             mainAxisSize: .min,
             children: [
               const Icon(
-                Icons.arrow_back_rounded,
-                size: 18,
+                Icons.undo_rounded,
+                size: 22,
                 color: AppColors.primary,
               ),
-              8.w,
-              Flexible(
+              10.w,
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 240),
                 child: Text(
                   label,
                   maxLines: 1,
                   overflow: .ellipsis,
-                  style: context.textTheme.labelLarge?.copyWith(
+                  style: context.textTheme.titleMedium?.copyWith(
                     fontWeight: .w800,
-                    fontSize: 13,
-                    color: AppColors.primary,
+                    fontSize: 16,
+                    height: 1.1,
+                    color: AppColors.text,
                   ),
                 ),
               ),

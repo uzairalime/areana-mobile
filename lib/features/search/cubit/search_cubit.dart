@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/enums/app_loading.dart';
+import '../model/device_place_name.dart';
 import '../model/search_models.dart';
 import 'search_repository.dart';
 import 'search_state.dart';
@@ -140,27 +141,34 @@ class SearchCubit extends Cubit<SearchState> {
     required double lng,
   }) async {
     final result = await _repository.reverse(lat: lat, lng: lng);
-    return result.when(
-      success: (place) {
-        final label = place.displayLabel.trim();
-        final blocked = label.toLowerCase() == 'nearby' ||
-            label.toLowerCase() == 'near me';
-        if (!blocked) return place;
-        return PlaceSuggestion(
-          id: place.id.isEmpty ? 'nearby' : place.id,
-          primaryText: 'Current location',
-          label: 'Current location',
-          lat: lat,
-          lng: lng,
-        );
-      },
-      failure: (_) => PlaceSuggestion(
-        id: 'nearby',
-        primaryText: 'Current location',
-        label: 'Current location',
+    final fromApi = result.dataOrNull;
+    final apiName = fromApi?.specificLabel;
+    if (fromApi != null && apiName != null) {
+      return PlaceSuggestion(
+        id: fromApi.id.isEmpty ? 'nearby' : fromApi.id,
+        primaryText: apiName,
+        secondaryText: fromApi.secondaryText,
+        label: apiName,
         lat: lat,
         lng: lng,
-      ),
+      );
+    }
+    final local = await devicePlaceName(lat, lng);
+    if (local != null) {
+      return PlaceSuggestion(
+        id: 'nearby',
+        primaryText: local,
+        label: local,
+        lat: lat,
+        lng: lng,
+      );
+    }
+    return PlaceSuggestion(
+      id: 'nearby',
+      primaryText: 'Current location',
+      label: 'Current location',
+      lat: lat,
+      lng: lng,
     );
   }
 

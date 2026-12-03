@@ -4,10 +4,10 @@ import '../../features/home/model/venue.dart';
 
 /// Grid clustering for map markers.
 ///
-/// Up to [maxMarkers] venues stay as individual price chips. Above that,
-/// overlapping cells merge, then closest groups collapse so at most
-/// [maxMarkers] pins are drawn. Zoom in uses a finer grid (clusters
-/// expand back into chips); zoom out coarsens them.
+/// Up to [maxMarkers] venues stay as individual pins. Above that,
+/// overlapping cells merge. When [anchor] is set (a place search), the
+/// nearest [maxMarkers] venues stay as pins and only the extras cluster.
+/// Zoom in uses a finer grid; zoom out coarsens it.
 abstract final class VenueMapClustering {
   static const int maxMarkers = 20;
   static const double searchZoom = 12.5;
@@ -16,12 +16,35 @@ abstract final class VenueMapClustering {
   static List<VenueCluster> build({
     required List<Venue> venues,
     required double zoom,
+    LatLng? anchor,
   }) {
     if (venues.isEmpty) return const [];
     if (venues.length <= maxMarkers) {
       return [for (final venue in venues) VenueCluster.single(venue)];
     }
+    if (anchor == null) return _cluster(venues, zoom);
 
+    final ranked = List<Venue>.of(venues)..sort((a, b) {
+      final delta = _distance2(a, anchor) - _distance2(b, anchor);
+      if (delta < 0) return -1;
+      if (delta > 0) return 1;
+      return a.id.compareTo(b.id);
+    });
+    return [
+      for (final venue in ranked.take(maxMarkers)) VenueCluster.single(venue),
+      ..._cluster(ranked.skip(maxMarkers).toList(growable: false), zoom),
+    ];
+  }
+
+  static double _distance2(Venue venue, LatLng anchor) {
+    final dLat = venue.latitude - anchor.latitude;
+    final dLng = venue.longitude - anchor.longitude;
+    return dLat * dLat + dLng * dLng;
+  }
+
+  static List<VenueCluster> _cluster(List<Venue> venues, double zoom) {
+    if (venues.isEmpty) return const [];
+    if (venues.length == 1) return [VenueCluster.single(venues.first)];
     var clusters = _bucket(venues, _cellDegrees(zoom));
     if (clusters.length > maxMarkers) {
       clusters = _mergeClosest(clusters, maxMarkers);
