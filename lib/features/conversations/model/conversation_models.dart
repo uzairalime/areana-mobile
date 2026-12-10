@@ -155,9 +155,10 @@ class ChatMessage extends Equatable {
   final DateTime createdAt;
   final bool mine;
 
-  String get timeLabel => _fmtTime(
-    createdAt.hour * 60 + createdAt.minute,
-  );
+  String get timeLabel {
+    final local = createdAt.toLocal();
+    return _fmtTime(local.hour * 60 + local.minute);
+  }
 
   @override
   List<Object?> get props => [id, body, mine];

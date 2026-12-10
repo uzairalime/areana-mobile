@@ -172,16 +172,18 @@ class _VenueOverlay extends StatelessWidget {
             ],
           ],
         ),
-        8.h,
-        Text(
-          '${MoneyFormat.pkr(venue.priceFrom)}/hr',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: context.textTheme.titleSmall?.copyWith(
-            color: AppColors.accent,
-            fontWeight: .w800,
+        if (venue.priceFrom > 0) ...[
+          8.h,
+          Text(
+            '${MoneyFormat.pkr(venue.priceFrom)}/hr',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.textTheme.titleSmall?.copyWith(
+              color: AppColors.accent,
+              fontWeight: .w800,
+            ),
           ),
-        ),
+        ],
       ],
     );
   }

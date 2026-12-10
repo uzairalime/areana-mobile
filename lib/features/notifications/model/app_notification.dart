@@ -20,7 +20,7 @@ class AppNotification extends Equatable {
   /// from createdAt — the server sends no group or link field.
   factory AppNotification.fromJson(Map<String, dynamic> json) {
     final createdAt =
-        DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+        DateTime.tryParse(json['createdAt'] as String? ?? '')?.toLocal() ??
         DateTime.now();
     final data = json['data'];
     final dataMap = data is Map ? Map<String, dynamic>.from(data) : const {};
