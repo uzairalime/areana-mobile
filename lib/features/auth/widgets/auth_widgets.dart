@@ -21,12 +21,7 @@ class AuthTopBar extends StatelessWidget {
         _CircleIconButton(onPressed: onBack, icon: AppIcons.back),
         Row(
           children: [
-            const PitchsideMark(
-              size: 32,
-              radius: 10,
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.accent,
-            ),
+            const PitchsideMark(size: 32, radius: 10),
             8.w,
             Text(
               AppStrings.appName,
