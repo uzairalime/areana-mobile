@@ -264,7 +264,7 @@ class _CustomImageCarouselState extends State<CustomImageCarousel> {
                       if (total > 1) 8.h,
                     ],
                     if (total > 1)
-                      _SlideCount(label: '${currentIndex + 1}/$total'),
+                      _SlideDots(index: currentIndex, total: total),
                   ],
                 );
               },
@@ -476,26 +476,38 @@ class _MuteButton extends StatelessWidget {
   }
 }
 
-class _SlideCount extends StatelessWidget {
-  const _SlideCount({required this.label});
+class _SlideDots extends StatelessWidget {
+  const _SlideDots({required this.index, required this.total});
 
-  final String label;
+  final int index;
+  final int total;
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Colors.black45,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Padding(
-        padding: const .symmetric(horizontal: 10, vertical: 4),
-        child: Text(
-          label,
-          style: context.textTheme.labelMedium?.copyWith(
-            color: Colors.white,
-            fontWeight: .w700,
-            fontSize: 12,
+    return Semantics(
+      label: '${index + 1} of $total',
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: Colors.black45,
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Padding(
+          padding: const .symmetric(horizontal: 8, vertical: 6),
+          child: Row(
+            mainAxisSize: .min,
+            children: [
+              for (var i = 0; i < total; i++)
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  margin: const .symmetric(horizontal: 2),
+                  width: i == index ? 16 : 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: i == index ? Colors.white : Colors.white54,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+            ],
           ),
         ),
       ),
