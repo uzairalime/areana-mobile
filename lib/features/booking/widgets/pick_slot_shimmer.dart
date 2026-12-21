@@ -4,6 +4,7 @@ import '../../../core/consts/app_colors.dart';
 import '../../../core/consts/app_sizes.dart';
 import '../../../core/extensions/extensions.dart';
 import '../../../core/media_slider/custom_image_carousel.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_shimmer.dart';
 
 /// Skeleton that mirrors [PickSlotScreen] (hero → sheet sections → sticky CTA).
@@ -47,76 +48,46 @@ class PickSlotShimmer extends StatelessWidget {
                   ),
                 ),
                 SliverPadding(
-                  padding: const .fromLTRB(20, 18, 20, 28),
+                  padding: const .fromLTRB(
+                    AppSizes.pagePadding,
+                    18,
+                    AppSizes.pagePadding,
+                    28,
+                  ),
                   sliver: SliverToBoxAdapter(
                     child: Column(
                       crossAxisAlignment: .start,
                       children: [
+                        Row(
+                          children: [
+                            const ShimmerBox(
+                              width: 96,
+                              height: 32,
+                              radius: AppSizes.radiusPill,
+                            ),
+                            8.w,
+                            const ShimmerBox(
+                              width: 104,
+                              height: 32,
+                              radius: AppSizes.radiusPill,
+                            ),
+                          ],
+                        ),
+                        12.h,
                         const ShimmerBox(width: 240, height: 28, radius: 10),
-                        12.h,
-                        const ShimmerBox(
-                          width: double.infinity,
-                          height: 14,
-                          radius: 7,
-                        ),
-                        8.h,
-                        const ShimmerBox(width: 220, height: 14, radius: 7),
-                        12.h,
-                        Row(
-                          children: [
-                            const ShimmerBox(
-                              width: 72,
-                              height: 26,
-                              radius: 999,
-                            ),
-                            8.w,
-                            const ShimmerBox(
-                              width: 108,
-                              height: 26,
-                              radius: 999,
-                            ),
-                          ],
-                        ),
-                        14.h,
-                        // Amenities
-                        Row(
-                          children: [
-                            const ShimmerBox(
-                              width: 72,
-                              height: 28,
-                              radius: 999,
-                            ),
-                            8.w,
-                            const ShimmerBox(
-                              width: 88,
-                              height: 28,
-                              radius: 999,
-                            ),
-                            8.w,
-                            const ShimmerBox(
-                              width: 64,
-                              height: 28,
-                              radius: 999,
-                            ),
-                          ],
-                        ),
                         AppSizes.spaceLg.h,
-                        // Pay-at-ground callout
-                        const ShimmerBox(
-                          width: double.infinity,
-                          height: 78,
-                          radius: AppSizes.radiusLg,
-                        ),
-                        AppSizes.spaceLg.h,
-                        // Choose court
                         const ShimmerBox(width: 118, height: 17, radius: 8),
                         10.h,
-                        Row(
-                          children: [
-                            const _TileBone(height: 64).expand(),
-                            10.w,
-                            const _TileBone(height: 64).expand(),
-                          ],
+                        const ShimmerBox(
+                          width: double.infinity,
+                          height: 88,
+                          radius: AppSizes.radiusLg,
+                        ),
+                        AppCard.gap.h,
+                        const ShimmerBox(
+                          width: double.infinity,
+                          height: 88,
+                          radius: AppSizes.radiusLg,
                         ),
                         AppSizes.spaceLg.h,
                         // Pick a date + custom date
@@ -187,7 +158,7 @@ class PickSlotShimmer extends StatelessWidget {
               ],
             ),
           ),
-          // Matches disabled [BookingStickyBar] full-width CTA.
+          // Matches the label-only [BookingStickyBar] button.
           DecoratedBox(
             decoration: const BoxDecoration(
               color: AppColors.surface,
@@ -196,11 +167,16 @@ class PickSlotShimmer extends StatelessWidget {
             child: SafeArea(
               top: false,
               child: Padding(
-                padding: const .fromLTRB(20, 12, 20, 18),
+                padding: const .fromLTRB(
+                  AppSizes.pagePadding,
+                  12,
+                  AppSizes.pagePadding,
+                  18,
+                ),
                 child: const ShimmerBox(
                   width: double.infinity,
                   height: AppSizes.buttonHeight,
-                  radius: AppSizes.radiusMd,
+                  radius: AppSizes.radiusPill,
                 ).shimmer(),
               ),
             ),

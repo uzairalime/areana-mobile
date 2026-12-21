@@ -15,7 +15,7 @@ class BookingStickyBar extends StatelessWidget {
     this.meta,
     this.total,
     this.disabledLabel = 'Select a time slot to continue',
-    this.trailingIcon = Icons.arrow_forward,
+    this.trailingIcon,
   });
 
   final bool enabled;
@@ -25,7 +25,7 @@ class BookingStickyBar extends StatelessWidget {
   final int? total;
   final String disabledLabel;
 
-  /// Forward arrow by default. Pass null for a label-only button.
+  /// Optional icon after the label. The booking actions are label-only.
   final IconData? trailingIcon;
 
   @override

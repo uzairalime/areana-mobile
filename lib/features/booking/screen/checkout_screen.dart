@@ -165,7 +165,6 @@ class CheckoutScreen extends StatelessWidget {
                     BookingStickyBar(
                       enabled: state.canContinue,
                       ctaLabel: state.isEditing ? 'Update' : 'Confirm',
-                      trailingIcon: null,
                       onPressed: () => _onConfirm(
                         context,
                         isGuest: isGuest,
