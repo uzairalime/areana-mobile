@@ -34,16 +34,55 @@ import '../widgets/venue_rating_line.dart';
 /// A shared link opens with only an id. Once the detail loads, use it.
 /// A card already has a name, but its gallery can be a short list, so the
 /// detail response still supplies the photos and clips.
-Venue _displayVenue(Venue route, AreanaVenue? live) {
+/// Cheapest court hour. A saved venue has no list price, so the detail
+/// response's courts are the source once they arrive.
+int _fromPrice(Venue route, AreanaVenue? live, List<AreanaCourt> courts) {
+  var cheapest = 0;
+  for (final court in courts) {
+    final price = court.pricePerHour;
+    if (price <= 0) continue;
+    if (cheapest == 0 || price < cheapest) cheapest = price;
+  }
+  if (cheapest > 0) return cheapest;
+  if (route.priceFrom > 0) return route.priceFrom;
+  final listed = live?.fromPrice?.round() ?? 0;
+  return listed > 0 ? listed : route.priceFrom;
+}
+
+Venue _displayVenue(
+  Venue route,
+  AreanaVenue? live, {
+  List<AreanaCourt> courts = const [],
+}) {
   if (live == null || live.name.isEmpty) return route;
   final fresh = live.toVenue();
-  if (route.name.isEmpty) return fresh;
+  if (route.name.isEmpty) {
+    return Venue(
+      id: fresh.id,
+      name: fresh.name,
+      sport: fresh.sport,
+      location: fresh.location,
+      priceFrom: _fromPrice(route, live, courts),
+      amenities: fresh.amenities,
+      nextSlot: fresh.nextSlot,
+      heroColor: fresh.heroColor,
+      description: fresh.description,
+      rating: fresh.rating,
+      reviewCount: fresh.reviewCount,
+      openHours: fresh.openHours,
+      courtsLabel: fresh.courtsLabel,
+      latitude: fresh.latitude,
+      longitude: fresh.longitude,
+      imageUrls: fresh.imageUrls,
+      videoUrls: fresh.videoUrls,
+    );
+  }
   return Venue(
     id: route.id,
     name: route.name,
     sport: route.sport,
     location: route.location,
-    priceFrom: route.priceFrom,
+    priceFrom: _fromPrice(route, live, courts),
     amenities: fresh.amenities.isNotEmpty ? fresh.amenities : route.amenities,
     nextSlot: route.nextSlot,
     heroColor: route.heroColor,
@@ -104,6 +143,7 @@ class VenueDetailScreen extends StatelessWidget {
                           venue: _displayVenue(
                             venue,
                             detailState.detail?.venue,
+                            courts: detailState.detail?.courts ?? const [],
                           ),
                         );
                       },
@@ -121,7 +161,11 @@ class VenueDetailScreen extends StatelessWidget {
                         builder: (context, detailState) {
                           final detail = detailState.detail;
                           final live = detail?.venue;
-                          final shown = _displayVenue(venue, live);
+                          final shown = _displayVenue(
+                            venue,
+                            live,
+                            courts: detail?.courts ?? const [],
+                          );
                           final rating = shown.rating;
                           final reviewCount = shown.reviewCount;
                           final courts =
@@ -248,7 +292,11 @@ class VenueDetailScreen extends StatelessWidget {
                   previous.detail != current.detail,
               builder: (context, detailState) {
                 return _DetailStickyBar(
-                  venue: _displayVenue(venue, detailState.detail?.venue),
+                  venue: _displayVenue(
+                    venue,
+                    detailState.detail?.venue,
+                    courts: detailState.detail?.courts ?? const [],
+                  ),
                 );
               },
             ),

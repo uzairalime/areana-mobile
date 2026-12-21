@@ -11,7 +11,6 @@ import '../../../core/utils/money_format.dart';
 import '../../../core/widgets/rating_star.dart';
 import '../../booking/widgets/court_hero_canvas.dart';
 import '../../home/model/venue.dart';
-import '../../home/widgets/sport_type_badge.dart';
 import '../../profile/cubit/profile_cubit.dart';
 import '../../profile/cubit/profile_state.dart';
 import '../../profile/venue_favorite.dart';
@@ -65,22 +64,6 @@ class ExploreVenueTile extends StatelessWidget {
                         showGradient: false,
                       ),
                     ),
-                    if (venue.sport.trim().isNotEmpty)
-                      Positioned(
-                        left: 12,
-                        top: 12,
-                        right: 56,
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: SportTypeBadge(
-                            sport: venue.sport,
-                            fontSize: 12,
-                            iconSize: 14,
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                        ),
-                      ),
                     Positioned(
                       right: 12,
                       bottom: 12,
@@ -147,22 +130,6 @@ class ExploreVenueGridCard extends StatelessWidget {
                         showGradient: false,
                       ),
                     ),
-                    if (venue.sport.trim().isNotEmpty)
-                      Positioned(
-                        left: 8,
-                        top: 8,
-                        right: 8,
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: SportTypeBadge(
-                            sport: venue.sport,
-                            fontSize: 11,
-                            iconSize: 13,
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                        ),
-                      ),
                     Positioned(
                       right: 8,
                       bottom: 8,

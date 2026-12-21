@@ -281,9 +281,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('explore tile shows the sport mark beside the type', (
-    tester,
-  ) async {
+  testWidgets('explore tile hides the sport type chip', (tester) async {
     await _pump(
       tester,
       ExploreVenueTile(
@@ -300,8 +298,9 @@ void main() {
         onTap: () {},
       ),
     );
-    expect(find.text('Hockey'), findsOneWidget);
-    expect(find.byIcon(SportGame.hockey.icon), findsOneWidget);
+    expect(find.text('Hockey Court 19'), findsOneWidget);
+    expect(find.text('Hockey'), findsNothing);
+    expect(find.byIcon(SportGame.hockey.icon), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

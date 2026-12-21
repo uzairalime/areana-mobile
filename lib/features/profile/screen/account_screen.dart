@@ -170,7 +170,7 @@ class _ProfileMenus extends StatelessWidget {
           children: [
             ProfileMenuTile(
               icon: Icons.favorite_border_rounded,
-              label: 'Saved venues',
+              label: 'My Favourite',
               trailing: overview == null
                   ? null
                   : '${overview!.stats.savedVenuesCount}',

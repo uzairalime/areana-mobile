@@ -35,7 +35,7 @@ class _SavedVenuesScreenState extends State<SavedVenuesScreen> {
       builder: (context, state) {
         final cubit = context.read<ProfileCubit>();
         return ProfileSubpageScaffold(
-          title: 'Saved venues',
+          title: 'My Favourite',
           body: AppLoadingHandler(
             status: state.status,
             errorMessage: state.errorMessage,
@@ -61,7 +61,7 @@ class _SavedVenuesScreenState extends State<SavedVenuesScreen> {
                           ),
                           16.h,
                           Text(
-                            'No saved venues yet',
+                            'No favourites yet',
                             textAlign: .center,
                             style: context.textTheme.headlineMedium?.copyWith(
                               fontSize: 20,
