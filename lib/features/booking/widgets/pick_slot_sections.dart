@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/consts/app_colors.dart';
+import '../../../core/consts/app_icons.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/consts/app_sizes.dart';
 import '../../../core/utils/venue_share.dart';
@@ -98,7 +99,7 @@ class _PickSlotHeroHeaderState extends State<PickSlotHeroHeader> {
               ),
               8.w,
               _HeroIconButton(
-                icon: Icons.share_rounded,
+                icon: AppIcons.share,
                 tooltip: 'Share',
                 onTap: _share,
               ),

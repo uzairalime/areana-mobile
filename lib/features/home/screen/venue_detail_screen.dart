@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/utils/venue_share.dart';
 
 import '../../../core/consts/app_colors.dart';
+import '../../../core/consts/app_icons.dart';
 import '../../../core/consts/app_sizes.dart';
 import '../../../core/enums/app_loading.dart';
 import '../../../core/extensions/extensions.dart';
@@ -325,7 +326,7 @@ class _DetailCarouselState extends State<_DetailCarousel> {
               ),
               8.w,
               _HeroIconButton(
-                icon: Icons.share_rounded,
+                icon: AppIcons.share,
                 tooltip: 'Share',
                 onTap: _share,
               ),

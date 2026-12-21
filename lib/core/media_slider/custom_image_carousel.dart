@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../consts/app_icons.dart';
 import '../extensions/extensions.dart';
 import '../utils/app_haptics.dart';
 import 'cache_image.dart';
@@ -262,7 +263,7 @@ class _CustomImageCarouselState extends State<CustomImageCarousel> {
                         child: const Padding(
                           padding: .all(10),
                           child: Icon(
-                            Icons.arrow_back_rounded,
+                            AppIcons.back,
                             color: Colors.white,
                             size: 20,
                           ),
@@ -475,7 +476,7 @@ class _MediaSlideViewState extends State<MediaSlideView> {
                     child: const Padding(
                       padding: .all(10),
                       child: Icon(
-                        Icons.arrow_back_rounded,
+                        AppIcons.back,
                         color: Colors.white,
                         size: 20,
                       ),
