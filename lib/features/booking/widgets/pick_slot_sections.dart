@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/consts/app_colors.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/consts/app_sizes.dart';
 import '../../../core/utils/venue_share.dart';
 import '../../../core/enums/app_loading.dart';
@@ -12,6 +13,7 @@ import '../../../core/utils/money_format.dart';
 import '../../home/model/areana_models.dart';
 import '../../home/model/venue.dart';
 import '../../home/model/venue_about.dart';
+import '../../home/widgets/amenity_chips.dart';
 import '../../home/widgets/venue_court_card.dart';
 import '../../home/widgets/venue_detail_shimmer.dart';
 import '../../profile/cubit/profile_cubit.dart';
@@ -196,9 +198,11 @@ class PickSlotVenueIntro extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final venue = state.venue!;
+    final sports = _sports(state);
     return Column(
       crossAxisAlignment: .start,
       children: [
+        if (sports.isNotEmpty) ...[SportTypeChips(sports: sports), 12.h],
         Text(
           venue.name,
           style: context.textTheme.headlineMedium?.copyWith(
@@ -208,21 +212,6 @@ class PickSlotVenueIntro extends StatelessWidget {
             letterSpacing: -0.5,
           ),
         ),
-        if (_sports(state).isNotEmpty) ...[
-          12.h,
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final sport in _sports(state))
-                _Chip(
-                  label: sport,
-                  background: AppColors.primarySoft,
-                  foreground: AppColors.primary,
-                ),
-            ],
-          ),
-        ],
       ],
     );
   }
@@ -235,36 +224,6 @@ List<String> _sports(BookingState state) {
     sports: state.sports,
     courts: state.courts,
   );
-}
-
-class _Chip extends StatelessWidget {
-  const _Chip({
-    required this.label,
-    required this.background,
-    required this.foreground,
-  });
-
-  final String label;
-  final Color background;
-  final Color foreground;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(AppSizes.radiusPill),
-      ),
-      child: Text(
-        label,
-        style: context.textTheme.labelMedium?.copyWith(
-          color: foreground,
-          fontSize: 12,
-          fontWeight: .w800,
-        ),
-      ).paddingSymmetric(horizontal: 10, vertical: 5),
-    );
-  }
 }
 
 class PickSlotCourtPicker extends StatelessWidget {
@@ -294,7 +253,7 @@ class PickSlotCourtPicker extends StatelessWidget {
             selected: court.id == state.selectedCourtId,
             onTap: state.isEditing ? null : () => cubit.selectCourt(court.id),
           ),
-          8.h,
+          AppCard.gap.h,
         ],
       ],
     );

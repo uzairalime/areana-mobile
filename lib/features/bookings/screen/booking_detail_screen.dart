@@ -13,6 +13,7 @@ import '../../../core/utils/app_haptics.dart';
 import '../../../core/utils/money_format.dart';
 import '../../../core/utils/venue_navigation.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_error_dialog.dart';
 import '../../../core/widgets/app_loader.dart';
 import '../../../core/widgets/venue_map_view.dart';
@@ -38,11 +39,7 @@ import '../widgets/booking_status_chip.dart';
 /// The route id is enough: when the notification did not pass the
 /// booking object, it is loaded before the screen is shown.
 class BookingDetailEntry extends StatefulWidget {
-  const BookingDetailEntry({
-    super.key,
-    required this.bookingId,
-    this.booking,
-  });
+  const BookingDetailEntry({super.key, required this.bookingId, this.booking});
 
   final String bookingId;
   final UserBooking? booking;
@@ -77,9 +74,7 @@ class _BookingDetailEntryState extends State<BookingDetailEntry> {
         }
         final booking = snapshot.data;
         if (booking == null) {
-          return const Scaffold(
-            body: Center(child: Text('Booking not found')),
-          );
+          return const Scaffold(body: Center(child: Text('Booking not found')));
         }
         return _screen(booking);
       },
@@ -88,10 +83,8 @@ class _BookingDetailEntryState extends State<BookingDetailEntry> {
 
   Widget _screen(UserBooking booking) {
     return BlocProvider(
-      create: (_) => BookingVenueCubit(
-        getIt<HomeRepository>(),
-        booking.venueId,
-      ),
+      create: (_) =>
+          BookingVenueCubit(getIt<HomeRepository>(), booking.venueId),
       child: BookingDetailScreen(booking: booking),
     );
   }
@@ -197,6 +190,7 @@ class BookingDetailScreen extends StatelessWidget {
                     courts: detail.courts,
                   );
             final booked = _bookedCourt(live, detail);
+            final sports = _bookingSports(live, detail);
 
             return Scaffold(
               backgroundColor: AppColors.background,
@@ -215,7 +209,12 @@ class BookingDetailScreen extends StatelessWidget {
                           ),
                         ),
                         SliverPadding(
-                          padding: const .fromLTRB(20, 18, 20, 28),
+                          padding: const .fromLTRB(
+                            AppSizes.pagePadding,
+                            18,
+                            AppSizes.pagePadding,
+                            28,
+                          ),
                           sliver: SliverList(
                             delegate: SliverChildListDelegate([
                               Row(
@@ -231,7 +230,11 @@ class BookingDetailScreen extends StatelessWidget {
                                   BookingStatusChip(status: live.status),
                                 ],
                               ),
-                              10.h,
+                              if (sports.isNotEmpty) ...[
+                                12.h,
+                                SportTypeChips(sports: sports),
+                              ],
+                              12.h,
                               Text(
                                 live.venueName,
                                 style: context.textTheme.headlineMedium
@@ -252,8 +255,6 @@ class BookingDetailScreen extends StatelessWidget {
                                   ),
                                 ),
                               ],
-                              12.h,
-                              _FactChips(booking: live, detail: detail),
                               if (detail != null &&
                                   detail.venue.rating > 0) ...[
                                 12.h,
@@ -360,6 +361,14 @@ Venue _mapVenue(UserBooking booking, AreanaVenueDetail? detail) {
   return booking.toVenue();
 }
 
+List<String> _bookingSports(UserBooking booking, AreanaVenueDetail? detail) {
+  return venueSportLabels(
+    sport: booking.sport,
+    sports: detail?.venue.sports ?? const [],
+    courts: detail?.courts ?? const [],
+  );
+}
+
 AreanaCourt? _bookedCourt(UserBooking booking, AreanaVenueDetail? detail) {
   if (booking.courtId.isEmpty) return null;
   for (final court in detail?.courts ?? const <AreanaCourt>[]) {
@@ -435,79 +444,6 @@ class _ImageLocation extends StatelessWidget {
           ),
         ],
       ).paddingSymmetric(horizontal: 10, vertical: 6),
-    );
-  }
-}
-
-class _FactChips extends StatelessWidget {
-  const _FactChips({required this.booking, required this.detail});
-
-  final UserBooking booking;
-  final AreanaVenueDetail? detail;
-
-  @override
-  Widget build(BuildContext context) {
-    final sports = <String>[];
-    void add(String value) {
-      final trimmed = value.trim();
-      if (trimmed.isEmpty) return;
-      final exists = sports.any(
-        (item) => item.toLowerCase() == trimmed.toLowerCase(),
-      );
-      if (!exists) sports.add(trimmed);
-    }
-
-    for (final sport in detail?.venue.sports ?? const <String>[]) {
-      add(sport);
-    }
-    add(booking.sport);
-
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final sport in sports)
-          _Chip(
-            label: sport,
-            background: AppColors.primarySoft,
-            foreground: AppColors.primary,
-          ),
-        _Chip(
-          label: booking.payAtGround ? 'Pay at ground' : 'Paid online',
-          background: AppColors.accentSoft,
-          foreground: AppColors.payBadgeText,
-        ),
-      ],
-    );
-  }
-}
-
-class _Chip extends StatelessWidget {
-  const _Chip({
-    required this.label,
-    required this.background,
-    required this.foreground,
-  });
-
-  final String label;
-  final Color background;
-  final Color foreground;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(AppSizes.radiusPill),
-      ),
-      child: Text(
-        label,
-        style: context.textTheme.labelMedium?.copyWith(
-          color: foreground,
-          fontWeight: .w800,
-          fontSize: 12,
-        ),
-      ).paddingSymmetric(horizontal: 10, vertical: 5),
     );
   }
 }
@@ -702,45 +638,37 @@ class _InfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
-        border: Border.all(color: AppColors.outline),
-      ),
-      child: Padding(
-        padding: const .all(14),
-        child: Column(
-          children: [
-            for (var i = 0; i < rows.length; i++) ...[
-              Row(
-                crossAxisAlignment: .start,
-                children: [
-                  SizedBox(
-                    width: 92,
-                    child: Text(
-                      rows[i].$1,
-                      style: context.textTheme.labelMedium?.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
+    return AppCard(
+      child: Column(
+        children: [
+          for (var i = 0; i < rows.length; i++) ...[
+            Row(
+              crossAxisAlignment: .start,
+              children: [
+                SizedBox(
+                  width: 92,
+                  child: Text(
+                    rows[i].$1,
+                    style: context.textTheme.labelMedium?.copyWith(
+                      color: AppColors.textSecondary,
                     ),
                   ),
-                  Text(
-                    rows[i].$2,
-                    style: context.textTheme.titleSmall?.copyWith(
-                      fontWeight: .w700,
-                    ),
-                  ).expand(),
-                ],
-              ),
-              if (i < rows.length - 1) ...[
-                10.h,
-                const Divider(height: 1, color: AppColors.outline),
-                10.h,
+                ),
+                Text(
+                  rows[i].$2,
+                  style: context.textTheme.titleSmall?.copyWith(
+                    fontWeight: .w700,
+                  ),
+                ).expand(),
               ],
+            ),
+            if (i < rows.length - 1) ...[
+              10.h,
+              const Divider(height: 1, color: AppColors.outline),
+              10.h,
             ],
           ],
-        ),
+        ],
       ),
     );
   }

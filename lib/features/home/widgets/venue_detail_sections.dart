@@ -2,7 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/consts/app_colors.dart';
-import '../../../core/consts/app_sizes.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/extensions/extensions.dart';
 import '../../../core/media_slider/muted_loop_video.dart';
 import '../../../core/utils/app_haptics.dart';
@@ -51,7 +51,7 @@ class VenueCourtsSection extends StatelessWidget {
               coverUrl: venue.coverUrl,
               heroColor: venue.heroColor,
             ),
-            8.h,
+            AppCard.gap.h,
           ],
       ],
     );
@@ -164,12 +164,7 @@ class RefundPolicySection extends StatelessWidget {
           style: context.textTheme.titleMedium?.copyWith(fontWeight: .w800),
         ),
         10.h,
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppSizes.radiusLg),
-            border: Border.all(color: AppColors.outline),
-          ),
+        AppCard(
           child: Column(
             crossAxisAlignment: .start,
             children: [
@@ -192,7 +187,7 @@ class RefundPolicySection extends StatelessWidget {
                 if (section != doc.sections.last) 12.h,
               ],
             ],
-          ).paddingAll(14),
+          ),
         ),
       ],
     );
@@ -208,12 +203,7 @@ class VenueReviewTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = review.userName.trim().isEmpty ? 'Player' : review.userName;
     final date = _reviewDate(review.createdAt);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
-        border: Border.all(color: AppColors.outline),
-      ),
+    return AppCard(
       child: Column(
         crossAxisAlignment: .start,
         children: [
@@ -297,7 +287,7 @@ class VenueReviewTile extends StatelessWidget {
             ),
           ],
         ],
-      ).paddingAll(14),
+      ),
     );
   }
 }

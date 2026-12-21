@@ -75,7 +75,12 @@ class PickSlotScreen extends StatelessWidget {
                       ),
                     ),
                     SliverPadding(
-                      padding: const .fromLTRB(20, 18, 20, 28),
+                      padding: const .fromLTRB(
+                        AppSizes.pagePadding,
+                        18,
+                        AppSizes.pagePadding,
+                        28,
+                      ),
                       sliver: SliverToBoxAdapter(
                         child: Column(
                           crossAxisAlignment: .start,

@@ -9,6 +9,7 @@ import 'package:arana360/features/home/cubit/venue_detail_cubit.dart';
 import 'package:arana360/features/home/model/areana_models.dart';
 import 'package:arana360/features/home/model/venue_about.dart';
 import 'package:arana360/features/home/model/venue.dart';
+import 'package:arana360/features/home/widgets/amenity_chips.dart';
 import 'package:arana360/features/home/widgets/venue_card.dart';
 import 'package:arana360/features/home/widgets/venue_detail_sections.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -133,12 +134,24 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('sport chips use the same icon chip as amenities', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const SportTypeChips(sports: ['Cricket', 'Football', 'Cricket']),
+    );
+    expect(find.byIcon(SportGame.cricket.icon), findsOneWidget);
+    expect(find.byIcon(SportGame.football.icon), findsOneWidget);
+    expect(find.text('Cricket'), findsOneWidget);
+    expect(find.text('Football'), findsOneWidget);
+    expect(find.text('Pay at ground'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   test('sport labels keep every court sport, not only the first', () {
     expect(
-      venueSportLabels(
-        sport: 'Cricket',
-        sports: const ['Cricket', 'Football'],
-      ),
+      venueSportLabels(sport: 'Cricket', sports: const ['Cricket', 'Football']),
       ['Cricket', 'Football'],
     );
     expect(

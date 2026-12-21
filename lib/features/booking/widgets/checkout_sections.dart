@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/consts/app_colors.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/enums/app_loading.dart';
 import '../../../core/extensions/extensions.dart';
 import '../../../core/utils/money_format.dart';
@@ -19,12 +20,7 @@ class CheckoutGuestCallout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.outline),
-      ),
+    return AppCard(
       child: Row(
         crossAxisAlignment: .start,
         children: [
@@ -62,7 +58,7 @@ class CheckoutGuestCallout extends StatelessWidget {
             ],
           ).expand(),
         ],
-      ).paddingAll(14),
+      ),
     );
   }
 }
@@ -76,12 +72,7 @@ class CheckoutAccountCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = user.name.isEmpty ? 'Player' : user.name;
     final phone = user.phone.isNotEmpty ? user.phone : user.email;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.outline),
-      ),
+    return AppCard(
       child: Row(
         children: [
           ProfileAvatar(username: name, url: user.avatarUrl, size: 44),
@@ -132,7 +123,7 @@ class CheckoutAccountCard extends StatelessWidget {
             ).paddingSymmetric(horizontal: 10, vertical: 6),
           ),
         ],
-      ).paddingAll(14),
+      ),
     );
   }
 }
@@ -228,12 +219,8 @@ class CheckoutPayGroundCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.primary, width: 2),
-      ),
+    return AppCard(
+      selected: true,
       child: Row(
         children: [
           const Icon(Icons.storefront_outlined, color: AppColors.primary),
@@ -258,7 +245,7 @@ class CheckoutPayGroundCard extends StatelessWidget {
           ).expand(),
           const Icon(Icons.check_circle, color: AppColors.primary),
         ],
-      ).paddingAll(14),
+      ),
     );
   }
 }
@@ -270,12 +257,7 @@ class CheckoutPriceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.outline),
-      ),
+    return AppCard(
       child: Column(
         children: [
           _PriceRow(
@@ -298,7 +280,7 @@ class CheckoutPriceCard extends StatelessWidget {
             bold: true,
           ),
         ],
-      ).paddingAll(14),
+      ),
     );
   }
 }

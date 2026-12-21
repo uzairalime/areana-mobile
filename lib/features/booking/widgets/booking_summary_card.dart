@@ -4,8 +4,10 @@ import '../../../core/consts/app_colors.dart';
 import '../../../core/consts/app_sizes.dart';
 import '../../../core/extensions/extensions.dart';
 import '../../../core/media_slider/cache_image.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/money_format.dart';
+import '../../../core/widgets/app_card.dart';
+import '../../home/model/venue_about.dart';
+import '../../home/widgets/amenity_chips.dart';
 import '../cubit/booking_state.dart';
 import 'court_hero_canvas.dart';
 
@@ -20,20 +22,19 @@ class BookingSummaryCard extends StatelessWidget {
     if (venue == null) {
       return const SizedBox.shrink();
     }
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSizes.radiusXl),
-        border: Border.all(color: AppColors.outline),
-        boxShadow: AppTheme.cardShadow,
-      ),
+    final sports = venueSportLabels(
+      sport: venue.sport,
+      sports: state.sports,
+      courts: state.courts,
+    );
+    return AppCard(
       child: Column(
         children: [
           Row(
             crossAxisAlignment: .start,
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+                borderRadius: BorderRadius.circular(AppSizes.radiusSm),
                 child: SizedBox(
                   width: 84,
                   height: 84,
@@ -54,8 +55,10 @@ class BookingSummaryCard extends StatelessWidget {
               Column(
                 crossAxisAlignment: .start,
                 children: [
-                  _SportChip(label: venue.sport),
-                  8.h,
+                  if (sports.isNotEmpty) ...[
+                    SportTypeChips(sports: sports),
+                    8.h,
+                  ],
                   Text(
                     venue.name,
                     style: context.textTheme.titleMedium?.copyWith(
@@ -126,7 +129,7 @@ class BookingSummaryCard extends StatelessWidget {
             ],
           ),
         ],
-      ).paddingAll(14),
+      ),
     );
   }
 
@@ -151,12 +154,8 @@ class BookingReminderCard extends StatelessWidget {
     if (court == null || venue == null) {
       return const SizedBox.shrink();
     }
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.selectedSoft,
-        borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-        border: Border.all(color: const Color(0xFFCFE3D4)),
-      ),
+    return AppCard(
+      selected: true,
       child: Row(
         children: [
           DecoratedBox(
@@ -199,31 +198,7 @@ class BookingReminderCard extends StatelessWidget {
             style: context.textTheme.titleSmall?.copyWith(fontWeight: .w800),
           ),
         ],
-      ).paddingSymmetric(horizontal: 14, vertical: 12),
-    );
-  }
-}
-
-class _SportChip extends StatelessWidget {
-  const _SportChip({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.padelSoft,
-        borderRadius: BorderRadius.circular(AppSizes.radiusPill),
       ),
-      child: Text(
-        label,
-        style: context.textTheme.labelMedium?.copyWith(
-          color: AppColors.padel,
-          fontSize: 11,
-          fontWeight: .w800,
-        ),
-      ).paddingSymmetric(horizontal: 10, vertical: 5),
     );
   }
 }

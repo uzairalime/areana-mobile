@@ -14,6 +14,7 @@ import '../../../core/utils/money_format.dart';
 import '../../../core/utils/venue_navigation.dart';
 import '../../../core/media_slider/custom_image_carousel.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/venue_map_view.dart';
 import '../../booking/widgets/court_hero_canvas.dart';
 import '../../profile/cubit/profile_cubit.dart';
@@ -108,7 +109,12 @@ class VenueDetailScreen extends StatelessWidget {
                     ),
                   ),
                   SliverPadding(
-                    padding: const .fromLTRB(20, 18, 20, 28),
+                    padding: const .fromLTRB(
+                      AppSizes.pagePadding,
+                      18,
+                      AppSizes.pagePadding,
+                      28,
+                    ),
                     sliver: SliverToBoxAdapter(
                       child: BlocBuilder<VenueDetailCubit, VenueDetailState>(
                         builder: (context, detailState) {
@@ -117,7 +123,8 @@ class VenueDetailScreen extends StatelessWidget {
                           final shown = _displayVenue(venue, live);
                           final rating = shown.rating;
                           final reviewCount = shown.reviewCount;
-                          final courts = detail?.courts ?? const <AreanaCourt>[];
+                          final courts =
+                              detail?.courts ?? const <AreanaCourt>[];
                           final sports = venueSportLabels(
                             sport: shown.sport,
                             sports: live?.sports ?? const [],
@@ -134,6 +141,10 @@ class VenueDetailScreen extends StatelessWidget {
                           return Column(
                             crossAxisAlignment: .start,
                             children: [
+                              if (sports.isNotEmpty) ...[
+                                SportTypeChips(sports: sports),
+                                12.h,
+                              ],
                               Text(
                                 shown.name,
                                 style: context.textTheme.headlineMedium
@@ -154,24 +165,6 @@ class VenueDetailScreen extends StatelessWidget {
                                   ),
                                 ),
                               ],
-                              12.h,
-                              Wrap(
-                                spacing: 8,
-                                runSpacing: 8,
-                                children: [
-                                  for (final sport in sports)
-                                    _Chip(
-                                      label: sport,
-                                      background: AppColors.primarySoft,
-                                      foreground: AppColors.primary,
-                                    ),
-                                  const _Chip(
-                                    label: 'Pay at ground',
-                                    background: AppColors.accentSoft,
-                                    foreground: AppColors.payBadgeText,
-                                  ),
-                                ],
-                              ),
                               if (rating > 0) ...[
                                 12.h,
                                 VenueRatingLine(
@@ -424,36 +417,6 @@ class _ImageLocation extends StatelessWidget {
   }
 }
 
-class _Chip extends StatelessWidget {
-  const _Chip({
-    required this.label,
-    required this.background,
-    required this.foreground,
-  });
-
-  final String label;
-  final Color background;
-  final Color foreground;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(AppSizes.radiusPill),
-      ),
-      child: Text(
-        label,
-        style: context.textTheme.labelMedium?.copyWith(
-          color: foreground,
-          fontWeight: .w800,
-          fontSize: 12,
-        ),
-      ).paddingSymmetric(horizontal: 10, vertical: 5),
-    );
-  }
-}
-
 class _InfoRow extends StatelessWidget {
   const _InfoRow({
     required this.icon,
@@ -467,12 +430,7 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-        border: Border.all(color: AppColors.outline),
-      ),
+    return AppCard(
       child: Row(
         children: [
           Icon(icon, size: 20, color: AppColors.primary),
@@ -496,7 +454,7 @@ class _InfoRow extends StatelessWidget {
             ],
           ).expand(),
         ],
-      ).paddingSymmetric(horizontal: 14, vertical: 12),
+      ),
     );
   }
 }

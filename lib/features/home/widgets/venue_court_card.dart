@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/consts/app_colors.dart';
-import '../../../core/consts/app_sizes.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/extensions/extensions.dart';
 import '../../../core/media_slider/cache_image.dart';
 import '../../../core/utils/money_format.dart';
@@ -35,82 +35,64 @@ class VenueCourtCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final card = DecoratedBox(
-      decoration: BoxDecoration(
-        color: selected ? AppColors.selectedSoft : AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-        border: Border.all(
-          color: selected ? AppColors.primary : AppColors.outline,
-          width: selected ? 1.5 : 1,
-        ),
-      ),
-      child: Padding(
-        padding: const .all(12),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: SizedBox(
+    return AppCard(
+      selected: selected,
+      onTap: onTap,
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(
+              width: 56,
+              height: 56,
+              child: CacheImage(
+                url: _thumbUrl,
                 width: 56,
                 height: 56,
-                child: CacheImage(
-                  url: _thumbUrl,
-                  width: 56,
+                memCacheWidth: 168,
+                errorWidget: CourtHeroCanvas(
+                  color: heroColor,
                   height: 56,
-                  memCacheWidth: 168,
-                  errorWidget: CourtHeroCanvas(
-                    color: heroColor,
-                    height: 56,
-                    showGradient: false,
-                  ),
+                  showGradient: false,
                 ),
               ),
             ),
-            12.w,
-            Column(
-              crossAxisAlignment: .start,
-              children: [
+          ),
+          12.w,
+          Column(
+            crossAxisAlignment: .start,
+            children: [
+              Text(
+                court.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.textTheme.titleSmall?.copyWith(
+                  fontWeight: .w800,
+                  fontSize: 15,
+                ),
+              ),
+              if (court.specLine.trim().isNotEmpty) ...[
+                2.h,
                 Text(
-                  court.name,
+                  court.specLine,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: context.textTheme.titleSmall?.copyWith(
-                    fontWeight: .w800,
-                    fontSize: 15,
-                  ),
-                ),
-                if (court.specLine.trim().isNotEmpty) ...[
-                  2.h,
-                  Text(
-                    court.specLine,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.textTheme.bodySmall?.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-                4.h,
-                Text(
-                  '${MoneyFormat.pkr(court.pricePerHour)}/hr',
-                  style: context.textTheme.labelLarge?.copyWith(
-                    fontWeight: .w800,
-                    color: AppColors.primary,
+                  style: context.textTheme.bodySmall?.copyWith(
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ],
-            ).expand(),
-          ],
-        ),
-      ),
-    );
-    if (onTap == null) return card;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-        child: card,
+              4.h,
+              Text(
+                '${MoneyFormat.pkr(court.pricePerHour)}/hr',
+                style: context.textTheme.labelLarge?.copyWith(
+                  fontWeight: .w800,
+                  color: AppColors.primary,
+                ),
+              ),
+            ],
+          ).expand(),
+        ],
       ),
     );
   }

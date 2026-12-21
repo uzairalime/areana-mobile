@@ -13,6 +13,7 @@ import '../../../core/services/locator.dart';
 import '../../../core/services/session_cubit.dart';
 import '../../../core/services/session_state.dart';
 import '../../../core/utils/app_haptics.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_form_listener.dart';
 import '../../bookings/cubit/bookings_cubit.dart';
 import '../../bookings/model/user_booking.dart';
@@ -57,7 +58,9 @@ class CheckoutScreen extends StatelessWidget {
               return AppFormListener(
                 status: state.confirmStatus,
                 errorMessage: state.errorMessage,
-                loadingTitle: state.isEditing ? 'Updating booking' : 'Confirming',
+                loadingTitle: state.isEditing
+                    ? 'Updating booking'
+                    : 'Confirming',
                 errorTitle: state.isEditing
                     ? 'Could not update booking'
                     : 'Booking failed',
@@ -118,10 +121,15 @@ class CheckoutScreen extends StatelessWidget {
                       ),
                     ),
                     ListView(
-                      padding: const .fromLTRB(20, 8, 20, 24),
+                      padding: const .fromLTRB(
+                        AppSizes.pagePadding,
+                        8,
+                        AppSizes.pagePadding,
+                        24,
+                      ),
                       children: [
                         BookingSummaryCard(state: state),
-                        AppSizes.spaceLg.h,
+                        AppCard.gap.h,
                         if (isGuest)
                           const CheckoutGuestCallout()
                         else if (session.user != null)
@@ -138,15 +146,9 @@ class CheckoutScreen extends StatelessWidget {
                         ),
                         12.h,
                         const CheckoutPayGroundCard(),
-                        12.h,
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: AppColors.textDisabled,
-                              style: BorderStyle.solid,
-                            ),
-                          ),
+                        AppCard.gap.h,
+                        AppCard(
+                          borderColor: AppColors.textDisabled,
                           child: Text(
                             'Please arrive 10 minutes before your slot so the desk can check you in.',
                             style: context.textTheme.bodySmall?.copyWith(
@@ -154,7 +156,7 @@ class CheckoutScreen extends StatelessWidget {
                               fontSize: 13,
                               height: 1.4,
                             ),
-                          ).paddingSymmetric(horizontal: 14, vertical: 12),
+                          ),
                         ),
                         AppSizes.spaceLg.h,
                         CheckoutPriceCard(state: state),

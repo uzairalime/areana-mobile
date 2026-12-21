@@ -85,9 +85,18 @@ class CourtDetailScreen extends StatelessWidget {
                       child: _CourtHero(courtName: court.name),
                     ),
                     SliverPadding(
-                      padding: const .fromLTRB(20, 18, 20, 28),
+                      padding: const .fromLTRB(
+                        AppSizes.pagePadding,
+                        18,
+                        AppSizes.pagePadding,
+                        28,
+                      ),
                       sliver: SliverList(
                         delegate: SliverChildListDelegate([
+                          if (court.sport.trim().isNotEmpty) ...[
+                            SportTypeChips(sports: [court.sport]),
+                            12.h,
+                          ],
                           Text(
                             court.name,
                             style: context.textTheme.headlineMedium?.copyWith(
