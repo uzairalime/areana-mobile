@@ -24,14 +24,37 @@ import '../cubit/venue_detail_cubit.dart';
 import '../model/areana_models.dart';
 import '../model/venue.dart';
 import '../model/venue_about.dart';
+import '../widgets/amenity_chips.dart';
 import '../widgets/venue_detail_sections.dart';
 import '../widgets/venue_detail_shimmer.dart';
 import '../widgets/venue_rating_line.dart';
 
 /// A shared link opens with only an id. Once the detail loads, use it.
+/// A card already has a name, but its gallery can be a short list, so the
+/// detail response still supplies the photos and clips.
 Venue _displayVenue(Venue route, AreanaVenue? live) {
-  if (route.name.isNotEmpty || live == null || live.name.isEmpty) return route;
-  return live.toVenue();
+  if (live == null || live.name.isEmpty) return route;
+  final fresh = live.toVenue();
+  if (route.name.isEmpty) return fresh;
+  return Venue(
+    id: route.id,
+    name: route.name,
+    sport: route.sport,
+    location: route.location,
+    priceFrom: route.priceFrom,
+    amenities: fresh.amenities.isNotEmpty ? fresh.amenities : route.amenities,
+    nextSlot: route.nextSlot,
+    heroColor: route.heroColor,
+    description: route.description,
+    rating: route.rating,
+    reviewCount: route.reviewCount,
+    openHours: route.openHours,
+    courtsLabel: route.courtsLabel,
+    latitude: route.latitude,
+    longitude: route.longitude,
+    imageUrls: fresh.imageUrls.isNotEmpty ? fresh.imageUrls : route.imageUrls,
+    videoUrls: fresh.videoUrls.isNotEmpty ? fresh.videoUrls : route.videoUrls,
+  );
 }
 
 class VenueDetailScreen extends StatelessWidget {
@@ -94,13 +117,19 @@ class VenueDetailScreen extends StatelessWidget {
                           final shown = _displayVenue(venue, live);
                           final rating = shown.rating;
                           final reviewCount = shown.reviewCount;
+                          final courts = detail?.courts ?? const <AreanaCourt>[];
+                          final sports = venueSportLabels(
+                            sport: shown.sport,
+                            sports: live?.sports ?? const [],
+                            courts: courts,
+                          );
                           final about = venueAboutText(
                             name: shown.name,
                             location: shown.location,
                             sport: shown.sport,
                             description: shown.description,
                             amenities: shown.amenities,
-                            courts: detail?.courts ?? const [],
+                            courts: courts,
                           );
                           return Column(
                             crossAxisAlignment: .start,
@@ -130,9 +159,9 @@ class VenueDetailScreen extends StatelessWidget {
                                 spacing: 8,
                                 runSpacing: 8,
                                 children: [
-                                  if (shown.sport.isNotEmpty)
+                                  for (final sport in sports)
                                     _Chip(
-                                      label: shown.sport,
+                                      label: sport,
                                       background: AppColors.primarySoft,
                                       foreground: AppColors.primary,
                                     ),
@@ -149,6 +178,10 @@ class VenueDetailScreen extends StatelessWidget {
                                   rating: rating,
                                   reviewCount: reviewCount,
                                 ),
+                              ],
+                              if (shown.amenities.isNotEmpty) ...[
+                                AppSizes.spaceLg.h,
+                                AmenitySection(amenities: shown.amenities),
                               ],
                               AppSizes.spaceLg.h,
                               if (detail != null)
@@ -169,47 +202,6 @@ class VenueDetailScreen extends StatelessWidget {
                                   icon: Icons.schedule_rounded,
                                   label: 'Open',
                                   value: shown.openHours,
-                                ),
-                              ],
-                              if (shown.amenities.isNotEmpty) ...[
-                                AppSizes.spaceLg.h,
-                                Text(
-                                  'Amenities',
-                                  style: context.textTheme.titleMedium
-                                      ?.copyWith(fontWeight: .w800),
-                                ),
-                                10.h,
-                                Wrap(
-                                  spacing: 8,
-                                  runSpacing: 8,
-                                  children: [
-                                    for (final amenity in shown.amenities)
-                                      DecoratedBox(
-                                        decoration: BoxDecoration(
-                                          color: AppColors.surface,
-                                          borderRadius: BorderRadius.circular(
-                                            AppSizes.radiusPill,
-                                          ),
-                                          border: Border.all(
-                                            color: AppColors.outline,
-                                          ),
-                                        ),
-                                        child:
-                                            Text(
-                                              amenity,
-                                              style: context
-                                                  .textTheme
-                                                  .labelMedium
-                                                  ?.copyWith(
-                                                    fontWeight: .w600,
-                                                    fontSize: 12,
-                                                  ),
-                                            ).paddingSymmetric(
-                                              horizontal: 12,
-                                              vertical: 8,
-                                            ),
-                                      ),
-                                  ],
                                 ),
                               ],
                               if (detailState.relatedStatus.isLoading &&

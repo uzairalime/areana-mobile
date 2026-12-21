@@ -9,6 +9,14 @@ import 'venue.dart';
 /// and detail; the existing UI models ([Venue] etc.) are filled from
 /// them so current widgets keep working without invented fields.
 
+/// Photo galleries arrive as URL strings, or as `{url}` entries on `photos`
+/// when `images` is empty.
+List<String> _mediaUrls(dynamic images, dynamic photos) {
+  final fromImages = _stringList(images);
+  if (fromImages.isNotEmpty) return fromImages;
+  return _stringList(photos);
+}
+
 List<String> _stringList(dynamic value) {
   if (value is! List) return const [];
   return [
@@ -55,7 +63,7 @@ class AreanaVenue extends Equatable {
       lng: JsonParsing.doubleOrNull(json['lng']),
       sports: _stringList(json['sports']),
       amenities: _stringList(json['amenities']),
-      images: _stringList(json['images']),
+      images: _mediaUrls(json['images'], json['photos']),
       videos: _stringList(json['videos']),
       rating: JsonParsing.doubleOrNull(json['rating']) ?? 0,
       ratingCount: JsonParsing.intValue(json['ratingCount']),
@@ -158,7 +166,7 @@ class AreanaCourt extends Equatable {
       openMinutes: JsonParsing.intValue(json['openMinutes']),
       closeMinutes: JsonParsing.intValue(json['closeMinutes']),
       slotMinutes: JsonParsing.intValue(json['slotMinutes'], 60),
-      images: _stringList(json['images']),
+      images: _mediaUrls(json['images'], json['photos']),
     );
   }
 
@@ -231,7 +239,7 @@ class AreanaCourtListItem extends Equatable {
       venueLng: JsonParsing.doubleOrNull(venueMap['lng']),
       venueRating: JsonParsing.doubleOrNull(venueMap['rating']) ?? 0,
       venueRatingCount: JsonParsing.intValue(venueMap['ratingCount']),
-      venueImages: _stringList(venueMap['images']),
+      venueImages: _mediaUrls(venueMap['images'], venueMap['photos']),
       venueVideos: _stringList(venueMap['videos']),
       distanceKm: JsonParsing.doubleOrNull(json['distanceKm']),
     );
@@ -335,7 +343,7 @@ class AreanaCourtDetail extends Equatable {
       venueLng: JsonParsing.doubleOrNull(venueMap['lng']),
       venueRating: JsonParsing.doubleOrNull(venueMap['rating']) ?? 0,
       venueRatingCount: JsonParsing.intValue(venueMap['ratingCount']),
-      venueImages: _stringList(venueMap['images']),
+      venueImages: _mediaUrls(venueMap['images'], venueMap['photos']),
       venueVideos: _stringList(venueMap['videos']),
       venueAmenities: _stringList(venueMap['amenities']),
       maxAdvanceDays: JsonParsing.intValue(venueMap['maxAdvanceDays']),
@@ -556,7 +564,7 @@ class SlotSearchResult extends Equatable {
       venueAddress: _str(venueMap['address']),
       venueCity: _str(venueMap['city']),
       venueRating: JsonParsing.doubleOrNull(venueMap['rating']) ?? 0,
-      venueImages: _stringList(venueMap['images']),
+      venueImages: _mediaUrls(venueMap['images'], venueMap['photos']),
       courts: (json['courts'] as List<dynamic>? ?? const [])
           .whereType<Map>()
           .map((e) => SlotSearchCourt.fromJson(Map<String, dynamic>.from(e)))

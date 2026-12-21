@@ -58,10 +58,11 @@ class BookingCubit extends Cubit<BookingState> {
         editingBookingId: activeEdit?.bookingId,
       ),
     );
-    final result = await _repository.fetchVenueCourts(venue.id);
+    final result = await _repository.fetchVenueDetail(venue.id);
     if (isClosed || flowId != _flowId) return;
     await result.when(
-      success: (courts) async {
+      success: (detail) async {
+        final courts = detail.courts;
         final selectedId =
             courtPreference != null &&
                 courts.any((c) => c.id == courtPreference)
@@ -79,6 +80,8 @@ class BookingCubit extends Cubit<BookingState> {
           state.copyWith(
             status: AppLoading.success,
             courts: courts,
+            sports: detail.venue.sports,
+            maxAdvanceDays: bookingWindowDays(detail.maxAdvanceDays),
             selectedCourtId: selectedId,
             slotCount: slotCount,
             slotsStatus: selectedId != null
@@ -193,7 +196,12 @@ class BookingCubit extends Cubit<BookingState> {
 
   Future<void> selectDate(DateTime date) async {
     if (state.confirmStatus.isLoading) return;
-    final value = formatDate(date);
+    final day = DateTime(date.year, date.month, date.day);
+    final allowed = bookableDates(state.maxAdvanceDays).any(
+      (item) => item == day,
+    );
+    if (!allowed) return;
+    final value = formatDate(day);
     if (value == state.selectedDate) return;
     AppHaptics.selection();
     emit(

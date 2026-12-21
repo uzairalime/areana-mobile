@@ -4,10 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/consts/app_colors.dart';
 import '../../../core/consts/app_sizes.dart';
 import '../../../core/extensions/extensions.dart';
-import '../../../core/media_slider/cache_image.dart';
 import '../../../core/media_slider/muted_loop_video.dart';
 import '../../../core/utils/app_haptics.dart';
-import '../../../core/utils/money_format.dart';
 import '../../../core/utils/venue_navigation.dart';
 import '../../../core/widgets/rating_star.dart';
 import '../../profile/cubit/profile_cubit.dart';
@@ -17,6 +15,7 @@ import '../../booking/widgets/court_hero_canvas.dart';
 import '../../profile/model/legal_doc.dart';
 import '../model/areana_models.dart';
 import '../model/venue.dart';
+import 'venue_court_card.dart';
 
 const kVenueReviewPreviewCount = 4;
 
@@ -47,94 +46,14 @@ class VenueCourtsSection extends StatelessWidget {
           )
         else
           for (final court in detail.courts) ...[
-            _CourtRow(court: court, venue: venue),
+            VenueCourtCard(
+              court: court,
+              coverUrl: venue.coverUrl,
+              heroColor: venue.heroColor,
+            ),
             8.h,
           ],
       ],
-    );
-  }
-}
-
-class _CourtRow extends StatelessWidget {
-  const _CourtRow({required this.court, required this.venue});
-
-  final AreanaCourt court;
-  final Venue venue;
-
-  String get _thumbUrl {
-    for (final url in court.images) {
-      if (url.trim().isNotEmpty) return url.trim();
-    }
-    return venue.coverUrl;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-        border: Border.all(color: AppColors.outline),
-      ),
-      child: Padding(
-        padding: const .all(12),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: SizedBox(
-                width: 56,
-                height: 56,
-                child: CacheImage(
-                  url: _thumbUrl,
-                  width: 56,
-                  height: 56,
-                  memCacheWidth: 160,
-                  errorWidget: CourtHeroCanvas(
-                    color: venue.heroColor,
-                    height: 56,
-                    showGradient: false,
-                  ),
-                ),
-              ),
-            ),
-            12.w,
-            Column(
-              crossAxisAlignment: .start,
-              children: [
-                Text(
-                  court.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.textTheme.titleSmall?.copyWith(
-                    fontWeight: .w800,
-                    fontSize: 15,
-                  ),
-                ),
-                if (court.specLine.trim().isNotEmpty) ...[
-                  2.h,
-                  Text(
-                    court.specLine,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.textTheme.bodySmall?.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-                4.h,
-                Text(
-                  '${MoneyFormat.pkr(court.pricePerHour)}/hr',
-                  style: context.textTheme.labelLarge?.copyWith(
-                    fontWeight: .w800,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ],
-            ).expand(),
-          ],
-        ),
-      ),
     );
   }
 }

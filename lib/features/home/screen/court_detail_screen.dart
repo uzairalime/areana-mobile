@@ -14,6 +14,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../booking/widgets/court_hero_canvas.dart';
 import '../cubit/venue_detail_cubit.dart';
 import '../model/venue.dart';
+import '../widgets/amenity_chips.dart';
 import '../widgets/venue_detail_sections.dart';
 import '../widgets/venue_rating_line.dart';
 
@@ -139,40 +140,7 @@ class CourtDetailScreen extends StatelessWidget {
                           ),
                           if (detail.venueAmenities.isNotEmpty) ...[
                             AppSizes.spaceLg.h,
-                            Text(
-                              'Amenities',
-                              style: context.textTheme.titleMedium?.copyWith(
-                                fontWeight: .w800,
-                              ),
-                            ),
-                            10.h,
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                for (final amenity in detail.venueAmenities)
-                                  DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      color: AppColors.surface,
-                                      borderRadius: BorderRadius.circular(
-                                        AppSizes.radiusPill,
-                                      ),
-                                      border: Border.all(
-                                        color: AppColors.outline,
-                                      ),
-                                    ),
-                                    child:
-                                        Text(
-                                          amenity,
-                                          style: context.textTheme.labelMedium
-                                              ?.copyWith(fontWeight: .w600),
-                                        ).paddingSymmetric(
-                                          horizontal: 12,
-                                          vertical: 8,
-                                        ),
-                                  ),
-                              ],
-                            ),
+                            AmenitySection(amenities: detail.venueAmenities),
                           ],
                           AppSizes.spaceLg.h,
                           VenueReviewsSection(

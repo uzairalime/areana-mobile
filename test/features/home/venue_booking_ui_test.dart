@@ -62,8 +62,8 @@ void main() {
     expect(find.text('(21 reviews)'), findsNothing);
     expect(find.text('Pay at ground'), findsNothing);
     expect(find.text('Parking'), findsNothing);
-    expect(find.text('Squash'), findsOneWidget);
-    expect(find.byIcon(SportGame.squash.icon), findsOneWidget);
+    expect(find.text('Squash'), findsNothing);
+    expect(find.byIcon(SportGame.squash.icon), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -76,7 +76,7 @@ void main() {
     );
     expect(find.textContaining('reviews'), findsNothing);
     expect(find.text('Book'), findsNothing);
-    expect(find.byIcon(SportGame.squash.icon), findsOneWidget);
+    expect(find.byIcon(SportGame.squash.icon), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -131,6 +131,36 @@ void main() {
     expect(find.text('No reviews yet.'), findsOneWidget);
     expect(find.text('View all'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  test('sport labels keep every court sport, not only the first', () {
+    expect(
+      venueSportLabels(
+        sport: 'Cricket',
+        sports: const ['Cricket', 'Football'],
+      ),
+      ['Cricket', 'Football'],
+    );
+    expect(
+      venueSportLabels(
+        sport: 'Cricket',
+        courts: const [
+          AreanaCourt(
+            id: 'court-1',
+            venueId: 'venue-1',
+            name: 'Cricket',
+            sport: 'Cricket',
+          ),
+          AreanaCourt(
+            id: 'court-2',
+            venueId: 'venue-1',
+            name: 'Football',
+            sport: 'Football',
+          ),
+        ],
+      ),
+      ['Cricket', 'Football'],
+    );
   });
 
   test('about uses the venue place, sport, and amenities', () {

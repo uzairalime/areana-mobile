@@ -11,6 +11,8 @@ import '../../../core/utils/app_haptics.dart';
 import '../../../core/utils/money_format.dart';
 import '../../home/model/areana_models.dart';
 import '../../home/model/venue.dart';
+import '../../home/model/venue_about.dart';
+import '../../home/widgets/venue_court_card.dart';
 import '../../home/widgets/venue_detail_shimmer.dart';
 import '../../profile/cubit/profile_cubit.dart';
 import '../../profile/cubit/profile_state.dart';
@@ -20,10 +22,9 @@ import '../cubit/booking_state.dart';
 import 'court_hero_canvas.dart';
 
 /// Pick-slot sections, extracted from the screen so the screen file
-/// stays under 500 lines. Data is Areana availability: courts from
-/// the venue, dates as the next 14 days, slots from
-/// `GET /courts/:id/availability` with peak/deal badges and the
-/// server's unavailable reason (never invented).
+/// stays under 500 lines. Courts, sports, and the date window come
+/// from one venue detail. Slots come only from
+/// `GET /courts/:id/availability`.
 /// Same photo height and chrome as the venue detail carousel.
 class PickSlotHeroHeader extends StatefulWidget {
   const PickSlotHeroHeader({
@@ -207,17 +208,33 @@ class PickSlotVenueIntro extends StatelessWidget {
             letterSpacing: -0.5,
           ),
         ),
-        if (venue.sport.isNotEmpty) ...[
+        if (_sports(state).isNotEmpty) ...[
           12.h,
-          _Chip(
-            label: venue.sport,
-            background: AppColors.primarySoft,
-            foreground: AppColors.primary,
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final sport in _sports(state))
+                _Chip(
+                  label: sport,
+                  background: AppColors.primarySoft,
+                  foreground: AppColors.primary,
+                ),
+            ],
           ),
         ],
       ],
     );
   }
+}
+
+List<String> _sports(BookingState state) {
+  final venue = state.venue;
+  return venueSportLabels(
+    sport: venue?.sport ?? '',
+    sports: state.sports,
+    courts: state.courts,
+  );
 }
 
 class _Chip extends StatelessWidget {
@@ -269,100 +286,31 @@ class PickSlotCourtPicker extends StatelessWidget {
           ),
         ),
         10.h,
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            for (final court in state.courts)
-              _CourtTile(
-                selected: court.id == state.selectedCourtId,
-                name: court.name,
-                note: court.specLine,
-                price: court.pricePerHour,
-                onTap: state.isEditing ? null : () => cubit.selectCourt(court.id),
-              ),
-          ],
-        ),
+        for (final court in state.courts) ...[
+          VenueCourtCard(
+            court: court,
+            coverUrl: state.venue?.coverUrl ?? '',
+            heroColor: state.venue?.heroColor ?? AppColors.primary,
+            selected: court.id == state.selectedCourtId,
+            onTap: state.isEditing ? null : () => cubit.selectCourt(court.id),
+          ),
+          8.h,
+        ],
       ],
     );
   }
 }
 
-class _CourtTile extends StatelessWidget {
-  const _CourtTile({
-    required this.selected,
-    required this.name,
-    required this.note,
-    required this.price,
-    required this.onTap,
-  });
-
-  final bool selected;
-  final String name;
-  final String note;
-  final int price;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: selected ? AppColors.selectedSoft : AppColors.surface,
-      borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 64, minWidth: 140),
-          padding: const .symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-            border: Border.all(
-              color: selected ? AppColors.primary : AppColors.outline,
-              width: selected ? 2 : 1,
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: .start,
-            children: [
-              Text(
-                name,
-                style: context.textTheme.titleSmall?.copyWith(
-                  fontWeight: .w800,
-                  fontSize: 15,
-                ),
-              ),
-              2.h,
-              Text(
-                note,
-                style: context.textTheme.labelMedium?.copyWith(
-                  color: selected
-                      ? AppColors.textBody
-                      : AppColors.textSecondary,
-                  fontWeight: .w600,
-                  fontSize: 12,
-                ),
-              ),
-              2.h,
-              Text(
-                '${MoneyFormat.pkr(price)}/hr',
-                style: context.textTheme.labelMedium?.copyWith(
-                  fontWeight: .w700,
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class PickSlotDatePicker extends StatelessWidget {
+class PickSlotDatePicker extends StatefulWidget {
   const PickSlotDatePicker({super.key, required this.state});
 
   final BookingState state;
 
+  @override
+  State<PickSlotDatePicker> createState() => _PickSlotDatePickerState();
+}
+
+class _PickSlotDatePickerState extends State<PickSlotDatePicker> {
   static const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   static const _months = [
     'Jan',
@@ -378,35 +326,91 @@ class PickSlotDatePicker extends StatelessWidget {
     'Nov',
     'Dec',
   ];
+  static const _stride = 72.0;
+
+  final _scroll = ScrollController();
+
+  @override
+  void didUpdateWidget(PickSlotDatePicker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.state.selectedDate != widget.state.selectedDate) {
+      _reveal();
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  List<DateTime> get _days => bookableDates(widget.state.maxAdvanceDays);
+
+  void _reveal() {
+    final selected = widget.state.selectedDate;
+    final index = _days.indexWhere((date) => formatDate(date) == selected);
+    if (index < 0 || !_scroll.hasClients) return;
+    final target = index * _stride;
+    final max = _scroll.position.maxScrollExtent;
+    _scroll.animateTo(
+      target > max ? max : target,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOut,
+    );
+  }
+
+  Future<void> _pickCustom() async {
+    final days = _days;
+    if (days.isEmpty) return;
+    final selected = parseBookingDate(widget.state.selectedDate);
+    final initial =
+        selected != null &&
+            !selected.isBefore(days.first) &&
+            !selected.isAfter(days.last)
+        ? selected
+        : days.first;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: days.first,
+      lastDate: days.last,
+      helpText: 'Choose a date',
+    );
+    if (picked == null || !mounted) return;
+    await context.read<BookingCubit>().selectDate(picked);
+  }
 
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<BookingCubit>();
-    final today = DateTime.now();
-    final days = List<DateTime>.generate(
-      14,
-      (i) => DateTime(today.year, today.month, today.day + i),
-    );
+    final days = _days;
     return Column(
       crossAxisAlignment: .start,
       children: [
-        Text(
-          'Pick a date',
-          style: context.textTheme.titleMedium?.copyWith(
-            fontSize: 17,
-            fontWeight: .w800,
-          ),
+        Row(
+          children: [
+            Text(
+              'Pick a date',
+              style: context.textTheme.titleMedium?.copyWith(
+                fontSize: 17,
+                fontWeight: .w800,
+              ),
+            ),
+            const Spacer(),
+            _CustomDateButton(onTap: _pickCustom),
+          ],
         ),
         10.h,
         SizedBox(
           height: 80,
           child: ListView.separated(
+            controller: _scroll,
             scrollDirection: .horizontal,
             itemCount: days.length,
             separatorBuilder: (_, _) => 8.w,
             itemBuilder: (context, index) {
               final date = days[index];
-              final selected = formatDate(date) == state.selectedDate;
+              final selected = formatDate(date) == widget.state.selectedDate;
               return _DateCell(
                 selected: selected,
                 weekday: _weekdays[date.weekday - 1],
@@ -418,6 +422,43 @@ class PickSlotDatePicker extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _CustomDateButton extends StatelessWidget {
+  const _CustomDateButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.primarySoft,
+      borderRadius: BorderRadius.circular(AppSizes.radiusPill),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppSizes.radiusPill),
+        child: Row(
+          mainAxisSize: .min,
+          children: [
+            const Icon(
+              Icons.calendar_month_rounded,
+              size: 16,
+              color: AppColors.primary,
+            ),
+            6.w,
+            Text(
+              'Custom',
+              style: context.textTheme.labelMedium?.copyWith(
+                color: AppColors.primary,
+                fontWeight: .w700,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ).paddingSymmetric(horizontal: 12, vertical: 8),
+      ),
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../consts/app_colors.dart';
 import '../extensions/extensions.dart';
 import '../widgets/app_shimmer.dart';
+import 'media_url.dart';
 
 /// Cached network image — same role as ReelStay [CacheImage], trimmed for Pitchside.
 class CacheImage extends StatelessWidget {
@@ -57,7 +58,7 @@ class CacheImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final trimmed = url.trim();
+    final trimmed = resolveMediaUrl(url);
     Widget child;
     if (trimmed.isEmpty) {
       child = _fallback();

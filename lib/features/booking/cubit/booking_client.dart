@@ -16,6 +16,21 @@ class BookingClient {
 
   final Dio _dio;
 
+  /// One venue read: courts, sports, and the booking window.
+  Future<ApiResult<AreanaVenueDetail>> fetchVenueDetail(String venueId) async {
+    try {
+      final response = await _dio.get<dynamic>(ApiEndpoints.venue(venueId));
+      final data = response.data;
+      if (data is! Map) return const ApiError(message: 'Unexpected response');
+      return ApiSuccess(
+        AreanaVenueDetail.fromJson(Map<String, dynamic>.from(data)),
+        statusCode: response.statusCode,
+      );
+    } on DioException catch (error) {
+      return ApiError.fromDio(error);
+    }
+  }
+
   Future<ApiResult<List<AreanaCourt>>> fetchVenueCourts(String venueId) async {
     try {
       final response = await _dio.get<dynamic>(

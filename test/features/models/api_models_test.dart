@@ -94,8 +94,33 @@ void main() {
       'videos': ['https://cdn.example.com/clip.mp4'],
     }).toVenue();
     expect(withPhotos.coverUrl, 'https://cdn.example.com/a.jpg');
+    expect(withPhotos.imageUrls, [
+      'https://cdn.example.com/a.jpg',
+      'https://cdn.example.com/b.jpg',
+    ]);
     expect(withPhotos.videoUrl, 'https://cdn.example.com/clip.mp4');
     expect(withPhotos.hasCover, isTrue);
+
+    final photoObjects = AreanaVenue.fromJson({
+      'id': 'venue-3',
+      'name': 'Arena',
+      'address': 'Main',
+      'city': 'Haroonabad',
+      'photos': [
+        {'url': '/uploads/pitch.jpg'},
+        {'url': '/uploads/stand.jpg'},
+      ],
+    });
+    expect(photoObjects.images, ['/uploads/pitch.jpg', '/uploads/stand.jpg']);
+
+    final courtPhotos = AreanaCourt.fromJson({
+      'id': 'court-photo',
+      'sport': 'Football',
+      'photos': [
+        {'url': '/uploads/football.jpg', 'blurhash': 'abc'},
+      ],
+    });
+    expect(courtPhotos.images, ['/uploads/football.jpg']);
     expect(AreanaVenue.fromJson(venue.toJson()), venue);
 
     final court = AreanaCourt.fromJson({

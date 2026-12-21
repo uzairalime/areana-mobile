@@ -1,117 +1,25 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 
-import '../consts/api_endpoints.dart';
 import 'cache_image.dart';
+import 'media_url.dart';
 
-/// Turns a stored `/uploads/...` path into an absolute URL. Full URLs pass through.
-String resolveMediaUrl(String url) {
-  final trimmed = url.trim();
-  if (trimmed.isEmpty ||
-      trimmed.startsWith('http://') ||
-      trimmed.startsWith('https://')) {
-    return trimmed;
-  }
-  final base = ApiEndpoints.baseUrl.replaceAll(RegExp(r'/+$'), '');
-  final origin = base.endsWith('/api')
-      ? base.substring(0, base.length - 4)
-      : base;
-  return '$origin${trimmed.startsWith('/') ? trimmed : '/$trimmed'}';
-}
+export 'media_url.dart';
 
 /// Card clip. The photo stays underneath, so a failed video never blanks the card.
-class MutedLoopVideo extends StatefulWidget {
+class MutedLoopVideo extends StatelessWidget {
   const MutedLoopVideo({super.key, required this.url, required this.fallback});
 
   final String url;
   final Widget fallback;
 
   @override
-  State<MutedLoopVideo> createState() => _MutedLoopVideoState();
-}
-
-class _MutedLoopVideoState extends State<MutedLoopVideo> {
-  VideoPlayerController? _controller;
-  var _ready = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _open();
-  }
-
-  @override
-  void didUpdateWidget(MutedLoopVideo oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.url != widget.url) {
-      _close();
-      _open();
-    }
-  }
-
-  Future<void> _open() async {
-    final resolved = resolveMediaUrl(widget.url);
-    if (resolved.isEmpty) return;
-    final controller = VideoPlayerController.networkUrl(Uri.parse(resolved));
-    _controller = controller;
-    try {
-      await controller.initialize();
-      await controller.setLooping(true);
-      await controller.setVolume(0);
-      await controller.play();
-      if (!mounted || _controller != controller) {
-        await controller.dispose();
-        return;
-      }
-      final size = controller.value.size;
-      if (size.width <= 0 || size.height <= 0) {
-        await controller.dispose();
-        if (mounted) setState(() => _controller = null);
-        return;
-      }
-      setState(() => _ready = true);
-    } catch (_) {
-      await controller.dispose();
-      if (mounted && _controller == controller) {
-        setState(() {
-          _controller = null;
-          _ready = false;
-        });
-      }
-    }
-  }
-
-  Future<void> _close() async {
-    final controller = _controller;
-    _controller = null;
-    _ready = false;
-    await controller?.dispose();
-  }
-
-  @override
-  void dispose() {
-    _controller?.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final controller = _controller;
-    return Stack(
-      fit: .expand,
-      children: [
-        widget.fallback,
-        if (_ready && controller != null)
-          FittedBox(
-            fit: .cover,
-            clipBehavior: .hardEdge,
-            child: SizedBox(
-              width: controller.value.size.width,
-              height: controller.value.size.height,
-              child: VideoPlayer(controller),
-            ),
-          ),
-      ],
+    return ActiveSlideVideo(
+      url: url,
+      active: true,
+      muted: true,
+      fallback: fallback,
     );
   }
 }
@@ -183,6 +91,14 @@ class _ActiveSlideVideoState extends State<ActiveSlideVideo> {
         if (_controller == controller) _controller = null;
         return;
       }
+      final size = controller.value.size;
+      if (size.width <= 0 || size.height <= 0) {
+        await controller.dispose();
+        if (mounted && _controller == controller) {
+          setState(() => _controller = null);
+        }
+        return;
+      }
       setState(() => _ready = true);
     } catch (_) {
       await controller.dispose();
@@ -214,13 +130,15 @@ class _ActiveSlideVideoState extends State<ActiveSlideVideo> {
       children: [
         widget.fallback,
         if (_ready && controller != null)
-          FittedBox(
-            fit: .cover,
-            clipBehavior: .hardEdge,
-            child: SizedBox(
-              width: controller.value.size.width,
-              height: controller.value.size.height,
-              child: VideoPlayer(controller),
+          RepaintBoundary(
+            child: FittedBox(
+              fit: .cover,
+              clipBehavior: .hardEdge,
+              child: SizedBox(
+                width: controller.value.size.width,
+                height: controller.value.size.height,
+                child: VideoPlayer(controller),
+              ),
             ),
           ),
       ],

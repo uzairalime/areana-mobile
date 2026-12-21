@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../../features/home/model/sport_game.dart';
 import '../../features/home/model/venue.dart';
 import '../config/app_config.dart';
 import '../consts/app_colors.dart';
@@ -354,8 +353,7 @@ class _VenueMapViewState extends State<VenueMapView> {
           height: _MapPin.height,
           alignment: Alignment.bottomCenter,
           child: cluster.isSingle
-              ? _SportPin(
-                  sport: cluster.first.sport,
+              ? _VenuePin(
                   selected: cluster.first.id == widget.selectedVenueId,
                   onTap: openDirections
                       ? _openDirections
@@ -504,25 +502,30 @@ class VenueMapCard extends StatelessWidget {
   }
 }
 
-class _SportPin extends StatelessWidget {
-  const _SportPin({
-    required this.sport,
-    required this.onTap,
-    this.selected = false,
-  });
+/// One pin for every venue. Sport marks stay off the map, because an
+/// arena can offer more than one game.
+class _VenuePin extends StatelessWidget {
+  const _VenuePin({required this.onTap, this.selected = false});
 
-  final String sport;
   final VoidCallback onTap;
   final bool selected;
 
   @override
   Widget build(BuildContext context) {
-    final game = SportGame.match(sport);
     return _MapPin(
-      color: game?.foreground ?? AppColors.primary,
+      color: AppColors.primary,
       selected: selected,
       onTap: onTap,
-      child: Icon(game?.icon ?? Icons.sports, size: 20, color: Colors.white),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white,
+          border: selected
+              ? Border.all(color: AppColors.accent, width: 2.5)
+              : null,
+        ),
+        child: const SizedBox.square(dimension: 12),
+      ),
     );
   }
 }

@@ -22,6 +22,38 @@ String formatDate(DateTime date) {
   return '$y-$m-$d';
 }
 
+DateTime? parseBookingDate(String? value) {
+  if (value == null || value.length < 10) return null;
+  final parts = value.split('-');
+  if (parts.length < 3) return null;
+  final year = int.tryParse(parts[0]);
+  final month = int.tryParse(parts[1]);
+  final day = int.tryParse(parts[2]);
+  if (year == null || month == null || day == null) return null;
+  return DateTime(year, month, day);
+}
+
+/// Venue `maxAdvanceDays`, clamped the same way as the player web.
+const int kBookingWindowCap = 30;
+
+int bookingWindowDays(int? maxAdvanceDays) {
+  final days = maxAdvanceDays ?? 14;
+  if (days < 1) return 1;
+  if (days > kBookingWindowCap) return kBookingWindowCap;
+  return days;
+}
+
+/// One window, from the venue's advance limit. Today is day one.
+List<DateTime> bookableDates(int maxAdvanceDays, {DateTime? from}) {
+  final now = from ?? DateTime.now();
+  final start = DateTime(now.year, now.month, now.day);
+  final count = bookingWindowDays(maxAdvanceDays);
+  return [
+    for (var i = 0; i < count; i++)
+      DateTime(start.year, start.month, start.day + i),
+  ];
+}
+
 /// An existing booking whose date and start time are being moved.
 /// Court and duration stay on that booking.
 class BookingEdit {
@@ -46,6 +78,8 @@ class BookingState extends Equatable {
     this.errorMessage = '',
     this.venue,
     this.courts = const [],
+    this.sports = const [],
+    this.maxAdvanceDays = 14,
     this.selectedCourtId,
     this.selectedDate,
     this.slots = const [],
@@ -71,6 +105,12 @@ class BookingState extends Equatable {
   final String errorMessage;
   final Venue? venue;
   final List<AreanaCourt> courts;
+
+  /// Sports from the venue detail. Courts fill any the venue row omitted.
+  final List<String> sports;
+
+  /// How many days ahead this venue accepts a booking, from the API.
+  final int maxAdvanceDays;
   final String? selectedCourtId;
 
   /// `YYYY-MM-DD`, server format for availability + booking create.
@@ -171,6 +211,8 @@ class BookingState extends Equatable {
     String? errorMessage,
     Venue? venue,
     List<AreanaCourt>? courts,
+    List<String>? sports,
+    int? maxAdvanceDays,
     String? selectedCourtId,
     String? selectedDate,
     List<AvailabilitySlot>? slots,
@@ -197,6 +239,8 @@ class BookingState extends Equatable {
       errorMessage: errorMessage ?? this.errorMessage,
       venue: venue ?? this.venue,
       courts: courts ?? this.courts,
+      sports: sports ?? this.sports,
+      maxAdvanceDays: maxAdvanceDays ?? this.maxAdvanceDays,
       selectedCourtId: selectedCourtId ?? this.selectedCourtId,
       selectedDate: selectedDate ?? this.selectedDate,
       slots: slots ?? this.slots,
@@ -228,6 +272,8 @@ class BookingState extends Equatable {
     errorMessage,
     venue,
     courts,
+    sports,
+    maxAdvanceDays,
     selectedCourtId,
     selectedDate,
     slots,

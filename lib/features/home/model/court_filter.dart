@@ -71,6 +71,14 @@ abstract final class CourtFilterPresets {
   ];
 
   /// Names match the amenities catalog the venues API stores.
+  static IconData iconForAmenity(String name) {
+    final key = name.trim().toLowerCase();
+    for (final option in amenityOptions) {
+      if (option.name.toLowerCase() == key) return option.icon;
+    }
+    return Icons.check_rounded;
+  }
+
   static const amenityOptions = <CourtAmenityPreset>[
     CourtAmenityPreset(name: 'Parking', icon: Icons.local_parking_rounded),
     CourtAmenityPreset(name: 'Floodlights', icon: Icons.light_mode_outlined),

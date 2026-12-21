@@ -118,8 +118,22 @@ class PickSlotShimmer extends StatelessWidget {
                           ],
                         ),
                         AppSizes.spaceLg.h,
-                        // Pick a date
-                        const ShimmerBox(width: 108, height: 17, radius: 8),
+                        // Pick a date + custom date
+                        Row(
+                          children: [
+                            const ShimmerBox(
+                              width: 108,
+                              height: 17,
+                              radius: 8,
+                            ),
+                            const Spacer(),
+                            const ShimmerBox(
+                              width: 92,
+                              height: 32,
+                              radius: AppSizes.radiusPill,
+                            ),
+                          ],
+                        ),
                         10.h,
                         SizedBox(
                           height: 80,

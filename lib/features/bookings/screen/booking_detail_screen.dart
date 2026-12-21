@@ -22,6 +22,7 @@ import '../../home/cubit/home_repository.dart';
 import '../../home/model/areana_models.dart';
 import '../../home/model/venue.dart';
 import '../../home/model/venue_about.dart';
+import '../../home/widgets/amenity_chips.dart';
 import '../../home/widgets/venue_detail_sections.dart';
 import '../../home/widgets/venue_rating_line.dart';
 import '../../booking/cubit/booking_state.dart';
@@ -293,20 +294,8 @@ class BookingDetailScreen extends StatelessWidget {
                               if (detail != null &&
                                   detail.venue.amenities.isNotEmpty) ...[
                                 AppSizes.spaceLg.h,
-                                Text(
-                                  'Amenities',
-                                  style: context.textTheme.titleMedium
-                                      ?.copyWith(fontWeight: .w800),
-                                ),
-                                10.h,
-                                Wrap(
-                                  spacing: 8,
-                                  runSpacing: 8,
-                                  children: [
-                                    for (final amenity
-                                        in detail.venue.amenities)
-                                      _AmenityChip(label: amenity),
-                                  ],
+                                AmenitySection(
+                                  amenities: detail.venue.amenities,
                                 ),
                               ],
                               if (shown.hasCoordinates) ...[
@@ -519,30 +508,6 @@ class _Chip extends StatelessWidget {
           fontSize: 12,
         ),
       ).paddingSymmetric(horizontal: 10, vertical: 5),
-    );
-  }
-}
-
-class _AmenityChip extends StatelessWidget {
-  const _AmenityChip({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSizes.radiusPill),
-        border: Border.all(color: AppColors.outline),
-      ),
-      child: Text(
-        label,
-        style: context.textTheme.labelMedium?.copyWith(
-          fontWeight: .w600,
-          fontSize: 12,
-        ),
-      ).paddingSymmetric(horizontal: 12, vertical: 8),
     );
   }
 }

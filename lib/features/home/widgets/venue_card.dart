@@ -10,7 +10,6 @@ import '../../../core/utils/money_format.dart';
 import '../../../core/widgets/rating_star.dart';
 import '../../booking/widgets/court_hero_canvas.dart';
 import '../model/venue.dart';
-import 'sport_type_badge.dart';
 
 class VenueCard extends StatelessWidget {
   const VenueCard({
@@ -83,16 +82,6 @@ class VenueCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (venue.sport.trim().isNotEmpty)
-                      Positioned(
-                        top: 14,
-                        left: 14,
-                        right: 56,
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: SportTypeBadge(sport: venue.sport),
-                        ),
-                      ),
                     if (favoriteTap != null)
                       Positioned(
                         top: 12,

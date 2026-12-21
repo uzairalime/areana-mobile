@@ -187,10 +187,21 @@ Map<String, dynamic> _cursor(
   'total': items.length,
 };
 
+Map<String, dynamic> _venuePayload(
+  String id,
+  List<Map<String, dynamic>> courts,
+) => {
+  'id': id,
+  'name': id,
+  'maxAdvanceDays': 14,
+  'courts': courts,
+};
+
 Future<void> _startBooking(_Api api, BookingCubit cubit) async {
   final start = cubit.start(_venue('venue'));
-  (await api.take('venues/venue/courts'))
-      .respond([_court('one'), _court('two')]);
+  (await api.take('venues/venue')).respond(
+    _venuePayload('venue', [_court('one'), _court('two')]),
+  );
   (await api.take('courts/one/availability')).respond(_slots('one'));
   await start;
 }
@@ -236,13 +247,15 @@ void main() {
       );
       addTearDown(cubit.close);
       final old = cubit.start(_venue('old'));
-      final oldRequest = await api.take('venues/old/courts');
+      final oldRequest = await api.take('venues/old');
       final current = cubit.start(_venue('new'));
-      (await api.take('venues/new/courts')).respond([_court('new-court')]);
+      (await api.take('venues/new')).respond(
+        _venuePayload('new', [_court('new-court')]),
+      );
       (await api.take('courts/new-court/availability'))
           .respond(_slots('new-court'));
       await current;
-      oldRequest.respond([_court('old-court')]);
+      oldRequest.respond(_venuePayload('old', [_court('old-court')]));
       await old;
       expect(cubit.state.venue?.id, 'new');
       expect(cubit.state.selectedCourtId, 'new-court');

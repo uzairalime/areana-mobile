@@ -8,6 +8,9 @@ class BookingRepository {
 
   final BookingClient _client;
 
+  Future<ApiResult<AreanaVenueDetail>> fetchVenueDetail(String venueId) =>
+      _client.fetchVenueDetail(venueId);
+
   Future<ApiResult<List<AreanaCourt>>> fetchVenueCourts(String venueId) =>
       _client.fetchVenueCourts(venueId);
 

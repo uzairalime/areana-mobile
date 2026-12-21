@@ -1,5 +1,32 @@
 import 'areana_models.dart';
 
+/// Every sport this venue actually offers, without duplicates.
+/// Detail responses list court sports; a card only carries the first one.
+List<String> venueSportLabels({
+  String sport = '',
+  List<String> sports = const [],
+  List<AreanaCourt> courts = const [],
+}) {
+  final labels = <String>[];
+  void add(String value) {
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) return;
+    final exists = labels.any(
+      (item) => item.toLowerCase() == trimmed.toLowerCase(),
+    );
+    if (!exists) labels.add(trimmed);
+  }
+
+  for (final item in sports) {
+    add(item);
+  }
+  for (final court in courts) {
+    add(court.sport);
+  }
+  add(sport);
+  return labels;
+}
+
 /// Written description when the venue has one. Otherwise a short
 /// summary of the facts already on the venue and its courts.
 String venueAboutText({
