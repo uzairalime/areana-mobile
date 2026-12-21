@@ -461,11 +461,7 @@ class _VenuesList extends StatelessWidget {
                             );
                           }, childCount: venues.length),
                         )
-                      : SliverFixedExtentList(
-                          itemExtent:
-                              MediaQuery.sizeOf(context).height * 0.5 +
-                              ExploreVenueTile.factsHeight +
-                              16,
+                      : SliverList(
                           delegate: SliverChildBuilderDelegate((
                             context,
                             index,

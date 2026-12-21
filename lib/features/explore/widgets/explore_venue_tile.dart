@@ -23,9 +23,6 @@ class ExploreVenueTile extends StatelessWidget {
   final Venue venue;
   final VoidCallback onTap;
 
-  /// Rating, title, location, and price, including the card padding.
-  static const factsHeight = 120.0;
-
   @override
   Widget build(BuildContext context) {
     final imageHeight = MediaQuery.sizeOf(context).height * 0.5;
@@ -92,12 +89,9 @@ class ExploreVenueTile extends StatelessWidget {
                   ],
                 ),
               ),
-              SizedBox(
-                height: factsHeight,
-                child: Padding(
-                  padding: const .fromLTRB(14, 12, 14, 12),
-                  child: _VenueFacts(venue: venue, titleSize: 16),
-                ),
+              Padding(
+                padding: const .fromLTRB(14, 12, 14, 12),
+                child: _VenueFacts(venue: venue, titleSize: 16),
               ),
             ],
           ),
