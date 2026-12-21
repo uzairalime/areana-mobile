@@ -293,7 +293,7 @@ class _DetailCarouselState extends State<_DetailCarousel> {
   Widget build(BuildContext context) {
     final venue = widget.venue;
     final location = venue.location.trim();
-    final mediaHeight = MediaQuery.sizeOf(context).height * 0.5;
+    final mediaHeight = venueCarouselHeight(context);
     return CustomImageCarousel(
       urls: venue.imageUrls,
       videoUrls: venue.videoUrls,

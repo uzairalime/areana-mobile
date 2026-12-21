@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/consts/app_colors.dart';
 import '../../../core/consts/app_sizes.dart';
 import '../../../core/extensions/extensions.dart';
+import '../../../core/media_slider/custom_image_carousel.dart';
 import '../../../core/widgets/app_shimmer.dart';
 
 /// Skeleton that mirrors [PickSlotScreen] (hero → sheet sections → sticky CTA).
@@ -22,9 +23,9 @@ class PickSlotShimmer extends StatelessWidget {
                 SliverToBoxAdapter(
                   child: Stack(
                     children: [
-                      const ShimmerBox(
+                      ShimmerBox(
                         width: double.infinity,
-                        height: 320,
+                        height: venueCarouselHeight(context),
                         radius: 0,
                       ).shimmer(),
                       SafeArea(
@@ -121,11 +122,7 @@ class PickSlotShimmer extends StatelessWidget {
                         // Pick a date + custom date
                         Row(
                           children: [
-                            const ShimmerBox(
-                              width: 108,
-                              height: 17,
-                              radius: 8,
-                            ),
+                            const ShimmerBox(width: 108, height: 17, radius: 8),
                             const Spacer(),
                             const ShimmerBox(
                               width: 92,

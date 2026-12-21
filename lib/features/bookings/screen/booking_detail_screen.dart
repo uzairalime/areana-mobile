@@ -394,10 +394,11 @@ class _Hero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mediaHeight = venueCarouselHeight(context);
     return CustomImageCarousel(
       urls: imageUrls,
       videoUrls: videoUrls,
-      height: 300,
+      height: mediaHeight,
       showActions: true,
       heroTagPrefix: 'booking-${booking.id}',
       onBack: onBack,
@@ -406,7 +407,7 @@ class _Hero extends StatelessWidget {
           : _ImageLocation(label: location),
       fallback: CourtHeroCanvas(
         color: booking.heroColor,
-        height: 300,
+        height: mediaHeight,
         showGradient: true,
       ),
     );

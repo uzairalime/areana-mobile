@@ -34,6 +34,11 @@ List<MediaSlide> buildMediaSlides({
   return slides;
 }
 
+/// One hero height for venue detail, booking, and the slot picker.
+double venueCarouselHeight(BuildContext context) {
+  return MediaQuery.sizeOf(context).height * 0.5;
+}
+
 /// Decoded bitmap size for a logical box. Capped so a 3x phone does not
 /// keep a full-resolution photo in the image cache.
 int mediaCachePx(double logical, double devicePixelRatio, {int cap = 1280}) {

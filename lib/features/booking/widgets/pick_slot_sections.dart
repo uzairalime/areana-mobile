@@ -20,6 +20,7 @@ import '../../profile/cubit/profile_cubit.dart';
 import '../../profile/cubit/profile_state.dart';
 import '../../profile/venue_favorite.dart';
 import '../cubit/booking_cubit.dart';
+import 'bookable_date_picker.dart';
 import '../cubit/booking_state.dart';
 import 'court_hero_canvas.dart';
 
@@ -37,8 +38,6 @@ class PickSlotHeroHeader extends StatefulWidget {
 
   final Venue venue;
   final VoidCallback onBack;
-
-  static const height = 320.0;
 
   @override
   State<PickSlotHeroHeader> createState() => _PickSlotHeroHeaderState();
@@ -68,10 +67,11 @@ class _PickSlotHeroHeaderState extends State<PickSlotHeroHeader> {
   Widget build(BuildContext context) {
     final venue = widget.venue;
     final location = venue.location.trim();
+    final mediaHeight = venueCarouselHeight(context);
     return CustomImageCarousel(
       urls: venue.imageUrls,
       videoUrls: venue.videoUrls,
-      height: PickSlotHeroHeader.height,
+      height: mediaHeight,
       showActions: true,
       heroTagPrefix: 'venue-${venue.id}',
       onBack: widget.onBack,
@@ -109,7 +109,7 @@ class _PickSlotHeroHeaderState extends State<PickSlotHeroHeader> {
       bottomLeft: location.isEmpty ? null : _ImageLocation(label: location),
       fallback: CourtHeroCanvas(
         color: venue.heroColor,
-        height: PickSlotHeroHeader.height,
+        height: mediaHeight,
         showGradient: false,
       ),
     );
@@ -328,12 +328,10 @@ class _PickSlotDatePickerState extends State<PickSlotDatePicker> {
             !selected.isAfter(days.last)
         ? selected
         : days.first;
-    final picked = await showDatePicker(
-      context: context,
+    final picked = await showBookableDatePicker(
+      context,
+      days: days,
       initialDate: initial,
-      firstDate: days.first,
-      lastDate: days.last,
-      helpText: 'Choose a date',
     );
     if (picked == null || !mounted) return;
     await context.read<BookingCubit>().selectDate(picked);
