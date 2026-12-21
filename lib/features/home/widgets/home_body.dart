@@ -206,47 +206,73 @@ class _HomeBodyState extends State<HomeBody> {
                             ),
                           ),
                         ),
-                        SliverPadding(
-                          padding: const .fromLTRB(
-                            AppSizes.pagePadding,
-                            0,
-                            AppSizes.pagePadding,
-                            110,
-                          ),
-                          sliver: SliverList.separated(
-                            itemCount:
-                                state.venues.length + (state.hasMore ? 1 : 0),
-                            separatorBuilder: (_, _) => AppSizes.spaceMd.h,
-                            itemBuilder: (context, index) {
-                              if (index >= state.venues.length) {
-                                return PaginationLoader(
-                                  pageKey: state.page,
-                                  enabled: !state.isLoadingMore,
-                                  errorMessage: state.errorMessage,
-                                  onLoadMore: cubit.loadMore,
-                                );
-                              }
-                              final venue = state.venues[index];
-                              return BlocBuilder<ProfileCubit, ProfileState>(
-                                buildWhen: (p, c) =>
-                                    p.isVenueSaved(venue.id) !=
-                                    c.isVenueSaved(venue.id),
-                                builder: (context, profile) {
-                                  return VenueCard(
-                                    venue: venue,
-                                    isFavorite: profile.isVenueSaved(venue.id),
-                                    onFavoriteTap: () =>
-                                        _onFavorite(context, venue),
-                                    onOpen: () => VenueNavigation.openDetail(
-                                      context,
-                                      venue,
-                                    ),
-                                  );
+                        if (state.venues.isEmpty)
+                          SliverPadding(
+                            padding: const .fromLTRB(
+                              AppSizes.pagePadding,
+                              4,
+                              AppSizes.pagePadding,
+                              110,
+                            ),
+                            sliver: SliverToBoxAdapter(
+                              child: _HomeVenuesEmpty(
+                                filtered: !state.filter.isEmpty,
+                                onAction: () {
+                                  AppHaptics.selection();
+                                  if (state.filter.isEmpty) {
+                                    cubit.refresh();
+                                    return;
+                                  }
+                                  cubit.applyFilter(state.filter.cleared());
                                 },
-                              );
-                            },
+                              ),
+                            ),
+                          )
+                        else
+                          SliverPadding(
+                            padding: const .fromLTRB(
+                              AppSizes.pagePadding,
+                              0,
+                              AppSizes.pagePadding,
+                              110,
+                            ),
+                            sliver: SliverList.separated(
+                              itemCount:
+                                  state.venues.length +
+                                  (state.hasMore ? 1 : 0),
+                              separatorBuilder: (_, _) => AppSizes.spaceMd.h,
+                              itemBuilder: (context, index) {
+                                if (index >= state.venues.length) {
+                                  return PaginationLoader(
+                                    pageKey: state.page,
+                                    enabled: !state.isLoadingMore,
+                                    errorMessage: state.errorMessage,
+                                    onLoadMore: cubit.loadMore,
+                                  );
+                                }
+                                final venue = state.venues[index];
+                                return BlocBuilder<ProfileCubit, ProfileState>(
+                                  buildWhen: (p, c) =>
+                                      p.isVenueSaved(venue.id) !=
+                                      c.isVenueSaved(venue.id),
+                                  builder: (context, profile) {
+                                    return VenueCard(
+                                      venue: venue,
+                                      isFavorite: profile.isVenueSaved(
+                                        venue.id,
+                                      ),
+                                      onFavoriteTap: () =>
+                                          _onFavorite(context, venue),
+                                      onOpen: () => VenueNavigation.openDetail(
+                                        context,
+                                        venue,
+                                      ),
+                                    );
+                                  },
+                                );
+                              },
+                            ),
                           ),
-                        ),
                       ],
                     ],
                   ),
@@ -254,6 +280,83 @@ class _HomeBodyState extends State<HomeBody> {
               },
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+/// Shown under Popular venues when the list has nothing to book.
+class _HomeVenuesEmpty extends StatelessWidget {
+  const _HomeVenuesEmpty({required this.filtered, required this.onAction});
+
+  final bool filtered;
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final title = filtered ? 'No venues match' : 'No venues yet';
+    final body = filtered
+        ? 'Nothing fits these filters. Clear them to see courts you can book.'
+        : 'Courts will show up here as soon as they are available.';
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+        border: Border.all(color: AppColors.outline),
+      ),
+      child: Padding(
+        padding: const .fromLTRB(20, 28, 20, 24),
+        child: Column(
+          children: [
+            DecoratedBox(
+              decoration: const BoxDecoration(
+                color: AppColors.primarySoft,
+                shape: .circle,
+              ),
+              child: SizedBox(
+                width: 64,
+                height: 64,
+                child: Icon(
+                  filtered ? Icons.tune_rounded : Icons.stadium_outlined,
+                  color: AppColors.primary,
+                  size: 28,
+                ),
+              ),
+            ),
+            16.h,
+            Text(
+              title,
+              textAlign: .center,
+              style: context.textTheme.titleMedium?.copyWith(
+                fontWeight: .w800,
+              ),
+            ),
+            8.h,
+            Text(
+              body,
+              textAlign: .center,
+              style: context.textTheme.bodyMedium?.copyWith(
+                color: AppColors.textSecondary,
+                height: 1.4,
+              ),
+            ),
+            20.h,
+            FilledButton(
+              onPressed: onAction,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.onPrimary,
+                minimumSize: const Size(0, 44),
+                padding: const .symmetric(horizontal: 22),
+                shape: const StadiumBorder(),
+                textStyle: context.textTheme.labelLarge?.copyWith(
+                  fontWeight: .w800,
+                ),
+              ),
+              child: Text(filtered ? 'Clear filters' : 'Refresh'),
+            ),
+          ],
         ),
       ),
     );
