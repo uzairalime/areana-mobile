@@ -172,116 +172,116 @@ class VenueMapPreviewCard extends StatelessWidget {
       child: InkWell(
         onTap: onView,
         borderRadius: BorderRadius.circular(20),
-        child: SizedBox(
-          height: 118,
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: const BorderRadius.horizontal(
-                  left: Radius.circular(20),
-                ),
-                child: SizedBox(
-                  width: 112,
-                  child: Stack(
-                    fit: .expand,
-                    children: [
-                      VenueCover(
-                        imageUrl: venue.coverUrl,
-                        videoUrl: venue.videoUrl,
-                        width: 112,
-                        height: 118,
-                        memCacheWidth: 280,
-                        fallback: CourtHeroCanvas(
-                          color: venue.heroColor,
-                          height: 118,
-                          showGradient: false,
-                        ),
+        child: Row(
+          crossAxisAlignment: .start,
+          children: [
+            ClipRRect(
+              borderRadius: const BorderRadius.horizontal(
+                left: Radius.circular(20),
+              ),
+              child: SizedBox(
+                width: 104,
+                height: 84,
+                child: Stack(
+                  fit: .expand,
+                  children: [
+                    VenueCover(
+                      imageUrl: venue.coverUrl,
+                      videoUrl: venue.videoUrl,
+                      width: 104,
+                      height: 84,
+                      memCacheWidth: 280,
+                      fallback: CourtHeroCanvas(
+                        color: venue.heroColor,
+                        height: 84,
+                        showGradient: false,
                       ),
-                      Positioned(
-                        left: 8,
-                        top: 8,
-                        child: _MapFavorite(venueId: venue.id),
-                      ),
-                    ],
-                  ),
+                    ),
+                    Positioned(
+                      left: 8,
+                      top: 8,
+                      child: _MapFavorite(venueId: venue.id),
+                    ),
+                  ],
                 ),
               ),
-              Expanded(
-                child: Padding(
-                  padding: const .fromLTRB(12, 10, 12, 10),
-                  child: Column(
-                    crossAxisAlignment: .start,
-                    mainAxisAlignment: .center,
-                    children: [
-                      if (venue.hasRating)
-                        Row(
-                          children: [
-                            const RatingStar(size: 14),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const .fromLTRB(12, 8, 12, 8),
+                child: Column(
+                  crossAxisAlignment: .start,
+                  mainAxisSize: .min,
+                  children: [
+                    if (venue.hasRating) ...[
+                      Row(
+                        children: [
+                          const RatingStar(size: 14),
+                          4.w,
+                          Text(
+                            venue.rating.toStringAsFixed(1),
+                            style: context.textTheme.labelLarge?.copyWith(
+                              fontWeight: .w800,
+                            ),
+                          ),
+                          if (venue.reviewCount > 0) ...[
                             4.w,
                             Text(
-                              venue.rating.toStringAsFixed(1),
-                              style: context.textTheme.labelLarge?.copyWith(
-                                fontWeight: .w800,
-                              ),
-                            ),
-                            if (venue.reviewCount > 0) ...[
-                              4.w,
-                              Text(
-                                '(${venue.reviewCount})',
-                                style: context.textTheme.labelMedium?.copyWith(
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      4.h,
-                      Text(
-                        venue.name,
-                        maxLines: 2,
-                        overflow: .ellipsis,
-                        style: context.textTheme.titleSmall?.copyWith(
-                          fontWeight: .w800,
-                          height: 1.15,
-                        ),
-                      ),
-                      if (place.isNotEmpty) ...[
-                        4.h,
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.location_on_rounded,
-                              size: 13,
-                              color: AppColors.textSecondary,
-                            ),
-                            2.w,
-                            Text(
-                              place,
-                              maxLines: 1,
-                              overflow: .ellipsis,
-                              style: context.textTheme.bodySmall?.copyWith(
+                              '(${venue.reviewCount})',
+                              style: context.textTheme.labelMedium?.copyWith(
                                 color: AppColors.textSecondary,
-                                fontSize: 12,
                               ),
-                            ).expand(),
+                            ),
                           ],
-                        ),
-                      ],
-                      6.h,
-                      Text(
-                        'From ${MoneyFormat.pkr(venue.priceFrom)}',
-                        maxLines: 1,
-                        overflow: .ellipsis,
-                        style: context.textTheme.labelLarge?.copyWith(
-                          fontWeight: .w800,
-                        ),
+                        ],
+                      ),
+                      4.h,
+                    ],
+                    Text(
+                      venue.name,
+                      maxLines: 2,
+                      overflow: .ellipsis,
+                      style: context.textTheme.titleSmall?.copyWith(
+                        fontWeight: .w800,
+                        height: 1.15,
+                      ),
+                    ),
+                    if (place.isNotEmpty) ...[
+                      4.h,
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.location_on_rounded,
+                            size: 13,
+                            color: AppColors.textSecondary,
+                          ),
+                          2.w,
+                          Text(
+                            place,
+                            maxLines: 1,
+                            overflow: .ellipsis,
+                            style: context.textTheme.bodySmall?.copyWith(
+                              color: AppColors.textSecondary,
+                              fontSize: 12,
+                            ),
+                          ).expand(),
+                        ],
                       ),
                     ],
-                  ),
+                    6.h,
+                    Text(
+                      'From ${MoneyFormat.pkr(venue.priceFrom)}',
+                      maxLines: 1,
+                      overflow: .ellipsis,
+                      style: context.textTheme.labelLarge?.copyWith(
+                        fontWeight: .w800,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
