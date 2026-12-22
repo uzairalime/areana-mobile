@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -248,13 +249,21 @@ class _ProfileMenus extends StatelessWidget {
           ],
         ),
         16.h,
-        Text(
-          overview?.versionFooter ?? 'Sportivo v1.4.0 (build 214)',
-          textAlign: .center,
-          style: context.textTheme.labelMedium?.copyWith(
-            color: AppColors.textSecondary,
-            fontSize: 12,
-          ),
+        FutureBuilder<PackageInfo>(
+          future: PackageInfo.fromPlatform(),
+          builder: (context, snapshot) {
+            final info = snapshot.data;
+            return Text(
+              info == null
+                  ? 'Sportivo'
+                  : 'Sportivo v${info.version} (build ${info.buildNumber})',
+              textAlign: .center,
+              style: context.textTheme.labelMedium?.copyWith(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+              ),
+            );
+          },
         ),
       ],
     );

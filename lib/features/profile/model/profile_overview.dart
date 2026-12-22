@@ -7,8 +7,8 @@ class ProfileOverview extends Equatable {
   const ProfileOverview({
     required this.user,
     this.stats = const ProfileStats(),
-    this.appVersion = '1.4.0',
-    this.buildNumber = '214',
+    this.appVersion = '1.0.4',
+    this.buildNumber = '140',
   });
 
   factory ProfileOverview.fromJson(Map<String, dynamic> json) {
@@ -21,8 +21,8 @@ class ProfileOverview extends Equatable {
     return ProfileOverview(
       user: UserModel.fromJson(userJson),
       stats: ProfileStats.fromJson(statsJson),
-      appVersion: json['app_version'] as String? ?? '1.4.0',
-      buildNumber: json['build_number']?.toString() ?? '214',
+      appVersion: json['app_version'] as String? ?? '1.0.4',
+      buildNumber: json['build_number']?.toString() ?? '140',
     );
   }
 
