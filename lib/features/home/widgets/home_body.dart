@@ -195,6 +195,29 @@ class _HomeBodyState extends State<HomeBody> {
                             AppSizes.pagePadding,
                             AppSizes.spaceLg,
                             AppSizes.pagePadding,
+                            0,
+                          ),
+                          sliver: SliverToBoxAdapter(
+                            child: Material(
+                              color: AppColors.primarySoft,
+                              borderRadius: BorderRadius.circular(16),
+                              child: ListTile(
+                                title: const Text(
+                                  'Sports shop',
+                                  style: TextStyle(fontWeight: FontWeight.w800),
+                                ),
+                                subtitle: const Text('Gear from local shops. You pay the shop.'),
+                                trailing: const Icon(Icons.chevron_right),
+                                onTap: () => context.push(AppRoutes.shop),
+                              ),
+                            ),
+                          ),
+                        ),
+                        SliverPadding(
+                          padding: const .fromLTRB(
+                            AppSizes.pagePadding,
+                            AppSizes.spaceLg,
+                            AppSizes.pagePadding,
                             10,
                           ),
                           sliver: SliverToBoxAdapter(

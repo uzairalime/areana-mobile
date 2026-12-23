@@ -32,6 +32,8 @@ import '../../features/support/cubit/support_repository.dart';
 import '../../features/profile/cubit/profile_client.dart';
 import '../../features/profile/cubit/profile_cubit.dart';
 import '../../features/profile/cubit/profile_repository.dart';
+import '../../features/shop/cubit/shop_client.dart';
+import '../../features/shop/cubit/shop_repository.dart';
 import '../../features/search/cubit/search_client.dart';
 import '../../features/search/cubit/search_cubit.dart';
 import '../../features/search/cubit/search_repository.dart';
@@ -112,6 +114,10 @@ void setupLocator() {
       () => HomeRepository(getIt<HomeClient>()),
     )
     ..registerLazySingleton<RecentSearchStore>(RecentSearchStore.new)
+    ..registerLazySingleton<ShopClient>(() => ShopClient(getIt<Dio>()))
+    ..registerLazySingleton<ShopRepository>(
+      () => ShopRepository(getIt<ShopClient>()),
+    )
     ..registerLazySingleton<SearchClient>(() => SearchClient(getIt<Dio>()))
     ..registerLazySingleton<SearchRepository>(
       () => SearchRepository(getIt<SearchClient>(), getIt<RecentSearchStore>()),

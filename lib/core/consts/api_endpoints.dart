@@ -95,4 +95,16 @@ class ApiEndpoints {
   static const String notificationsUnreadCount = 'notifications/unread-count';
   static const String notificationsReadAll = 'notifications/read-all';
   static String notificationRead(String id) => 'notifications/$id/read';
+
+  // Sports shop (public catalog + player cart).
+  static const String shops = 'shops';
+  static String shop(String id) => 'shops/$id';
+  static String shopProducts(String id) => 'shops/$id/products';
+  static String product(String id) => 'products/$id';
+  static const String cart = 'cart';
+  static const String cartItems = 'cart/items';
+  static String cartItem(String productId) => 'cart/items/$productId';
+  static const String orders = 'orders';
+  static const String ordersMine = 'orders/me';
+  static String orderCancel(String id) => 'orders/$id/cancel';
 }

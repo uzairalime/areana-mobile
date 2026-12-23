@@ -46,6 +46,13 @@ import '../../features/profile/screen/saved_venues_screen.dart';
 import '../../features/profile/widgets/profile_scope.dart';
 import '../../features/search/cubit/search_cubit.dart';
 import '../../features/search/screen/search_screen.dart';
+import '../../features/shop/cubit/shop_cubit.dart';
+import '../../features/shop/cubit/shop_repository.dart';
+import '../../features/shop/screen/product_screen.dart';
+import '../../features/shop/screen/shop_cart_screen.dart';
+import '../../features/shop/screen/shop_detail_screen.dart';
+import '../../features/shop/screen/shop_list_screen.dart';
+import '../../features/shop/screen/shop_orders_screen.dart';
 import '../services/locator.dart';
 import '../services/session_store.dart';
 
@@ -84,6 +91,10 @@ abstract final class AppRoutes {
   static const pickSlot = '/booking/slot';
   static const checkout = '/booking/checkout';
   static const bookingConfirmed = '/booking/confirmed';
+  static const shop = '/shop';
+  static const shopProduct = '/shop/product';
+  static const shopCart = '/shop/cart';
+  static const shopOrders = '/shop/orders';
 }
 
 GoRouter createAppRouter({GlobalKey<NavigatorState>? navigatorKey}) {
@@ -334,6 +345,56 @@ GoRouter createAppRouter({GlobalKey<NavigatorState>? navigatorKey}) {
             slide: false,
           );
         },
+      ),
+      GoRoute(
+        path: AppRoutes.shop,
+        pageBuilder: (context, state) => _appPage(
+          state,
+          BlocProvider(
+            create: (_) => ShopCubit(getIt<ShopRepository>()),
+            child: const ShopListScreen(),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.shopCart,
+        pageBuilder: (context, state) => _appPage(
+          state,
+          BlocProvider(
+            create: (_) => ShopCubit(getIt<ShopRepository>()),
+            child: const ShopCartScreen(),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.shopOrders,
+        pageBuilder: (context, state) => _appPage(
+          state,
+          BlocProvider(
+            create: (_) => ShopCubit(getIt<ShopRepository>()),
+            child: const ShopOrdersScreen(),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '${AppRoutes.shopProduct}/:id',
+        pageBuilder: (context, state) => _appPage(
+          state,
+          BlocProvider(
+            create: (_) => ShopCubit(getIt<ShopRepository>()),
+            child: ProductScreen(productId: state.pathParameters['id'] ?? ''),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '${AppRoutes.shop}/:id',
+        pageBuilder: (context, state) => _appPage(
+          state,
+          BlocProvider(
+            create: (_) => ShopCubit(getIt<ShopRepository>()),
+            child: ShopDetailScreen(shopId: state.pathParameters['id'] ?? ''),
+          ),
+        ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
