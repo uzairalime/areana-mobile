@@ -37,12 +37,13 @@ class ApiException implements Exception {
       case DioExceptionType.cancel:
         return 'The request was cancelled.';
       case DioExceptionType.badResponse:
-      case DioExceptionType.unknown:
         final status = error.response?.statusCode;
         if (status != null && status >= 500) {
           return 'Something went wrong on our side. Please try again.';
         }
         return 'Something went wrong. Please try again.';
+      case DioExceptionType.unknown:
+        return error.message ?? 'Something went wrong. Please try again.';
     }
   }
 
