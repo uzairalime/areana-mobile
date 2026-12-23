@@ -101,10 +101,8 @@ class ProfileRepository {
   Future<ApiResult<List<Venue>>> fetchSavedVenues() =>
       _client.fetchSavedVenues();
 
-  Future<ApiResult<List<String>>> fetchSavedVenueIds() =>
-      fetchSavedVenues().then(
-        (result) => result.map((venues) => [for (final v in venues) v.id]),
-      );
+  Future<ApiResult<List<String>>> fetchSavedVenueIds() => fetchSavedVenues()
+      .then((result) => result.map((venues) => [for (final v in venues) v.id]));
 
   Future<ApiResult<void>> saveVenue(String venueId) =>
       _client.saveVenue(venueId);
@@ -112,10 +110,7 @@ class ProfileRepository {
   Future<ApiResult<void>> unsaveVenue(String venueId) =>
       _client.unsaveVenue(venueId);
 
-  /// No "my reviews" endpoint exists on the Areana API, so the
-  /// reviews screen shows its empty state until one is added.
-  Future<ApiResult<List<UserReview>>> fetchReviews() async =>
-      const ApiSuccess(<UserReview>[]);
+  Future<ApiResult<List<UserReview>>> fetchReviews() => _client.fetchReviews();
 
   /// No help/FAQ endpoint exists on the Areana API.
   Future<ApiResult<List<HelpFaq>>> fetchHelp() async =>

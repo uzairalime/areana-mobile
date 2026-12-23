@@ -6,15 +6,17 @@ import '../../../core/services/pagination.dart';
 import '../../auth/model/user_model.dart';
 import '../../home/model/areana_models.dart';
 import '../../home/model/venue.dart';
+import '../../../core/utils/json_parsing.dart';
 import '../model/profile_overview.dart';
+import '../model/profile_stats.dart';
+import '../model/user_review.dart';
 
 class ProfileClient {
   const ProfileClient(this._dio);
 
   final Dio _dio;
 
-  /// Own profile from the Areana API. No stats endpoint exists for
-  /// players, so stats stay at their defaults.
+  /// Own profile from the Areana API, including reviewsCount.
   Future<ApiResult<ProfileOverview>> fetchOverview() async {
     try {
       final response = await _dio.get<dynamic>(ApiEndpoints.usersMe);
@@ -23,11 +25,30 @@ class ProfileClient {
         return const ApiError(message: 'Unexpected response');
       }
       return ApiSuccess(
-        ProfileOverview(user: UserModel.fromJson(map)),
+        ProfileOverview(
+          user: UserModel.fromJson(map),
+          stats: ProfileStats(
+            reviewsCount: JsonParsing.intValue(
+              map['reviewsCount'] ?? map['reviews_count'],
+            ),
+          ),
+        ),
         statusCode: response.statusCode,
       );
     } on DioException catch (error) {
       return ApiError.fromDio(error);
+    }
+  }
+
+  Future<ApiResult<List<UserReview>>> fetchReviews() async {
+    try {
+      final response = await _dio.get<dynamic>(ApiEndpoints.reviewsMe);
+      final page = parseOffsetPage(response.data, UserReview.fromJson);
+      return ApiSuccess(page.items, statusCode: response.statusCode);
+    } on DioException catch (error) {
+      return ApiError.fromDio(error);
+    } catch (error) {
+      return ApiError(message: 'Could not read reviews: $error');
     }
   }
 
@@ -88,10 +109,7 @@ class ProfileClient {
       do {
         final response = await _dio.get<dynamic>(
           ApiEndpoints.favorites,
-          queryParameters: {
-            'limit': 50,
-            'cursor': ?cursor,
-          },
+          queryParameters: {'limit': 50, 'cursor': ?cursor},
         );
         final page = parseCursorPage<Map<String, dynamic>>(
           response.data,
@@ -101,9 +119,8 @@ class ProfileClient {
           final venueJson = item['venue'];
           if (venueJson is Map) {
             venues.add(
-              AreanaVenue.fromJson(
-                Map<String, dynamic>.from(venueJson),
-              ).toVenue(),
+              AreanaVenue.fromJson(Map<String, dynamic>.from(venueJson))
+                  .toVenue(),
             );
           }
         }
@@ -129,9 +146,7 @@ class ProfileClient {
 
   Future<ApiResult<void>> unsaveVenue(String venueId) async {
     try {
-      await _dio.delete<dynamic>(
-        '${ApiEndpoints.favorites}/$venueId',
-      );
+      await _dio.delete<dynamic>('${ApiEndpoints.favorites}/$venueId');
       return const ApiSuccess(null);
     } on DioException catch (error) {
       return ApiError.fromDio(error);

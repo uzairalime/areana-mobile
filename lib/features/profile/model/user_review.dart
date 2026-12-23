@@ -17,18 +17,49 @@ class UserReview extends Equatable {
   });
 
   factory UserReview.fromJson(Map<String, dynamic> json) {
+    final venue = json['venue'];
+    final nestedName = venue is Map ? venue['name'] as String? : null;
     return UserReview(
       id: json['id']?.toString() ?? '',
-      venueId: json['venue_id']?.toString() ?? '',
-      venueName: json['venue_name'] as String? ?? '',
-      dateLabel: json['date_label'] as String? ?? '',
-      body: json['body'] as String? ?? '',
+      venueId:
+          json['venueId']?.toString() ?? json['venue_id']?.toString() ?? '',
+      venueName:
+          json['venueName'] as String? ??
+          json['venue_name'] as String? ??
+          nestedName ??
+          '',
+      dateLabel:
+          json['dateLabel'] as String? ??
+          json['date_label'] as String? ??
+          _dateLabel(json['date'] ?? json['createdAt']),
+      body: json['comment'] as String? ?? json['body'] as String? ?? '',
       rating: JsonParsing.intValue(json['rating']),
       recommended: json['recommended'] as bool? ?? true,
       pending: json['pending'] as bool? ?? false,
       promptTitle: json['prompt_title'] as String? ?? '',
       promptBody: json['prompt_body'] as String? ?? '',
     );
+  }
+
+  static String _dateLabel(Object? raw) {
+    if (raw is! String || raw.isEmpty) return '';
+    final parsed = DateTime.tryParse(raw);
+    if (parsed == null) return raw.length >= 10 ? raw.substring(0, 10) : raw;
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return '${parsed.day} ${months[parsed.month - 1]} ${parsed.year}';
   }
 
   final String id;

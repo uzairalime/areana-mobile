@@ -17,6 +17,8 @@ class PastBookingTile extends StatelessWidget {
     required this.onTap,
     required this.onRebook,
     this.onAddReview,
+    this.onDispute,
+    this.disputeLabel,
   });
 
   final UserBooking booking;
@@ -26,9 +28,15 @@ class PastBookingTile extends StatelessWidget {
   /// Only completed bookings offer a review action.
   final VoidCallback? onAddReview;
 
+  /// Completed and no-show bookings can raise a dispute.
+  final VoidCallback? onDispute;
+  final String? disputeLabel;
+
   @override
   Widget build(BuildContext context) {
     final showReview = booking.status == .completed;
+    final showDispute =
+        booking.status == .completed || booking.status == .noShow;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -113,7 +121,7 @@ class PastBookingTile extends StatelessWidget {
                           ),
                           4.h,
                           Text(
-                            '${booking.displayDate} · ${booking.durationLabel}',
+                            '${booking.displayDate} · ${booking.timeLabel}',
                             maxLines: 1,
                             overflow: .ellipsis,
                             style: context.textTheme.labelMedium?.copyWith(
@@ -150,11 +158,20 @@ class PastBookingTile extends StatelessWidget {
                         icon: booking.isReviewed
                             ? Icons.check_circle_rounded
                             : RatingStar.icon,
-                        label: booking.isReviewed ? 'Reviewed' : 'Add a review',
+                        label: booking.isReviewed ? 'Reviewed' : 'Review',
                         color: booking.isReviewed
                             ? AppColors.freeFee
                             : AppColors.rating,
                         onTap: booking.isReviewed ? null : onAddReview,
+                      ).expand(),
+                      const VerticalDivider(width: 1, color: AppColors.outline),
+                    ],
+                    if (showDispute) ...[
+                      _FooterAction(
+                        icon: Icons.flag_outlined,
+                        label: disputeLabel ?? 'Dispute',
+                        color: AppColors.textBody,
+                        onTap: onDispute,
                       ).expand(),
                       const VerticalDivider(width: 1, color: AppColors.outline),
                     ],

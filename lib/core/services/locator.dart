@@ -14,6 +14,7 @@ import '../../features/booking/cubit/booking_repository.dart';
 import '../../features/bookings/cubit/bookings_client.dart';
 import '../../features/bookings/cubit/bookings_cubit.dart';
 import '../../features/bookings/cubit/bookings_repository.dart';
+import '../../features/bookings/cubit/disputes_client.dart';
 import '../../features/explore/cubit/explore_cubit.dart';
 import '../../features/home/cubit/home_client.dart';
 import '../../features/home/cubit/home_cubit.dart';
@@ -127,6 +128,7 @@ void setupLocator() {
       ),
     )
     ..registerLazySingleton<BookingsClient>(() => BookingsClient(getIt<Dio>()))
+    ..registerLazySingleton<DisputesClient>(() => DisputesClient(getIt<Dio>()))
     ..registerLazySingleton<BookingsRepository>(
       () => BookingsRepository(getIt<BookingsClient>()),
     )

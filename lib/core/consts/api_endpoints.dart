@@ -55,6 +55,9 @@ class ApiEndpoints {
   static String bookingSharedJoin(String code) => 'bookings/shared/$code/join';
   static const String validatePromo = 'bookings/validate-promo';
   static const String reviews = 'reviews';
+  static const String reviewsMe = 'reviews/me';
+  static const String disputes = 'disputes';
+  static const String disputesMe = 'disputes/me';
 
   // Favorites (authenticated, cursor paging).
   static const String favorites = 'favorites';

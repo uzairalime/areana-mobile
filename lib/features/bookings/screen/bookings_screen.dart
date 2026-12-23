@@ -12,20 +12,49 @@ import '../../../core/widgets/app_loading_handler.dart';
 import '../../../core/widgets/guest_gate.dart';
 import '../../../core/widgets/labels_builder.dart';
 import '../../../core/widgets/scroll_hide_bottom_nav.dart';
+import '../../../core/services/locator.dart';
 import '../../../core/widgets/tab_retap_refresh.dart';
 import '../../dashboard/widgets/app_bottom_nav.dart';
 import '../cubit/bookings_cubit.dart';
 import '../cubit/bookings_state.dart';
+import '../cubit/disputes_client.dart';
+import '../model/booking_dispute.dart';
 import '../model/booking_filter_tab.dart';
 import '../model/user_booking.dart';
+import '../widgets/booking_dispute_sheet.dart';
 import '../widgets/booking_list_shimmer.dart';
 import '../widgets/booking_review_sheet.dart';
 import '../widgets/past_booking_tile.dart';
 import '../widgets/upcoming_featured_card.dart';
 import '../widgets/upcoming_timeline_tile.dart';
 
-class BookingsScreen extends StatelessWidget {
+class BookingsScreen extends StatefulWidget {
   const BookingsScreen({super.key});
+
+  @override
+  State<BookingsScreen> createState() => _BookingsScreenState();
+}
+
+class _BookingsScreenState extends State<BookingsScreen> {
+  var _disputes = <String, BookingDispute>{};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDisputes();
+  }
+
+  Future<void> _loadDisputes() async {
+    final result = await getIt<DisputesClient>().listMine();
+    final items = result.dataOrNull;
+    if (!mounted || items == null) return;
+    setState(() {
+      _disputes = {
+        for (final dispute in items)
+          if (dispute.bookingId.isNotEmpty) dispute.bookingId: dispute,
+      };
+    });
+  }
 
   void _openBooking(BuildContext context, UserBooking booking) {
     AppHaptics.selection();
@@ -56,6 +85,34 @@ class BookingsScreen extends StatelessWidget {
           ok
               ? 'Thanks — your review for ${booking.venueName} is saved'
               : 'Could not save review',
+        ),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  Future<void> _raiseDispute(BuildContext context, UserBooking booking) async {
+    if (_disputes.containsKey(booking.id)) return;
+    final reason = await showBookingDisputeSheet(context, booking: booking);
+    if (reason == null || !context.mounted) return;
+    final result = await getIt<DisputesClient>().create(
+      bookingId: booking.id,
+      reason: reason,
+    );
+    if (!context.mounted) return;
+    final created = result.dataOrNull;
+    if (created != null) {
+      setState(() => _disputes[booking.id] = created);
+    } else {
+      await _loadDisputes();
+    }
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          created != null
+              ? 'Dispute submitted for ${booking.venueName}'
+              : (result.errorOrNull?.message ?? 'Could not raise dispute'),
         ),
         behavior: SnackBarBehavior.floating,
       ),
@@ -115,6 +172,8 @@ class BookingsScreen extends StatelessWidget {
                             onOpen: (b) => _openBooking(context, b),
                             onRebook: (b) => _rebook(context, b),
                             onAddReview: (b) => _addReview(context, b),
+                            disputes: _disputes,
+                            onDispute: (b) => _raiseDispute(context, b),
                           );
                         },
                       ),
@@ -175,6 +234,8 @@ class _BookingsBody extends StatelessWidget {
     required this.onOpen,
     required this.onRebook,
     required this.onAddReview,
+    required this.disputes,
+    required this.onDispute,
   });
 
   final BookingsState state;
@@ -182,6 +243,8 @@ class _BookingsBody extends StatelessWidget {
   final ValueChanged<UserBooking> onOpen;
   final ValueChanged<UserBooking> onRebook;
   final ValueChanged<UserBooking> onAddReview;
+  final Map<String, BookingDispute> disputes;
+  final ValueChanged<UserBooking> onDispute;
 
   @override
   Widget build(BuildContext context) {
@@ -201,6 +264,8 @@ class _BookingsBody extends StatelessWidget {
                 onOpen: onOpen,
                 onRebook: onRebook,
                 onAddReview: onAddReview,
+                disputes: disputes,
+                onDispute: onDispute,
               ),
               .reviews => _ReviewsList(
                 controller: controller,
@@ -208,6 +273,8 @@ class _BookingsBody extends StatelessWidget {
                 onOpen: onOpen,
                 onRebook: onRebook,
                 onAddReview: onAddReview,
+                disputes: disputes,
+                onDispute: onDispute,
               ),
             },
     );
@@ -272,6 +339,8 @@ class _PastList extends StatelessWidget {
     required this.onOpen,
     required this.onRebook,
     required this.onAddReview,
+    required this.disputes,
+    required this.onDispute,
   });
 
   final ScrollController controller;
@@ -279,6 +348,8 @@ class _PastList extends StatelessWidget {
   final ValueChanged<UserBooking> onOpen;
   final ValueChanged<UserBooking> onRebook;
   final ValueChanged<UserBooking> onAddReview;
+  final Map<String, BookingDispute> disputes;
+  final ValueChanged<UserBooking> onDispute;
 
   @override
   Widget build(BuildContext context) {
@@ -322,6 +393,10 @@ class _PastList extends StatelessWidget {
                 onAddReview: group.bookings[i].canAddReview
                     ? () => onAddReview(group.bookings[i])
                     : null,
+                disputeLabel: disputes[group.bookings[i].id]?.statusLabel,
+                onDispute: disputes.containsKey(group.bookings[i].id)
+                    ? null
+                    : () => onDispute(group.bookings[i]),
               ),
               if (i < group.bookings.length - 1) 12.h,
             ],
@@ -340,6 +415,8 @@ class _ReviewsList extends StatelessWidget {
     required this.onOpen,
     required this.onRebook,
     required this.onAddReview,
+    required this.disputes,
+    required this.onDispute,
   });
 
   final ScrollController controller;
@@ -347,6 +424,8 @@ class _ReviewsList extends StatelessWidget {
   final ValueChanged<UserBooking> onOpen;
   final ValueChanged<UserBooking> onRebook;
   final ValueChanged<UserBooking> onAddReview;
+  final Map<String, BookingDispute> disputes;
+  final ValueChanged<UserBooking> onDispute;
 
   @override
   Widget build(BuildContext context) {
@@ -369,6 +448,10 @@ class _ReviewsList extends StatelessWidget {
           onTap: () => onOpen(booking),
           onRebook: () => onRebook(booking),
           onAddReview: booking.canAddReview ? () => onAddReview(booking) : null,
+          disputeLabel: disputes[booking.id]?.statusLabel,
+          onDispute: disputes.containsKey(booking.id)
+              ? null
+              : () => onDispute(booking),
         );
       },
     );

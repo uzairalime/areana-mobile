@@ -30,8 +30,11 @@ import '../../booking/cubit/booking_state.dart';
 import '../cubit/booking_venue_cubit.dart';
 import '../cubit/bookings_cubit.dart';
 import '../cubit/bookings_state.dart';
+import '../cubit/disputes_client.dart';
+import '../model/booking_dispute.dart';
 import '../model/user_booking.dart';
 import '../widgets/booking_cancel_dialog.dart';
+import '../widgets/booking_dispute_sheet.dart';
 import '../widgets/booking_status_chip.dart';
 
 /// Opens one booking from a push or inbox tap.
@@ -308,6 +311,11 @@ class BookingDetailScreen extends StatelessWidget {
                                   height: 190,
                                 ),
                               ],
+                              if (live.status == .completed ||
+                                  live.status == .noShow) ...[
+                                AppSizes.spaceLg.h,
+                                _BookingDisputeCard(booking: live),
+                              ],
                               AppSizes.spaceLg.h,
                               const RefundPolicySection(),
                             ]),
@@ -445,6 +453,124 @@ class _ImageLocation extends StatelessWidget {
           ),
         ],
       ).paddingSymmetric(horizontal: 10, vertical: 6),
+    );
+  }
+}
+
+class _BookingDisputeCard extends StatefulWidget {
+  const _BookingDisputeCard({required this.booking});
+
+  final UserBooking booking;
+
+  @override
+  State<_BookingDisputeCard> createState() => _BookingDisputeCardState();
+}
+
+class _BookingDisputeCardState extends State<_BookingDisputeCard> {
+  BookingDispute? _dispute;
+  var _loading = true;
+  var _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final result = await getIt<DisputesClient>().listMine();
+    if (!mounted) return;
+    BookingDispute? match;
+    for (final dispute in result.dataOrNull ?? const <BookingDispute>[]) {
+      if (dispute.bookingId == widget.booking.id) {
+        match = dispute;
+        break;
+      }
+    }
+    setState(() {
+      _dispute = match;
+      _loading = false;
+    });
+  }
+
+  Future<void> _raise() async {
+    if (_busy || _dispute != null) return;
+    final reason = await showBookingDisputeSheet(
+      context,
+      booking: widget.booking,
+    );
+    if (reason == null || !mounted) return;
+    setState(() => _busy = true);
+    final result = await getIt<DisputesClient>().create(
+      bookingId: widget.booking.id,
+      reason: reason,
+    );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    final created = result.dataOrNull;
+    if (created != null) {
+      setState(() => _dispute = created);
+    } else {
+      await _load();
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          created != null
+              ? 'Dispute submitted'
+              : (result.errorOrNull?.message ?? 'Could not raise dispute'),
+        ),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: .start,
+        children: [
+          Text(
+            'Dispute',
+            style: context.textTheme.titleMedium?.copyWith(fontWeight: .w800),
+          ),
+          8.h,
+          if (_loading)
+            const Text('Checking dispute status…')
+          else if (_dispute != null) ...[
+            Text(
+              'Dispute ${_dispute!.statusLabel.toLowerCase()}',
+              style: context.textTheme.bodyMedium?.copyWith(fontWeight: .w700),
+            ),
+            4.h,
+            Text(
+              _dispute!.reason,
+              style: context.textTheme.bodyMedium?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+            if ((_dispute!.resolution ?? '').trim().isNotEmpty) ...[
+              8.h,
+              Text(_dispute!.resolution!.trim()),
+            ],
+          ] else ...[
+            Text(
+              'If something went wrong with this booking, raise a dispute for Sportivo admin to review.',
+              style: context.textTheme.bodyMedium?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+            12.h,
+            AppButton(
+              label: _busy ? 'Submitting…' : 'Raise dispute',
+              showArrow: false,
+              onPressed: _busy ? null : _raise,
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
