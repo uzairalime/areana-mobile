@@ -9,9 +9,11 @@ class AppConfig {
     defaultValue: 'production',
   );
 
+  /// Live API. An Xcode archive that omits `--dart-define-from-file`
+  /// still has to reach the public host, not a developer machine.
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://10.31.147.229:3000/api/',
+    defaultValue: 'https://api.arenax.buzz/api/',
   );
 
   /// Native applicationId / bundle id. Production is
