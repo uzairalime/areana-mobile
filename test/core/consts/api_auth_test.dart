@@ -18,6 +18,8 @@ void main() {
       'auth/refresh',
       'game-posts',
       'bookings/shared/xyz',
+      'shops',
+      'shops/abc/products',
     ];
     for (final path in publicPaths) {
       expect(ApiAuth.requiresAccessToken(path), isFalse, reason: path);
@@ -43,5 +45,7 @@ void main() {
       expect(ApiAuth.requiresAccessToken(path, 'GET'), isTrue, reason: path);
     }
     expect(ApiAuth.requiresAccessToken('game-posts', 'POST'), isTrue);
+    expect(ApiAuth.requiresAccessToken('shops', 'POST'), isTrue);
+    expect(ApiAuth.requiresAccessToken('shop-orders', 'GET'), isTrue);
   });
 }

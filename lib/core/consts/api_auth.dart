@@ -39,6 +39,10 @@ abstract final class ApiAuth {
         _matches(path, 'places')) {
       return true;
     }
+    // Shop browsing is public on the API (carts and orders are not).
+    if (_matches(path, 'shops') && method == 'GET') {
+      return true;
+    }
     if (_matches(path, 'bookings/shared') && method == 'GET') {
       return true;
     }

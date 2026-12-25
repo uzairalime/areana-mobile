@@ -73,9 +73,14 @@ class _ShopListScreenState extends State<ShopListScreen> {
               ),
               const SizedBox(height: 12),
               if (state.shops.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.only(top: 48),
-                  child: Text('No shops match that search.', textAlign: TextAlign.center),
+                Padding(
+                  padding: const EdgeInsets.only(top: 48),
+                  child: Text(
+                    _query.text.trim().isEmpty
+                        ? 'No shops are open in your area yet.'
+                        : 'No shops match that search.',
+                    textAlign: TextAlign.center,
+                  ),
                 )
               else
                 ...state.shops.map(

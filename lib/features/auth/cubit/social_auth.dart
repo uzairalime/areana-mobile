@@ -68,7 +68,16 @@ class DeviceSocialAuth implements SocialAuth {
         name: account.displayName,
       );
     } on GoogleSignInException catch (error) {
-      if (error.code == GoogleSignInExceptionCode.canceled) return null;
+      if (error.code == GoogleSignInExceptionCode.canceled) {
+        // Android reports GMS setup failures (e.g. "[16] Account reauth
+        // failed" when this build's SHA-1 is not registered) as a
+        // cancellation. Only a real user cancel may stay silent.
+        if (_isRealUserCancel(error.description)) return null;
+        throw const SocialAuthException(
+          'Google Sign-In could not start on this build. '
+          'Use the email code instead, or update the app and try again.',
+        );
+      }
       throw SocialAuthException(
         error.description?.trim().isNotEmpty == true
             ? error.description!
@@ -118,6 +127,13 @@ class DeviceSocialAuth implements SocialAuth {
             : error.message,
       );
     }
+  }
+
+  /// A user back-press gives an empty message or one that says "cancel";
+  /// anything else (an error code such as "[16] ...") is a setup failure.
+  static bool _isRealUserCancel(String? description) {
+    final text = description?.trim().toLowerCase() ?? '';
+    return text.isEmpty || text.contains('cancel');
   }
 
   Future<void> _ensureGoogle() async {
