@@ -103,134 +103,38 @@ class SocialAuthButton extends StatelessWidget {
 
 enum _SocialKind { google, apple }
 
+/// Google's official four-colour "G" (rendered from Google's brand SVG).
 class _GoogleMark extends StatelessWidget {
   const _GoogleMark();
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(
+    return Image.asset(
+      'assets/brand/google_g.png',
       width: 20,
       height: 20,
-      child: CustomPaint(painter: _GoogleGPainter()),
+      filterQuality: FilterQuality.medium,
+      excludeFromSemantics: true,
     );
   }
 }
 
-class _GoogleGPainter extends CustomPainter {
-  const _GoogleGPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final stroke = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = size.width * 0.18
-      ..strokeCap = StrokeCap.round;
-    final rect = Rect.fromLTWH(
-      size.width * 0.12,
-      size.height * 0.12,
-      size.width * 0.76,
-      size.height * 0.76,
-    );
-    stroke.color = const Color(0xFF4285F4);
-    canvas.drawArc(rect, -0.2, 1.7, false, stroke);
-    stroke.color = const Color(0xFF34A853);
-    canvas.drawArc(rect, 1.5, 1.1, false, stroke);
-    stroke.color = const Color(0xFFFBBC05);
-    canvas.drawArc(rect, 2.6, 0.8, false, stroke);
-    stroke.color = const Color(0xFFEA4335);
-    canvas.drawArc(rect, 3.4, 1.2, false, stroke);
-    canvas.drawLine(
-      Offset(size.width * 0.52, size.height * 0.5),
-      Offset(size.width * 0.88, size.height * 0.5),
-      Paint()
-        ..color = const Color(0xFF4285F4)
-        ..strokeWidth = size.width * 0.16
-        ..strokeCap = StrokeCap.butt,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
+/// Apple's official logo, tinted to the button's text colour.
 class _AppleMark extends StatelessWidget {
   const _AppleMark();
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(
-      width: 18,
+    return Image.asset(
+      'assets/brand/apple_white.png',
+      width: 20,
       height: 20,
-      child: CustomPaint(painter: _ApplePainter()),
+      color: AppColors.surface,
+      colorBlendMode: BlendMode.srcIn,
+      filterQuality: FilterQuality.medium,
+      excludeFromSemantics: true,
     );
   }
-}
-
-class _ApplePainter extends CustomPainter {
-  const _ApplePainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = AppColors.surface;
-    final body = Path()
-      ..moveTo(size.width * 0.50, size.height * 0.22)
-      ..cubicTo(
-        size.width * 0.22,
-        size.height * 0.22,
-        size.width * 0.02,
-        size.height * 0.46,
-        size.width * 0.08,
-        size.height * 0.78,
-      )
-      ..cubicTo(
-        size.width * 0.16,
-        size.height * 1.04,
-        size.width * 0.42,
-        size.height * 0.96,
-        size.width * 0.50,
-        size.height * 0.82,
-      )
-      ..cubicTo(
-        size.width * 0.58,
-        size.height * 0.96,
-        size.width * 0.84,
-        size.height * 1.04,
-        size.width * 0.92,
-        size.height * 0.78,
-      )
-      ..cubicTo(
-        size.width * 0.98,
-        size.height * 0.46,
-        size.width * 0.78,
-        size.height * 0.22,
-        size.width * 0.50,
-        size.height * 0.22,
-      )
-      ..close();
-    canvas.drawPath(body, paint);
-    final leaf = Path()
-      ..moveTo(size.width * 0.52, size.height * 0.20)
-      ..cubicTo(
-        size.width * 0.58,
-        size.height * 0.02,
-        size.width * 0.82,
-        size.height * 0.00,
-        size.width * 0.78,
-        size.height * 0.18,
-      )
-      ..cubicTo(
-        size.width * 0.70,
-        size.height * 0.24,
-        size.width * 0.58,
-        size.height * 0.24,
-        size.width * 0.52,
-        size.height * 0.20,
-      );
-    canvas.drawPath(leaf, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class AuthOrDivider extends StatelessWidget {
