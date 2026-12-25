@@ -13,17 +13,23 @@ import '../../support/fake_http_adapter.dart';
 
 void main() {
   group('profile avatar upload', () {
+    late Directory dir;
     late File photo;
 
     setUp(() async {
-      photo = File(
-        '${Directory.systemTemp.path}/arana-avatar-contract.jpg',
-      );
+      // A fresh folder per test: on Windows the multipart stream can still
+      // hold the file when the test ends, so a shared path stays locked.
+      dir = await Directory.systemTemp.createTemp('arana-avatar-contract');
+      photo = File('${dir.path}/avatar.jpg');
       await photo.writeAsBytes(const [0xFF, 0xD8, 0xFF, 0xD9]);
     });
 
-    tearDown(() {
-      if (photo.existsSync()) photo.deleteSync();
+    tearDown(() async {
+      try {
+        await dir.delete(recursive: true);
+      } on FileSystemException {
+        // still held by the upload stream; the OS temp cleanup removes it
+      }
     });
 
     test('posts multipart image to users/me/avatar and reads avatarUrl', () async {
