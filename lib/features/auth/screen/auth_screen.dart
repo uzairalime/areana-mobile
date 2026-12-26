@@ -10,6 +10,7 @@ import '../../../core/router/app_router.dart';
 import '../../../core/services/session_cubit.dart';
 import '../../../core/services/session_state.dart';
 import '../../../core/utils/auth_navigation.dart';
+import '../../booking/model/booking_profile_gate.dart';
 import '../../../core/widgets/app_form_listener.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
@@ -91,9 +92,14 @@ class AuthScreen extends StatelessWidget {
                   ),
                 BlocBuilder<SessionCubit, SessionState>(
                   builder: (context, sessionState) {
+                    final canSkipProfile =
+                        sessionState.isAuthenticated &&
+                        isBookingNext(next) &&
+                        !sessionState.user!.isProfileCompleted;
                     if (sessionState.isAuthenticated &&
-                        sessionState.user!.isProfileCompleted &&
-                        state.step != AuthStep.signup &&
+                        (sessionState.user!.isProfileCompleted ||
+                            canSkipProfile) &&
+                        (state.step != AuthStep.signup || canSkipProfile) &&
                         state.step != AuthStep.done &&
                         !state.status.isSuccess) {
                       return AuthAlreadySignedIn(

@@ -123,8 +123,8 @@ class BookingDetailScreen extends StatelessWidget {
   }
 
   Future<void> _cancel(BuildContext context, UserBooking booking) async {
-    final confirmed = await showBookingCancelDialog(context, booking: booking);
-    if (!confirmed || !context.mounted) return;
+    final reason = await showBookingCancelDialog(context, booking: booking);
+    if (reason == null || reason.isEmpty || !context.mounted) return;
 
     AppLoader.instance.show(
       context,
@@ -133,7 +133,10 @@ class BookingDetailScreen extends StatelessWidget {
     );
     var ok = false;
     try {
-      ok = await context.read<BookingsCubit>().cancelBooking(booking.id);
+      ok = await context.read<BookingsCubit>().cancelBooking(
+        booking.id,
+        reason: reason,
+      );
     } finally {
       AppLoader.instance.hide();
     }
@@ -233,6 +236,19 @@ class BookingDetailScreen extends StatelessWidget {
                                   BookingStatusChip(status: live.status),
                                 ],
                               ),
+                              if (live.status == .cancelled &&
+                                  (live.cancelReason ?? '')
+                                      .trim()
+                                      .isNotEmpty) ...[
+                                8.h,
+                                Text(
+                                  'Cancelled: ${live.cancelReason}',
+                                  style: context.textTheme.bodySmall?.copyWith(
+                                    color: AppColors.textSecondary,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ],
                               if (sports.isNotEmpty) ...[
                                 12.h,
                                 SportTypeChips(sports: sports),

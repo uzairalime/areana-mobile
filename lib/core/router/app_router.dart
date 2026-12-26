@@ -7,6 +7,7 @@ import '../../features/auth/cubit/splash_cubit.dart';
 import '../../features/auth/screen/auth_screen.dart';
 import '../../features/auth/screen/splash_screen.dart';
 import '../../features/booking/cubit/booking_cubit.dart';
+import '../../features/booking/model/booking_profile_gate.dart';
 import '../../features/booking/screen/booking_confirmed_screen.dart';
 import '../../features/booking/screen/checkout_screen.dart';
 import '../../features/booking/screen/pick_slot_screen.dart';
@@ -107,7 +108,8 @@ GoRouter createAppRouter({GlobalKey<NavigatorState>? navigatorKey}) {
     redirect: (context, state) {
       if (session.isAuthenticated &&
           !session.user!.isProfileCompleted &&
-          state.uri.path != AppRoutes.auth) {
+          state.uri.path != AppRoutes.auth &&
+          !isBookingFlowPath(state.uri.path)) {
         return Uri(
           path: AppRoutes.auth,
           queryParameters: {'next': state.uri.toString()},

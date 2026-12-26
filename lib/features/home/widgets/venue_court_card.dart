@@ -7,8 +7,10 @@ import '../../../core/media_slider/cache_image.dart';
 import '../../../core/utils/money_format.dart';
 import '../../booking/widgets/court_hero_canvas.dart';
 import '../model/areana_models.dart';
+import '../model/sport_game.dart';
 
 /// Court row used on venue detail and on the booking court picker.
+/// Detail cards stay informational; booking cards pass [onTap] to select.
 class VenueCourtCard extends StatelessWidget {
   const VenueCourtCard({
     super.key,
@@ -35,6 +37,8 @@ class VenueCourtCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sport = SportGame.match(court.sport);
+    final setting = court.indoor ? 'Indoor' : 'Outdoor';
     return AppCard(
       selected: selected,
       onTap: onTap,
@@ -71,18 +75,24 @@ class VenueCourtCard extends StatelessWidget {
                   fontSize: 15,
                 ),
               ),
-              if (court.specLine.trim().isNotEmpty) ...[
-                2.h,
-                Text(
-                  court.specLine,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
+              6.h,
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  _CourtMetaChip(
+                    icon: sport?.icon ?? Icons.sports,
+                    label: court.sport.isEmpty ? 'Sport' : court.sport,
                   ),
-                ),
-              ],
-              4.h,
+                  _CourtMetaChip(
+                    icon: court.indoor
+                        ? Icons.house_outlined
+                        : Icons.wb_sunny_outlined,
+                    label: setting,
+                  ),
+                ],
+              ),
+              6.h,
               Text(
                 '${MoneyFormat.pkr(court.pricePerHour)}/hr',
                 style: context.textTheme.labelLarge?.copyWith(
@@ -94,6 +104,37 @@ class VenueCourtCard extends StatelessWidget {
           ).expand(),
         ],
       ),
+    );
+  }
+}
+
+class _CourtMetaChip extends StatelessWidget {
+  const _CourtMetaChip({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: .min,
+        children: [
+          Icon(icon, size: 13, color: AppColors.primary),
+          4.w,
+          Text(
+            label,
+            style: context.textTheme.labelSmall?.copyWith(
+              fontWeight: .w700,
+              fontSize: 11,
+            ),
+          ),
+        ],
+      ).paddingSymmetric(horizontal: 8, vertical: 4),
     );
   }
 }

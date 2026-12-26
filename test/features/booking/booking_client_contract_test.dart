@@ -139,7 +139,10 @@ void main() {
       );
       addTearDown(dio.close);
       final client = BookingsClient(dio);
-      final cancelled = await client.cancelBooking('booking-1');
+      final cancelled = await client.cancelBooking(
+        'booking-1',
+        reason: 'Change of plans',
+      );
       await client.requestReschedule(
         bookingId: 'booking-1',
         date: '2026-11-18',
@@ -148,6 +151,7 @@ void main() {
       expect(cancelled.dataOrNull!.canModify, isFalse);
       expect(requests.first.method, 'PATCH');
       expect(requests.first.path, 'bookings/booking-1/cancel');
+      expect(requests.first.data, {'reason': 'Change of plans'});
       expect(requests.last.method, 'POST');
       expect(requests.last.path, 'bookings/booking-1/reschedule');
       expect(requests.last.data, {'date': '2026-11-18', 'startMinutes': 1140});

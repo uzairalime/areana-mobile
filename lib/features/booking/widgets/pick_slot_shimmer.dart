@@ -103,20 +103,35 @@ class PickSlotShimmer extends StatelessWidget {
                           ],
                         ),
                         10.h,
-                        SizedBox(
-                          height: 80,
-                          child: Row(
-                            children: [
-                              for (var i = 0; i < 5; i++) ...[
-                                if (i > 0) 8.w,
-                                const _TileBone(
-                                  width: 64,
-                                  height: 80,
-                                  radius: AppSizes.radiusLg,
-                                ),
-                              ],
-                            ],
-                          ),
+                        GridView.count(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          crossAxisCount: 4,
+                          mainAxisSpacing: 8,
+                          crossAxisSpacing: 8,
+                          childAspectRatio: 0.95,
+                          children: const [
+                            _TileBone(
+                              width: double.infinity,
+                              height: 76,
+                              radius: AppSizes.radiusLg,
+                            ),
+                            _TileBone(
+                              width: double.infinity,
+                              height: 76,
+                              radius: AppSizes.radiusLg,
+                            ),
+                            _TileBone(
+                              width: double.infinity,
+                              height: 76,
+                              radius: AppSizes.radiusLg,
+                            ),
+                            _TileBone(
+                              width: double.infinity,
+                              height: 76,
+                              radius: AppSizes.radiusLg,
+                            ),
+                          ],
                         ),
                         AppSizes.spaceLg.h,
                         // Available slots header + legend
@@ -138,7 +153,7 @@ class PickSlotShimmer extends StatelessWidget {
                         GridView.count(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
-                          crossAxisCount: 3,
+                          crossAxisCount: 4,
                           mainAxisSpacing: 8,
                           crossAxisSpacing: 8,
                           childAspectRatio: 1.35,

@@ -222,7 +222,7 @@ class BookingsCubit extends Cubit<BookingsState>
     );
   }
 
-  Future<bool> cancelBooking(String bookingId) async {
+  Future<bool> cancelBooking(String bookingId, {String? reason}) async {
     if (state.managingBookingId.isNotEmpty) return false;
 
     final index = state.bookings.indexWhere((e) => e.id == bookingId);
@@ -232,7 +232,7 @@ class BookingsCubit extends Cubit<BookingsState>
 
     emit(state.copyWith(managingBookingId: bookingId, errorMessage: ''));
 
-    final result = await _repository.cancelBooking(bookingId);
+    final result = await _repository.cancelBooking(bookingId, reason: reason);
     if (isClosed) return false;
 
     return result.when(

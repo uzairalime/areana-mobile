@@ -413,6 +413,16 @@ class AvailabilitySlot extends Equatable {
     return '${fmt(startMinutes)} – ${fmt(endMinutes)}';
   }
 
+  /// Compact chip label, e.g. 60 -> "1:00 AM".
+  String get startClockLabel {
+    final minutes = startMinutes % 1440;
+    final h24 = minutes ~/ 60;
+    final m = minutes % 60;
+    final suffix = h24 >= 12 ? 'PM' : 'AM';
+    final h12 = h24 % 12 == 0 ? 12 : h24 % 12;
+    return '$h12:${m.toString().padLeft(2, '0')} $suffix';
+  }
+
   String get unavailableLabel => switch (reason) {
     'booked' => 'Booked',
     'past' => 'Past',

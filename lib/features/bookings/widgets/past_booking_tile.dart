@@ -120,6 +120,23 @@ class PastBookingTile extends StatelessWidget {
                             ],
                           ),
                           4.h,
+                          if (booking.status == .cancelled &&
+                              (booking.cancelReason ?? '')
+                                  .trim()
+                                  .isNotEmpty) ...[
+                            4.h,
+                            Text(
+                              'Cancelled: ${booking.cancelReason}',
+                              maxLines: 2,
+                              overflow: .ellipsis,
+                              style: context.textTheme.labelMedium?.copyWith(
+                                color: AppColors.textSecondary,
+                                fontWeight: .w600,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                          4.h,
                           Text(
                             '${booking.displayDate} · ${booking.timeLabel}',
                             maxLines: 1,

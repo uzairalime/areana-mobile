@@ -27,8 +27,11 @@ class BookingsRepository {
     comment: comment,
   );
 
-  Future<ApiResult<UserBooking>> cancelBooking(String bookingId) =>
-      _client.cancelBooking(bookingId);
+  Future<ApiResult<UserBooking>> cancelBooking(
+    String bookingId, {
+    String? reason,
+  }) =>
+      _client.cancelBooking(bookingId, reason: reason);
 
   Future<ApiResult<void>> requestReschedule({
     required String bookingId,

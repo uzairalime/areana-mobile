@@ -286,38 +286,7 @@ class _PickSlotDatePickerState extends State<PickSlotDatePicker> {
     'Nov',
     'Dec',
   ];
-  static const _stride = 72.0;
-
-  final _scroll = ScrollController();
-
-  @override
-  void didUpdateWidget(PickSlotDatePicker oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.state.selectedDate != widget.state.selectedDate) {
-      _reveal();
-    }
-  }
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
   List<DateTime> get _days => bookableDates(widget.state.maxAdvanceDays);
-
-  void _reveal() {
-    final selected = widget.state.selectedDate;
-    final index = _days.indexWhere((date) => formatDate(date) == selected);
-    if (index < 0 || !_scroll.hasClients) return;
-    final target = index * _stride;
-    final max = _scroll.position.maxScrollExtent;
-    _scroll.animateTo(
-      target > max ? max : target,
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOut,
-    );
-  }
 
   Future<void> _pickCustom() async {
     final days = _days;
@@ -359,25 +328,27 @@ class _PickSlotDatePickerState extends State<PickSlotDatePicker> {
           ],
         ),
         10.h,
-        SizedBox(
-          height: 80,
-          child: ListView.separated(
-            controller: _scroll,
-            scrollDirection: .horizontal,
-            itemCount: days.length,
-            separatorBuilder: (_, _) => 8.w,
-            itemBuilder: (context, index) {
-              final date = days[index];
-              final selected = formatDate(date) == widget.state.selectedDate;
-              return _DateCell(
-                selected: selected,
-                weekday: _weekdays[date.weekday - 1],
-                day: '${date.day}',
-                month: _months[date.month - 1],
-                onTap: () => cubit.selectDate(date),
-              );
-            },
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: days.length,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 4,
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            mainAxisExtent: 76,
           ),
+          itemBuilder: (context, index) {
+            final date = days[index];
+            final selected = formatDate(date) == widget.state.selectedDate;
+            return _DateCell(
+              selected: selected,
+              weekday: _weekdays[date.weekday - 1],
+              day: '${date.day}',
+              month: _months[date.month - 1],
+              onTap: () => cubit.selectDate(date),
+            );
+          },
         ),
       ],
     );
@@ -446,8 +417,8 @@ class _DateCell extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppSizes.radiusLg),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          width: 64,
-          height: 80,
+          width: double.infinity,
+          height: 76,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppSizes.radiusLg),
             border: Border.all(
@@ -554,15 +525,12 @@ class PickSlotGrid extends StatelessWidget {
             physics: const NeverScrollableScrollPhysics(),
             itemCount: state.slots.length,
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
+              crossAxisCount: 4,
               mainAxisSpacing: 8,
               crossAxisSpacing: 8,
-              // Fixed height, not an aspect ratio: aspect-ratio cells
-              // shrink on narrow screens / large fonts and the tile
-              // Column then overflows by a few pixels (was 8.2px,
-              // then 6.1px after the ratio tweak). A fixed extent
-              // stops that chase: the tile always gets 112px.
-              mainAxisExtent: 112,
+              // Compact chips, four to a row. Fixed height keeps
+              // "1:00 AM" and the price/status line from overflowing.
+              mainAxisExtent: 72,
             ),
             itemBuilder: (context, index) {
               final slot = state.slots[index];
@@ -643,7 +611,7 @@ class _SlotTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppSizes.radiusMd),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          padding: const .symmetric(horizontal: 10, vertical: 10),
+          padding: const .symmetric(horizontal: 6, vertical: 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppSizes.radiusMd),
             border: Border.all(color: border, width: selected ? 2 : 1),
@@ -651,15 +619,10 @@ class _SlotTile extends StatelessWidget {
           child: Column(
             mainAxisAlignment: .center,
             children: [
-              // FittedBox (scaleDown only, never up): "10:00 – 11:00"
-              // and "Too late to book" both wrap to a second line in a
-              // narrow cell, and that second line is what overflowed
-              // (6.1px after the aspect-ratio fix). Shrinking slightly
-              // keeps the full text on one line instead of wrapping.
               FittedBox(
                 fit: .scaleDown,
                 child: Text(
-                  slot.label,
+                  slot.startClockLabel,
                   style: context.textTheme.titleSmall?.copyWith(
                     color: selected
                         ? AppColors.onPrimary
@@ -667,7 +630,7 @@ class _SlotTile extends StatelessWidget {
                         ? AppColors.textSecondary
                         : AppColors.text,
                     fontWeight: .w800,
-                    fontSize: 15,
+                    fontSize: 13,
                     decoration: booked ? TextDecoration.lineThrough : null,
                   ),
                 ),
@@ -676,32 +639,21 @@ class _SlotTile extends StatelessWidget {
               FittedBox(
                 fit: .scaleDown,
                 child: Text(
-                  booked ? slot.unavailableLabel : MoneyFormat.pkr(slot.price),
+                  booked
+                      ? slot.unavailableLabel
+                      : slot.peak
+                      ? 'Peak'
+                      : slot.deal
+                      ? 'Deal'
+                      : MoneyFormat.pkr(slot.price),
                   style: context.textTheme.labelMedium?.copyWith(
                     color: selected
                         ? AppColors.accent
                         : AppColors.textSecondary,
                     fontWeight: selected ? .w700 : .w600,
-                    fontSize: 12,
+                    fontSize: 11,
                   ),
                 ),
-              ),
-              // Fixed-height row, present even when neither badge
-              // applies, so every tile is exactly the same height.
-              SizedBox(
-                height: 16,
-                child: !booked && (slot.peak || slot.deal)
-                    ? Text(
-                        slot.peak ? 'Peak' : 'Off-peak deal',
-                        style: context.textTheme.labelSmall?.copyWith(
-                          color: selected
-                              ? AppColors.accent
-                              : AppColors.primary,
-                          fontWeight: .w800,
-                          fontSize: 11,
-                        ),
-                      )
-                    : null,
               ),
             ],
           ),

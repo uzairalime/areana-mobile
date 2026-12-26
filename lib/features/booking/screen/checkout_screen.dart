@@ -15,21 +15,33 @@ import '../../../core/services/session_state.dart';
 import '../../../core/utils/app_haptics.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_form_listener.dart';
+import '../../auth/cubit/auth_repository.dart';
 import '../../bookings/cubit/bookings_cubit.dart';
 import '../../bookings/model/user_booking.dart';
 import '../../conversations/cubit/conversations_cubit.dart';
+import '../../profile/cubit/profile_repository.dart';
 import '../cubit/booking_cubit.dart';
 import '../cubit/booking_state.dart';
+import '../model/booking_contact.dart';
 import '../widgets/booking_auth_sheet.dart';
 import '../widgets/booking_sticky_bar.dart';
 import '../widgets/booking_summary_card.dart';
 import '../widgets/checkout_sections.dart';
+import '../widgets/checkout_your_info.dart';
 
 /// Confirm booking, user-web style: summary, account/guest, promo,
 /// pay-at-venue only, price breakdown, confirm. Sections live in
 /// `checkout_sections.dart` so this file stays under 500 lines.
-class CheckoutScreen extends StatelessWidget {
+class CheckoutScreen extends StatefulWidget {
   const CheckoutScreen({super.key});
+
+  @override
+  State<CheckoutScreen> createState() => _CheckoutScreenState();
+}
+
+class _CheckoutScreenState extends State<CheckoutScreen> {
+  final _yourInfoKey = GlobalKey<CheckoutYourInfoCardState>();
+  var _savingInfo = false;
 
   static void _syncListsAfterConfirm(BookingState state) {
     final confirmation = state.confirmation;
@@ -133,7 +145,10 @@ class CheckoutScreen extends StatelessWidget {
                         if (isGuest)
                           const CheckoutGuestCallout()
                         else if (session.user != null)
-                          CheckoutAccountCard(user: session.user!),
+                          CheckoutYourInfoCard(
+                            key: _yourInfoKey,
+                            user: session.user!,
+                          ),
                         AppSizes.spaceLg.h,
                         CheckoutPromoField(state: state),
                         AppSizes.spaceLg.h,
@@ -163,13 +178,15 @@ class CheckoutScreen extends StatelessWidget {
                       ],
                     ).expand(),
                     BookingStickyBar(
-                      enabled: state.canContinue,
+                      enabled: state.canContinue && !_savingInfo,
                       ctaLabel: state.isEditing ? 'Update' : 'Confirm',
                       onPressed: () => _onConfirm(
                         context,
                         isGuest: isGuest,
                         state: state,
                         cubit: cubit,
+                        userPhone: session.user?.phone ?? '',
+                        userName: session.user?.name ?? '',
                       ),
                     ),
                   ],
@@ -187,6 +204,8 @@ class CheckoutScreen extends StatelessWidget {
     required bool isGuest,
     required BookingState state,
     required BookingCubit cubit,
+    required String userName,
+    required String userPhone,
   }) async {
     if (isGuest && !state.isEditing) {
       await showBookingAuthSheet(
@@ -202,6 +221,70 @@ class CheckoutScreen extends StatelessWidget {
         onSignup: () => context.push('${AppRoutes.signup}?next=checkout'),
       );
       return;
+    }
+    if (!isGuest) {
+      final info = _yourInfoKey.currentState;
+      if (info == null || !info.validate()) return;
+      final sessionUser = context.read<SessionCubit>().state.user;
+      final incomplete = sessionUser != null && !sessionUser.isProfileCompleted;
+      final changed = bookingContactChanged(
+        name: info.name,
+        phone: info.phone,
+        currentName: userName,
+        currentPhone: userPhone,
+      );
+      if (incomplete || changed) {
+        setState(() => _savingInfo = true);
+        final result = incomplete
+            ? await getIt<AuthRepository>().completeProfile(
+                name: info.name,
+                phone: info.phone,
+              )
+            : await getIt<ProfileRepository>().updateProfile(
+                name: info.name,
+                phone: info.phone,
+              );
+        if (!mounted) return;
+        setState(() => _savingInfo = false);
+        final error = result.errorOrNull;
+        if (error != null) {
+          if (incomplete && error.statusCode == 409) {
+            final fallback = await getIt<ProfileRepository>().updateProfile(
+              name: info.name,
+              phone: info.phone,
+            );
+            if (!mounted) return;
+            final fallbackError = fallback.errorOrNull;
+            if (fallbackError != null) {
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    fallbackError.message.isEmpty
+                        ? 'Could not save your info'
+                        : fallbackError.message,
+                  ),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+              return;
+            }
+          } else {
+            if (!context.mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  error.message.isEmpty
+                      ? 'Could not save your info'
+                      : error.message,
+                ),
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+            return;
+          }
+        }
+      }
     }
     await cubit.confirmBooking();
   }

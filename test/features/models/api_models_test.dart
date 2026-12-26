@@ -166,6 +166,7 @@ void main() {
     });
     expect(slot.price, 3000);
     expect(slot.label, '18:00 – 19:00');
+    expect(slot.startClockLabel, '6:00 PM');
     expect(slot.available, isTrue);
   });
 

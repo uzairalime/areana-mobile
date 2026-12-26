@@ -34,9 +34,7 @@ class BookingsClient {
 
   Future<ApiResult<UserBooking>> fetchBooking(String bookingId) async {
     try {
-      final response = await _dio.get<dynamic>(
-        ApiEndpoints.booking(bookingId),
-      );
+      final response = await _dio.get<dynamic>(ApiEndpoints.booking(bookingId));
       final map = _asMap(response.data);
       if (map == null) return const ApiError(message: 'Unexpected response');
       return ApiSuccess(
@@ -74,10 +72,17 @@ class BookingsClient {
     }
   }
 
-  Future<ApiResult<UserBooking>> cancelBooking(String bookingId) async {
+  Future<ApiResult<UserBooking>> cancelBooking(
+    String bookingId, {
+    String? reason,
+  }) async {
     try {
       final response = await _dio.patch<dynamic>(
         ApiEndpoints.bookingCancel(bookingId),
+        data: {
+          if (reason != null && reason.trim().isNotEmpty)
+            'reason': reason.trim(),
+        },
       );
       final map = _asMap(response.data);
       if (map == null) return const ApiError(message: 'Unexpected response');
@@ -124,8 +129,9 @@ class BookingsClient {
   }
 
   static Map<String, dynamic>? _asMap(dynamic data) => switch (data) {
-    final Map map when map['data'] is Map =>
-      Map<String, dynamic>.from(map['data'] as Map),
+    final Map map when map['data'] is Map => Map<String, dynamic>.from(
+      map['data'] as Map,
+    ),
     final Map map => Map<String, dynamic>.from(map),
     _ => null,
   };

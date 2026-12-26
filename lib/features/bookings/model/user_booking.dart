@@ -79,6 +79,7 @@ class UserBooking extends Equatable {
     this.participantCount = 0,
     this.gamePostId,
     this.expiresAt,
+    this.cancelReason,
   });
 
   factory UserBooking.fromJson(Map<String, dynamic> json) {
@@ -130,6 +131,7 @@ class UserBooking extends Equatable {
       participantCount: JsonParsing.intValue(countMap['participants']),
       gamePostId: gameMap['id']?.toString(),
       expiresAt: json['expiresAt'] as String?,
+      cancelReason: (json['cancelReason'] as String?)?.trim(),
     );
   }
 
@@ -196,6 +198,7 @@ class UserBooking extends Equatable {
   final int participantCount;
   final String? gamePostId;
   final String? expiresAt;
+  final String? cancelReason;
 
   bool get isUpcoming => status.isUpcomingTab;
   bool get isPast => status.isPastTab;
@@ -326,6 +329,7 @@ class UserBooking extends Equatable {
     int? participantCount,
     String? gamePostId,
     String? expiresAt,
+    String? cancelReason,
   }) {
     return UserBooking(
       id: id ?? this.id,
@@ -353,6 +357,7 @@ class UserBooking extends Equatable {
       participantCount: participantCount ?? this.participantCount,
       gamePostId: gamePostId ?? this.gamePostId,
       expiresAt: expiresAt ?? this.expiresAt,
+      cancelReason: cancelReason ?? this.cancelReason,
     );
   }
 
