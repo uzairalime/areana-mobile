@@ -15,43 +15,8 @@ import '../../booking/widgets/court_hero_canvas.dart';
 import '../../profile/model/legal_doc.dart';
 import '../model/areana_models.dart';
 import '../model/venue.dart';
-import 'venue_court_card.dart';
 
 const kVenueReviewPreviewCount = 4;
-
-/// Courts + reviews sections for the venue detail screen.
-/// Courts are informational; booking stays on the page action.
-class VenueCourtsSection extends StatelessWidget {
-  const VenueCourtsSection({super.key, required this.detail});
-
-  final AreanaVenueDetail detail;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: .start,
-      children: [
-        Text(
-          'Courts',
-          style: context.textTheme.titleMedium?.copyWith(fontWeight: .w800),
-        ),
-        10.h,
-        if (detail.courts.isEmpty)
-          Text(
-            'No courts listed for this arena yet.',
-            style: context.textTheme.bodyMedium?.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          )
-        else
-          for (final court in detail.courts) ...[
-            VenueCourtCard.detail(court: court),
-            AppCard.gap.h,
-          ],
-      ],
-    );
-  }
-}
 
 class VenueReviewsSection extends StatelessWidget {
   const VenueReviewsSection({

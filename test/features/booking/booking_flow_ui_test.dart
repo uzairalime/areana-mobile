@@ -58,29 +58,6 @@ void main() {
     expect(resolvedCancelReason('Other', '  Rain delay  '), 'Rain delay');
   });
 
-  testWidgets(
-    'detail court card shows sport and indoor, and is not selectable',
-    (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: VenueCourtCard.detail(court: _court(indoor: true)),
-          ),
-        ),
-      );
-      expect(find.text('Court A'), findsNothing);
-      expect(find.text('Rs 2,500/hr'), findsNothing);
-      expect(find.text('Cricket · Indoor'), findsOneWidget);
-      expect(find.text('Cricket'), findsNothing);
-      expect(find.text('Indoor'), findsNothing);
-      expect(find.byIcon(Icons.sports_cricket), findsOneWidget);
-      expect(find.byIcon(Icons.house_outlined), findsNothing);
-      await tester.tap(find.text('Cricket · Indoor'));
-      await tester.pump();
-      expect(tester.takeException(), isNull);
-    },
-  );
-
   testWidgets('booking court card still shows name and price', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

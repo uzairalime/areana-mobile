@@ -5,24 +5,6 @@ import '../../../core/consts/app_sizes.dart';
 import '../../../core/extensions/extensions.dart';
 import '../../../core/widgets/app_shimmer.dart';
 
-class VenueCourtsShimmer extends StatelessWidget {
-  const VenueCourtsShimmer({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: .start,
-      children: [
-        const ShimmerBox(width: 88, height: 18, radius: 8),
-        12.h,
-        const _CourtBone(),
-        8.h,
-        const _CourtBone(),
-      ],
-    ).shimmer();
-  }
-}
-
 class VenueReviewsPreviewShimmer extends StatelessWidget {
   const VenueReviewsPreviewShimmer({super.key});
 
@@ -89,25 +71,6 @@ class SlotGridShimmer extends StatelessWidget {
         ),
       ),
     ).shimmer();
-  }
-}
-
-class _CourtBone extends StatelessWidget {
-  const _CourtBone();
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-        border: Border.all(color: AppColors.outline),
-      ),
-      child: const Align(
-        alignment: .centerLeft,
-        child: ShimmerBox(width: 148, height: 32, radius: 16),
-      ).paddingAll(14),
-    );
   }
 }
 

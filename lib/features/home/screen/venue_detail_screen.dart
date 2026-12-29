@@ -221,13 +221,6 @@ class VenueDetailScreen extends StatelessWidget {
                                 AppSizes.spaceLg.h,
                                 AmenitySection(amenities: shown.amenities),
                               ],
-                              AppSizes.spaceLg.h,
-                              if (detail != null)
-                                VenueCourtsSection(detail: detail)
-                              else if (detailState.status.isLoading)
-                                const VenueCourtsShimmer()
-                              else
-                                const SizedBox.shrink(),
                               if (shown.openHours.isNotEmpty) ...[
                                 AppSizes.spaceLg.h,
                                 Text(
