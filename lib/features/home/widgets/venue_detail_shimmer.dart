@@ -103,20 +103,9 @@ class _CourtBone extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppSizes.radiusMd),
         border: Border.all(color: AppColors.outline),
       ),
-      child: Row(
-        children: [
-          const ShimmerBox(width: 56, height: 56, radius: 12),
-          12.w,
-          Column(
-            crossAxisAlignment: .start,
-            children: [
-              const ShimmerBox(width: 120, height: 14, radius: 7),
-              8.h,
-              const ShimmerBox(width: 160, height: 11, radius: 6),
-            ],
-          ).expand(),
-          const ShimmerBox(width: 64, height: 32, radius: 10),
-        ],
+      child: const Align(
+        alignment: .centerLeft,
+        child: ShimmerBox(width: 148, height: 32, radius: 16),
       ).paddingAll(14),
     );
   }
@@ -174,11 +163,7 @@ class RelatedVenuesShimmer extends StatelessWidget {
         const SizedBox(
           height: 168,
           child: Row(
-            children: [
-              _RelatedBone(),
-              SizedBox(width: 12),
-              _RelatedBone(),
-            ],
+            children: [_RelatedBone(), SizedBox(width: 12), _RelatedBone()],
           ),
         ),
       ],

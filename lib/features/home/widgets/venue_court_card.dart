@@ -8,6 +8,7 @@ import '../../../core/utils/money_format.dart';
 import '../../booking/widgets/court_hero_canvas.dart';
 import '../model/areana_models.dart';
 import '../model/sport_game.dart';
+import 'amenity_chips.dart';
 
 /// Court row used on venue detail and on the booking court picker.
 /// Detail cards stay informational; booking cards pass [onTap] to select.
@@ -19,13 +20,22 @@ class VenueCourtCard extends StatelessWidget {
     required this.heroColor,
     this.selected = false,
     this.onTap,
-  });
+  }) : compact = false;
+
+  /// Venue detail: one chip with sport icon, sport type, and indoor or outdoor.
+  const VenueCourtCard.detail({super.key, required this.court})
+    : coverUrl = '',
+      heroColor = AppColors.primary,
+      selected = false,
+      onTap = null,
+      compact = true;
 
   final AreanaCourt court;
   final String coverUrl;
   final Color heroColor;
   final bool selected;
   final VoidCallback? onTap;
+  final bool compact;
 
   String get _thumbUrl {
     for (final url in court.images) {
@@ -35,10 +45,32 @@ class VenueCourtCard extends StatelessWidget {
     return coverUrl;
   }
 
+  String get _sportLabel {
+    final sport = SportGame.match(court.sport);
+    if (sport != null) return sport.label;
+    return court.sport.trim().isEmpty ? 'Sport' : court.sport;
+  }
+
+  IconData get _sportIcon => SportGame.match(court.sport)?.icon ?? Icons.sports;
+
+  IconData get _settingIcon =>
+      court.indoor ? Icons.house_outlined : Icons.wb_sunny_outlined;
+
+  String get _settingLabel => court.indoor ? 'Indoor' : 'Outdoor';
+
   @override
   Widget build(BuildContext context) {
-    final sport = SportGame.match(court.sport);
-    final setting = court.indoor ? 'Indoor' : 'Outdoor';
+    if (compact) {
+      return AppCard(
+        child: Align(
+          alignment: .centerLeft,
+          child: VenueMetaChip(
+            icon: _sportIcon,
+            label: '$_sportLabel · $_settingLabel',
+          ),
+        ),
+      );
+    }
     return AppCard(
       selected: selected,
       onTap: onTap,
@@ -80,16 +112,8 @@ class VenueCourtCard extends StatelessWidget {
                 spacing: 6,
                 runSpacing: 6,
                 children: [
-                  _CourtMetaChip(
-                    icon: sport?.icon ?? Icons.sports,
-                    label: court.sport.isEmpty ? 'Sport' : court.sport,
-                  ),
-                  _CourtMetaChip(
-                    icon: court.indoor
-                        ? Icons.house_outlined
-                        : Icons.wb_sunny_outlined,
-                    label: setting,
-                  ),
+                  _CourtMetaChip(icon: _sportIcon, label: _sportLabel),
+                  _CourtMetaChip(icon: _settingIcon, label: _settingLabel),
                 ],
               ),
               6.h,

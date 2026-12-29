@@ -28,7 +28,6 @@ class VenueCourtsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final venue = detail.venue.toVenue();
     return Column(
       crossAxisAlignment: .start,
       children: [
@@ -46,11 +45,7 @@ class VenueCourtsSection extends StatelessWidget {
           )
         else
           for (final court in detail.courts) ...[
-            VenueCourtCard(
-              court: court,
-              coverUrl: venue.coverUrl,
-              heroColor: venue.heroColor,
-            ),
+            VenueCourtCard.detail(court: court),
             AppCard.gap.h,
           ],
       ],
