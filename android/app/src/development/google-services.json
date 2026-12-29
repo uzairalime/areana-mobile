@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "500364869438-rr9789jo86ok7neu1tcumgtf2eh5arat.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.zorixsolutions.arana.dev",
+            "certificate_hash": "6e2dbfc68ad5717e2eb796d0f67ce01e9de5f445"
+          }
+        },
+        {
           "client_id": "500364869438-vrta6rbuhnmd92oqel67gd2s1edprh8r.apps.googleusercontent.com",
           "client_type": 3
         }
@@ -29,6 +37,13 @@
             {
               "client_id": "500364869438-vrta6rbuhnmd92oqel67gd2s1edprh8r.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "500364869438-phhsbejh8pfduraekjbdkgs0vpsfl26i.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.zorixsolutions.arana.dev"
+              }
             }
           ]
         }
