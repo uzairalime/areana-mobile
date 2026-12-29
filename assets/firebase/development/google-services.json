@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "500364869438-966n1iped4ir6asaorki2q2rsk7hfs26.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.zorixsolutions.arana.dev",
+            "certificate_hash": "bcfbabb831e3377882b489e103dc100d409f5ad4"
+          }
+        },
+        {
           "client_id": "500364869438-rr9789jo86ok7neu1tcumgtf2eh5arat.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
