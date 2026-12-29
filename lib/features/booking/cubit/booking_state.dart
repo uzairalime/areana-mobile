@@ -43,11 +43,12 @@ int bookingWindowDays(int? maxAdvanceDays) {
   return days;
 }
 
-/// One window, from the venue's advance limit. Today is day one.
+/// Today through [maxAdvanceDays] days ahead, inclusive. A 14-day venue
+/// still has slots on day 14, so that last date stays selectable.
 List<DateTime> bookableDates(int maxAdvanceDays, {DateTime? from}) {
   final now = from ?? DateTime.now();
   final start = DateTime(now.year, now.month, now.day);
-  final count = bookingWindowDays(maxAdvanceDays);
+  final count = bookingWindowDays(maxAdvanceDays) + 1;
   return [
     for (var i = 0; i < count; i++)
       DateTime(start.year, start.month, start.day + i),

@@ -100,6 +100,7 @@ class CheckoutReviewContactCard extends StatelessWidget {
           ),
           12.h,
           Row(
+            crossAxisAlignment: .start,
             children: [
               ProfileAvatar(username: name, url: user.avatarUrl, size: 44),
               12.w,
@@ -107,20 +108,39 @@ class CheckoutReviewContactCard extends StatelessWidget {
                 crossAxisAlignment: .start,
                 children: [
                   Text(
+                    'Name',
+                    style: context.textTheme.labelSmall?.copyWith(
+                      color: AppColors.textSecondary,
+                      fontWeight: .w600,
+                      fontSize: 11,
+                    ),
+                  ),
+                  2.h,
+                  Text(
                     name,
                     style: context.textTheme.titleSmall?.copyWith(
                       fontWeight: .w800,
                       fontSize: 15,
                     ),
                   ),
+                  10.h,
+                  Text(
+                    'Mobile number',
+                    style: context.textTheme.labelSmall?.copyWith(
+                      color: AppColors.textSecondary,
+                      fontWeight: .w600,
+                      fontSize: 11,
+                    ),
+                  ),
                   2.h,
                   Text(
                     phone,
-                    style: context.textTheme.bodySmall?.copyWith(
+                    style: context.textTheme.titleSmall?.copyWith(
                       color: user.phone.trim().isEmpty
                           ? AppColors.error
-                          : AppColors.textSecondary,
-                      fontSize: 13,
+                          : AppColors.text,
+                      fontWeight: .w800,
+                      fontSize: 15,
                     ),
                   ),
                 ],

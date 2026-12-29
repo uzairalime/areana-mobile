@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/consts/app_colors.dart';
+import '../../../core/consts/app_sizes.dart';
 import '../../../core/extensions/extensions.dart';
-import '../../../core/widgets/app_card.dart';
 import '../model/areana_models.dart';
 import '../model/sport_game.dart';
 
@@ -40,53 +40,65 @@ class VenueCourtCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IntrinsicWidth(
-      child: AppCard(
-        selected: selected,
-        onTap: onTap,
-        padding: const .symmetric(horizontal: 12, vertical: 10),
-        child: Row(
-          mainAxisSize: .min,
-          children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: _sportBackground,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: SizedBox(
-                width: 32,
-                height: 32,
-                child: Icon(_sportIcon, size: 18, color: _sportForeground),
-              ),
+    final radius = BorderRadius.circular(AppSizes.radiusLg);
+    final fill = selected ? AppColors.selectedSoft : AppColors.surface;
+    final border = selected ? AppColors.primary : AppColors.outline;
+    final chip = Padding(
+      padding: const .symmetric(horizontal: 12, vertical: 10),
+      child: Row(
+        mainAxisSize: .min,
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: _sportBackground,
+              borderRadius: BorderRadius.circular(10),
             ),
-            8.w,
-            Text(
-              _sportLabel,
-              style: context.textTheme.titleSmall?.copyWith(
-                fontWeight: .w800,
-                fontSize: 14,
-              ),
+            child: SizedBox(
+              width: 32,
+              height: 32,
+              child: Icon(_sportIcon, size: 18, color: _sportForeground),
             ),
-            8.w,
-            Container(
-              width: 1,
-              height: 16,
-              color: selected ? AppColors.primary : AppColors.outline,
+          ),
+          8.w,
+          Text(
+            _sportLabel,
+            style: context.textTheme.titleSmall?.copyWith(
+              fontWeight: .w800,
+              fontSize: 14,
             ),
-            8.w,
-            Icon(_settingIcon, size: 15, color: AppColors.textSecondary),
-            4.w,
-            Text(
-              _settingLabel,
-              style: context.textTheme.labelMedium?.copyWith(
-                fontWeight: .w700,
-                color: AppColors.textBody,
-                fontSize: 13,
-              ),
+          ),
+          8.w,
+          Container(
+            width: 1,
+            height: 16,
+            color: selected ? AppColors.primary : AppColors.outline,
+          ),
+          8.w,
+          Icon(_settingIcon, size: 15, color: AppColors.textSecondary),
+          4.w,
+          Text(
+            _settingLabel,
+            style: context.textTheme.labelMedium?.copyWith(
+              fontWeight: .w700,
+              color: AppColors.textBody,
+              fontSize: 13,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
+    );
+    final decorated = Ink(
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: radius,
+        border: Border.all(color: border, width: selected ? 1.5 : 1),
+      ),
+      child: chip,
+    );
+    if (onTap == null) return decorated;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(onTap: onTap, borderRadius: radius, child: decorated),
     );
   }
 }

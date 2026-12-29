@@ -1,10 +1,15 @@
 import 'package:arana360/core/consts/app_colors.dart';
+import 'package:arana360/features/auth/model/user_model.dart';
+import 'package:arana360/features/booking/cubit/booking_state.dart';
 import 'package:arana360/features/booking/model/booking_contact.dart';
 import 'package:arana360/features/booking/model/booking_profile_gate.dart';
+import 'package:arana360/features/booking/widgets/booking_summary_card.dart';
+import 'package:arana360/features/booking/widgets/checkout_sections.dart';
 import 'package:arana360/features/bookings/model/cancel_reasons.dart';
 import 'package:arana360/features/bookings/model/user_booking.dart';
 import 'package:arana360/features/bookings/widgets/booking_cancel_dialog.dart';
 import 'package:arana360/features/home/model/areana_models.dart';
+import 'package:arana360/features/home/model/venue.dart';
 import 'package:arana360/features/home/widgets/venue_court_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -74,6 +79,63 @@ void main() {
     expect(find.text('Rs 2,500/hr'), findsNothing);
     expect(find.byIcon(Icons.sports_cricket), findsOneWidget);
     expect(find.byIcon(Icons.house_outlined), findsOneWidget);
+  });
+
+  testWidgets('review summary hides sport chips and shows the court chip', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: BookingSummaryCard(
+            state: BookingState(
+              venue: const Venue(
+                id: 'venue-1',
+                name: 'Arena One',
+                sport: 'Cricket',
+                location: 'Lahore',
+                priceFrom: 2500,
+                amenities: [],
+                nextSlot: '',
+                heroColor: AppColors.primary,
+              ),
+              courts: [_court(indoor: true)],
+              sports: const ['Cricket', 'Football'],
+              selectedCourtId: 'court-1',
+              selectedDate: '2026-12-29',
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Arena One'), findsOneWidget);
+    expect(find.text('Cricket'), findsOneWidget);
+    expect(find.text('Indoor'), findsOneWidget);
+    expect(find.text('Football'), findsNothing);
+    expect(find.text('Court A'), findsNothing);
+  });
+
+  testWidgets('review your details shows name and mobile number', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: CheckoutReviewContactCard(
+            user: UserModel(
+              id: 'user-1',
+              name: 'Ali Khan',
+              email: 'ali@example.com',
+              phone: '+92 300 1234567',
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Name'), findsOneWidget);
+    expect(find.text('Ali Khan'), findsOneWidget);
+    expect(find.text('Mobile number'), findsOneWidget);
+    expect(find.text('+92 300 1234567'), findsOneWidget);
   });
 
   testWidgets('cancel dialog shows reason options and Other', (tester) async {

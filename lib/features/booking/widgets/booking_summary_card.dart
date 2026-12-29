@@ -6,8 +6,7 @@ import '../../../core/extensions/extensions.dart';
 import '../../../core/media_slider/cache_image.dart';
 import '../../../core/utils/money_format.dart';
 import '../../../core/widgets/app_card.dart';
-import '../../home/model/venue_about.dart';
-import '../../home/widgets/amenity_chips.dart';
+import '../../home/widgets/venue_court_card.dart';
 import '../cubit/booking_state.dart';
 import 'court_hero_canvas.dart';
 
@@ -19,14 +18,10 @@ class BookingSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final venue = state.venue;
+    final court = state.selectedCourt;
     if (venue == null) {
       return const SizedBox.shrink();
     }
-    final sports = venueSportLabels(
-      sport: venue.sport,
-      sports: state.sports,
-      courts: state.courts,
-    );
     return AppCard(
       child: Column(
         children: [
@@ -55,10 +50,6 @@ class BookingSummaryCard extends StatelessWidget {
               Column(
                 crossAxisAlignment: .start,
                 children: [
-                  if (sports.isNotEmpty) ...[
-                    SportTypeChips(sports: sports),
-                    8.h,
-                  ],
                   Text(
                     venue.name,
                     style: context.textTheme.titleMedium?.copyWith(
@@ -113,11 +104,31 @@ class BookingSummaryCard extends StatelessWidget {
           ),
           14.h,
           Row(
+            crossAxisAlignment: .center,
             children: [
-              _MetaTile(
-                icon: Icons.grid_view_rounded,
-                label: 'Court',
-                value: _courtLabel(state),
+              Column(
+                crossAxisAlignment: .start,
+                children: [
+                  Text(
+                    'Court',
+                    style: context.textTheme.labelSmall?.copyWith(
+                      color: AppColors.textSecondary,
+                      fontWeight: .w600,
+                      fontSize: 11,
+                    ),
+                  ),
+                  6.h,
+                  if (court != null)
+                    VenueCourtCard(court: court, selected: true)
+                  else
+                    Text(
+                      '—',
+                      style: context.textTheme.labelLarge?.copyWith(
+                        fontWeight: .w800,
+                        fontSize: 14,
+                      ),
+                    ),
+                ],
               ).expand(),
               12.w,
               _MetaTile(
@@ -125,20 +136,12 @@ class BookingSummaryCard extends StatelessWidget {
                 label: 'Slots',
                 value:
                     '${state.slotCount} slot${state.slotCount == 1 ? '' : 's'}',
-              ).expand(),
+              ),
             ],
           ),
         ],
       ),
     );
-  }
-
-  static String _courtLabel(BookingState state) {
-    final court = state.selectedCourt;
-    if (court == null) {
-      return '—';
-    }
-    return '${court.name} · ${court.sport}';
   }
 }
 

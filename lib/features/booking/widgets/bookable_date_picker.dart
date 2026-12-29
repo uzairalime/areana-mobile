@@ -5,9 +5,8 @@ import '../../../core/consts/app_sizes.dart';
 import '../../../core/extensions/extensions.dart';
 import '../cubit/booking_state.dart';
 
-/// Calendar for the venue's booking window.
-/// Opens on the month that contains [initialDate], so the next open
-/// days are on screen. Days outside [days] stay untappable.
+/// Calendar for the venue's booking window, today through
+/// maxAdvanceDays ahead. Days outside [days] stay untappable.
 Future<DateTime?> showBookableDatePicker(
   BuildContext context, {
   required List<DateTime> days,

@@ -15,9 +15,10 @@ void main() {
       '2026-12-25',
       '2026-12-26',
       '2026-12-27',
+      '2026-12-28',
     ]);
-    expect(bookableDates(90, from: today), hasLength(30));
-    expect(bookableDates(0, from: today), hasLength(1));
+    expect(bookableDates(90, from: today), hasLength(31));
+    expect(bookableDates(0, from: today), hasLength(2));
     expect(bookingWindowDays(null), 14);
   });
 
@@ -32,15 +33,15 @@ void main() {
       ),
     );
     expect(find.text('December 2026'), findsOneWidget);
-    expect(find.text('Open through 3 Jan'), findsOneWidget);
+    expect(find.text('Open through 4 Jan'), findsOneWidget);
     expect(find.widgetWithText(InkWell, '22'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.chevron_right));
     await tester.pump();
     expect(find.text('January 2027'), findsOneWidget);
-    expect(find.widgetWithText(InkWell, '3'), findsOneWidget);
-    expect(find.widgetWithText(InkWell, '10'), findsNothing);
-    expect(find.text('10'), findsOneWidget);
+    expect(find.widgetWithText(InkWell, '4'), findsOneWidget);
+    expect(find.widgetWithText(InkWell, '5'), findsNothing);
+    expect(find.text('5'), findsOneWidget);
   });
 
   test('known amenities keep one icon', () {

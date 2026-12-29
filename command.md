@@ -74,7 +74,9 @@ after a config change.
 Booking is three steps: `/booking/slot` (court, date, time),
 `/booking/details` (name and mobile), then `/booking/checkout`
 (review and confirm). Guests log in with `?next=details`. Reschedule
-skips the details step.
+skips the details step. The date strip and Custom calendar include
+today through the venue `maxAdvanceDays` day, so a 14-day venue still
+opens the date 14 days ahead.
 
 ## Production run
 

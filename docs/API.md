@@ -153,8 +153,9 @@ Best-effort: the app clears the local session regardless of the result.
 - `GET courts`, `GET courts/:id` — court browse / detail (mirrors arena
   detail). `GET courts/:id/reviews` (cursor).
 - `GET courts/:courtId/availability?date=YYYY-MM-DD` — windows + slots
-  with `available`, `reason` (`past` / `too_late` / `booked` …), `price`,
-  `peak`, `deal`.
+  with `available`, `reason` (`past` / `too_late` / `booked` /
+  `not_open_yet` …), `price`, `peak`, `deal`. The date strip and custom
+  picker offer today through the venue `maxAdvanceDays` day, inclusive.
 - `GET search/slots` — slot search across venues/courts.
 
 ## Bookings (authenticated)
