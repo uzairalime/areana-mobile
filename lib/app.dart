@@ -6,8 +6,10 @@ import 'package:upgrader/upgrader.dart';
 import 'core/consts/app_strings.dart';
 import 'core/deep_link/deep_link_service.dart';
 import 'core/router/app_router.dart';
+import 'core/services/analytics_service.dart';
 import 'core/services/app_upgrader.dart';
 import 'core/services/clarity_service.dart';
+import 'core/services/crashlytics_service.dart';
 import 'core/services/locator.dart';
 import 'core/services/location/location_cubit.dart';
 import 'core/services/notification/notification_service.dart';
@@ -50,12 +52,17 @@ class _AppState extends State<App> {
     clarity.bind();
     clarity.attachRouter(_router);
     clarity.syncSession(getIt<SessionCubit>().state);
+    final analytics = getIt<AnalyticsService>();
+    analytics.attachRouter(_router);
+    await analytics.syncSession(getIt<SessionCubit>().state);
+    await getIt<CrashlyticsService>().syncSession(getIt<SessionCubit>().state);
   }
 
   @override
   void dispose() {
     getIt<DeepLinkService>().dispose();
     getIt<ClarityService>().dispose();
+    getIt<AnalyticsService>().dispose();
     _router.dispose();
     super.dispose();
   }
@@ -75,6 +82,8 @@ class _AppState extends State<App> {
             previous.isAuthenticated != current.isAuthenticated,
         listener: (context, state) {
           getIt<ClarityService>().syncSession(state);
+          getIt<AnalyticsService>().syncSession(state);
+          getIt<CrashlyticsService>().syncSession(state);
           if (state.isAuthenticated) {
             getIt<DeepLinkService>().flushPending();
             getIt<ProfileCubit>().ensureLoaded();

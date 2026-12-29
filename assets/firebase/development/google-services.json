@@ -1,45 +1,36 @@
 {
   "project_info": {
-    "project_number": "351886837361",
-    "project_id": "arena-b60be",
-    "storage_bucket": "arena-b60be.firebasestorage.app"
+    "project_number": "500364869438",
+    "project_id": "sportivo-dev",
+    "storage_bucket": "sportivo-dev.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:351886837361:android:67af6b46cd30cba4e0bdd0",
-        "android_client_info": {
-          "package_name": "com.zorixsolutions.arana"
-        }
-      },
-      "oauth_client": [],
-      "api_key": [
-        {
-          "current_key": "AIzaSyBXWRnYu_mz2Vor02DBxbPM86eTZGvwsnw"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": []
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:351886837361:android:67af6b46cd30cba4e0bdd0",
+        "mobilesdk_app_id": "1:500364869438:android:39650b170476251552b66f",
         "android_client_info": {
           "package_name": "com.zorixsolutions.arana.dev"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "500364869438-vrta6rbuhnmd92oqel67gd2s1edprh8r.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
-          "current_key": "AIzaSyBXWRnYu_mz2Vor02DBxbPM86eTZGvwsnw"
+          "current_key": "AIzaSyAygl-d2FRY7kpEc5xm2uQAUA_5cgJgswk"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "500364869438-vrta6rbuhnmd92oqel67gd2s1edprh8r.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

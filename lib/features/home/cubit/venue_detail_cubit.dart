@@ -1,7 +1,11 @@
+import 'dart:async' show unawaited;
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/enums/app_loading.dart';
+import '../../../core/services/analytics_service.dart';
+import '../../../core/services/locator.dart';
 import '../model/areana_models.dart';
 import '../model/sport_game.dart';
 import '../model/venue.dart';
@@ -99,10 +103,8 @@ class VenueDetailCubit extends Cubit<VenueDetailState> {
       success: (detail) async {
         emit(state.copyWith(status: AppLoading.success, detail: detail));
         await _repository.postVenueEvent(venueId: venueId, type: 'view');
-        await Future.wait([
-          loadPreviewReviews(),
-          loadRelated(detail.venue),
-        ]);
+        unawaited(maybeGet<AnalyticsService>()?.logVenueView(venueId));
+        await Future.wait([loadPreviewReviews(), loadRelated(detail.venue)]);
       },
       failure: (error) {
         emit(
@@ -228,6 +230,12 @@ class CourtDetailCubit extends Cubit<CourtDetailState> {
           venueId: detail.venueId,
           type: 'court_view',
           courtId: courtId,
+        );
+        unawaited(
+          maybeGet<AnalyticsService>()?.logCourtView(
+            venueId: detail.venueId,
+            courtId: courtId,
+          ),
         );
         await loadMoreReviews();
       },

@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/enums/app_loading.dart';
+import '../../../core/services/analytics_service.dart';
 import '../../../core/services/api_result.dart';
+import '../../../core/services/locator.dart';
 import '../model/otp_models.dart';
 import 'auth_repository.dart';
 import 'auth_state.dart';
@@ -294,13 +296,15 @@ class AuthCubit extends Cubit<AuthState> {
     final cleanPhone = phoneController.text.trim();
     final city = cityController.text.trim();
     final referral = referralController.text.trim().toUpperCase();
-    emit(state.copyWith(
-      status: AppLoading.loading,
-      errorMessage: '',
-      noticeMessage: '',
-      loaderTitle: 'Completing profile',
-      errorTitle: 'Could not complete profile',
-    ));
+    emit(
+      state.copyWith(
+        status: AppLoading.loading,
+        errorMessage: '',
+        noticeMessage: '',
+        loaderTitle: 'Completing profile',
+        errorTitle: 'Could not complete profile',
+      ),
+    );
     final result = await _repository.completeProfile(
       name: cleanName,
       phone: cleanPhone,
@@ -314,13 +318,15 @@ class AuthCubit extends Cubit<AuthState> {
         referralStatus: response.referralStatus,
         referralEntered: referral.isNotEmpty,
       ),
-      failure: (error) => emit(state.copyWith(
-        status: AppLoading.error,
-        errorMessage: error.message.isEmpty
-            ? 'Could not complete your profile. Please try again.'
-            : error.message,
-        errorTitle: 'Could not complete profile',
-      )),
+      failure: (error) => emit(
+        state.copyWith(
+          status: AppLoading.error,
+          errorMessage: error.message.isEmpty
+              ? 'Could not complete your profile. Please try again.'
+              : error.message,
+          errorTitle: 'Could not complete profile',
+        ),
+      ),
     );
   }
 
@@ -343,21 +349,24 @@ class AuthCubit extends Cubit<AuthState> {
       );
       return;
     }
+    unawaited(maybeGet<AnalyticsService>()?.logLogin());
     _stopOtpTimer();
     otpController.clear();
     if (!response.isProfileCompleted) {
       nameController.text = response.userName;
       phoneController.text = response.userPhone;
       cityController.text = response.userCity;
-      emit(state.copyWith(
-        status: AppLoading.initial,
-        step: AuthStep.signup,
-        noticeMessage: 'Email verified. Complete your profile below.',
-        errorMessage: '',
-        failedAttempts: 0,
-        otpResendSeconds: 0,
-        clearOtpExpiry: true,
-      ));
+      emit(
+        state.copyWith(
+          status: AppLoading.initial,
+          step: AuthStep.signup,
+          noticeMessage: 'Email verified. Complete your profile below.',
+          errorMessage: '',
+          failedAttempts: 0,
+          otpResendSeconds: 0,
+          clearOtpExpiry: true,
+        ),
+      );
       return;
     }
     _finishProfile(
@@ -373,35 +382,41 @@ class AuthCubit extends Cubit<AuthState> {
     required bool referralEntered,
   }) {
     if (welcomePromoCode != null && welcomePromoCode.isNotEmpty) {
-      emit(state.copyWith(
-        status: AppLoading.initial,
-        errorMessage: '',
-        noticeMessage: '',
-        step: AuthStep.done,
-        welcomePromoCode: welcomePromoCode,
-        clearOtpExpiry: true,
-      ));
+      emit(
+        state.copyWith(
+          status: AppLoading.initial,
+          errorMessage: '',
+          noticeMessage: '',
+          step: AuthStep.done,
+          welcomePromoCode: welcomePromoCode,
+          clearOtpExpiry: true,
+        ),
+      );
       return;
     }
     if (referralEntered) {
       final notice = _referralNoticeFor(referralStatus);
       if (notice.isNotEmpty) {
-        emit(state.copyWith(
-          status: AppLoading.initial,
-          errorMessage: '',
-          noticeMessage: '',
-          step: AuthStep.done,
-          referralNotice: notice,
-          clearOtpExpiry: true,
-        ));
+        emit(
+          state.copyWith(
+            status: AppLoading.initial,
+            errorMessage: '',
+            noticeMessage: '',
+            step: AuthStep.done,
+            referralNotice: notice,
+            clearOtpExpiry: true,
+          ),
+        );
         return;
       }
     }
-    emit(state.copyWith(
-      status: AppLoading.success,
-      errorMessage: '',
-      clearOtpExpiry: true,
-    ));
+    emit(
+      state.copyWith(
+        status: AppLoading.success,
+        errorMessage: '',
+        clearOtpExpiry: true,
+      ),
+    );
   }
 
   bool _blockedByExpiryOrLock() {

@@ -45,7 +45,9 @@ import 'location/location_service.dart';
 import 'notification/notification_service.dart';
 import 'notification/push_messaging.dart';
 import 'notification/remote_notification_bridge.dart';
+import 'analytics_service.dart';
 import 'clarity_service.dart';
+import 'crashlytics_service.dart';
 import 'explore_session_store.dart';
 import 'recent_search_store.dart';
 import 'session_cubit.dart';
@@ -53,6 +55,8 @@ import 'session_store.dart';
 import 'token_store.dart';
 
 final GetIt getIt = GetIt.instance;
+
+T? maybeGet<T extends Object>() => getIt.isRegistered<T>() ? getIt<T>() : null;
 
 void setupLocator() {
   getIt
@@ -97,6 +101,8 @@ void setupLocator() {
       () => LocationCubit(getIt<LocationService>()),
     )
     ..registerLazySingleton<ClarityService>(ClarityService.new)
+    ..registerLazySingleton<AnalyticsService>(AnalyticsService.new)
+    ..registerLazySingleton<CrashlyticsService>(CrashlyticsService.new)
     ..registerLazySingleton<InAppReviewService>(InAppReviewService.new)
     ..registerLazySingleton<TokenStore>(() => TokenStore(getIt<SessionStore>()))
     ..registerLazySingleton<Dio>(DioService.create)

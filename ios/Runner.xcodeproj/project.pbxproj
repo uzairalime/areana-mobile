@@ -248,6 +248,7 @@
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 				4365B123CC078FA21F7C4A37 /* [CP] Embed Pods Frameworks */,
 				E43BFD6A5BE865A8B8AC2D67 /* [CP] Copy Pods Resources */,
+				C8A91F2E4B7D4C1A9E6F0123 /* [firebase_crashlytics] Crashlytics Upload Symbols */,
 			);
 			buildRules = (
 			);
@@ -373,6 +374,26 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
+		};
+		C8A91F2E4B7D4C1A9E6F0123 /* [firebase_crashlytics] Crashlytics Upload Symbols */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${TARGET_NAME}",
+				"$(SRCROOT)/$(BUILT_PRODUCTS_DIR)/$(INFOPLIST_PATH)",
+			);
+			name = "[firebase_crashlytics] Crashlytics Upload Symbols";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/FirebaseCrashlytics/run\"\n";
 		};
 		B0D8DBAF99E6F9B71FF1E503 /* Firebase Setup */ = {
 			isa = PBXShellScriptBuildPhase;

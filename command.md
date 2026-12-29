@@ -149,6 +149,18 @@ Open `ios/Runner.xcworkspace`, pick scheme **development** or **production**, th
 
 After flavors, always pass `--flavor`. Staging Play uploads use **development**. Live Play uploads use **production**.
 
+## Firebase Analytics and Crashlytics
+
+Production release builds send Google Analytics and Crashlytics. Development/staging and debug builds keep collection off. Identity is the player id only — never email, phone, or name.
+
+Enable Google Analytics and Crashlytics in the Firebase console for project `arena-b60be` (account `zorixsolution@gmail.com`). If the console regenerates app config, replace the flavor files under `assets/firebase/` and the copied Android/iOS flavor files. The production iOS plist must show Analytics enabled.
+
+A native plugin change needs a full rebuild, not hot restart. iOS archives upload dSYMs through the Crashlytics run script. If a build uses `--split-debug-info`, upload Android symbols with:
+
+```bash
+firebase crashlytics:symbols:upload --app=FIREBASE_APP_ID PATH/TO/symbols
+```
+
 ---
 
 ## Config keys

@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/enums/app_loading.dart';
 import '../../../core/models/country_dial_code.dart';
+import '../../../core/services/analytics_service.dart';
+import '../../../core/services/locator.dart';
 import '../../../core/services/notification/notification_service.dart';
 import '../../../core/services/session_cubit.dart';
 import '../../../core/utils/app_haptics.dart';
@@ -394,6 +396,12 @@ class BookingCubit extends Cubit<BookingState> {
             confirmStatus: AppLoading.success,
             confirmation: confirmation,
             errorMessage: '',
+          ),
+        );
+        unawaited(
+          maybeGet<AnalyticsService>()?.logBookingConfirmed(
+            venueId: confirmation.venueId,
+            courtId: confirmation.courtId,
           ),
         );
         unawaited(
