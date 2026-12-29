@@ -30,10 +30,12 @@ class AppConfig {
     defaultValue: false,
   );
 
-  /// Optional Web client ID. When set, both platforms request an ID
-  /// token whose `aud` is this value.
+  /// Web client ID. Android needs this to mint an ID token after the
+  /// account picker. A build that omits `--dart-define-from-file` still
+  /// uses the production Web client.
   static const String googleServerClientId = String.fromEnvironment(
     'GOOGLE_SERVER_CLIENT_ID',
+    defaultValue: GoogleOAuth.webClientId,
   );
 
   static const String googleAndroidClientId = String.fromEnvironment(
@@ -52,11 +54,11 @@ class AppConfig {
       googleServerClientId.trim().isNotEmpty;
 
   /// Audience passed to `GoogleSignIn.initialize(serverClientId:)`.
-  /// Android needs this to mint an ID token; iOS uses [googleIosClientId].
+  /// Android Credential Manager requires the Web client ID here.
   static String get googleIdTokenAudience {
     final web = googleServerClientId.trim();
     if (web.isNotEmpty) return web;
-    return googleAndroidClientId.trim();
+    return GoogleOAuth.webClientId;
   }
 
   static bool get isDevelopment => flavor == 'development';

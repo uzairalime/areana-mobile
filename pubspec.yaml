@@ -64,6 +64,8 @@ dependencies:
   firebase_messaging: ^16.1.0
   clarity_flutter: ^1.10.1
   geocoding: ^5.0.1
+  image_picker_android: ^0.8.13+26
+  image_picker_platform_interface: ^2.11.2
 
 dev_dependencies:
   flutter_test:

@@ -6,9 +6,11 @@ import 'app.dart';
 import 'core/config/app_config.dart';
 import 'core/services/locator.dart';
 import 'core/services/session_cubit.dart';
+import 'core/utils/android_photo_picker.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  enableAndroidPhotoPicker();
   debugPrint(
     'Flavor=${AppConfig.flavor} API=${AppConfig.apiBaseUrl} '
     'mock=${AppConfig.useMockApi}',

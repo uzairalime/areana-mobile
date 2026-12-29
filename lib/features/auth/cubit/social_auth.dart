@@ -142,13 +142,12 @@ class DeviceSocialAuth implements SocialAuth {
     final iosClientId = AppConfig.googleIosClientId.trim();
     final webClientId = AppConfig.googleServerClientId.trim();
     final androidAudience = AppConfig.googleIdTokenAudience;
-    // No Web client yet: iOS tokens `aud` the iOS ID; Android needs
-    // serverClientId to mint an ID token, so it uses the Android ID.
+    // Android Credential Manager mints the ID token only for the Web
+    // client. The Android client ID is the SHA-bound app identity, not
+    // the token audience.
     await GoogleSignIn.instance.initialize(
       clientId: ios && iosClientId.isNotEmpty ? iosClientId : null,
-      serverClientId: ios
-          ? (webClientId.isEmpty ? null : webClientId)
-          : (androidAudience.isEmpty ? null : androidAudience),
+      serverClientId: webClientId.isNotEmpty ? webClientId : androidAudience,
     );
     if (!GoogleSignIn.instance.supportsAuthenticate()) {
       throw const SocialAuthException(

@@ -38,9 +38,9 @@ void main() {
       expect(AppConfig.googleIosClientId, GoogleOAuth.iosClientId);
     });
 
-    test('ID-token audience prefers the Android client when no Web client is set', () {
-      expect(AppConfig.googleServerClientId, isEmpty);
-      expect(AppConfig.googleIdTokenAudience, GoogleOAuth.androidClientId);
+    test('ID-token audience is the Web client Android needs after the picker', () {
+      expect(AppConfig.googleServerClientId, GoogleOAuth.webClientId);
+      expect(AppConfig.googleIdTokenAudience, GoogleOAuth.webClientId);
     });
   });
 }
