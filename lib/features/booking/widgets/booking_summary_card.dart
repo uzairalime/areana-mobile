@@ -24,6 +24,7 @@ class BookingSummaryCard extends StatelessWidget {
     }
     return AppCard(
       child: Column(
+        crossAxisAlignment: .stretch,
         children: [
           Row(
             crossAxisAlignment: .start,
@@ -103,42 +104,31 @@ class BookingSummaryCard extends StatelessWidget {
             ],
           ),
           14.h,
-          Row(
-            crossAxisAlignment: .center,
-            children: [
-              Column(
-                crossAxisAlignment: .start,
-                children: [
-                  Text(
-                    'Court',
-                    style: context.textTheme.labelSmall?.copyWith(
-                      color: AppColors.textSecondary,
-                      fontWeight: .w600,
-                      fontSize: 11,
-                    ),
-                  ),
-                  6.h,
-                  if (court != null)
-                    VenueCourtCard(court: court, selected: true)
-                  else
-                    Text(
-                      '—',
-                      style: context.textTheme.labelLarge?.copyWith(
-                        fontWeight: .w800,
-                        fontSize: 14,
-                      ),
-                    ),
-                ],
-              ).expand(),
-              12.w,
-              _MetaTile(
-                icon: Icons.timer_outlined,
-                label: 'Slots',
-                value:
-                    '${state.slotCount} slot${state.slotCount == 1 ? '' : 's'}',
-              ),
-            ],
+          _MetaTile(
+            icon: Icons.timer_outlined,
+            label: 'Slots',
+            value: '${state.slotCount} slot${state.slotCount == 1 ? '' : 's'}',
           ),
+          14.h,
+          Text(
+            'Court',
+            style: context.textTheme.labelSmall?.copyWith(
+              color: AppColors.textSecondary,
+              fontWeight: .w600,
+              fontSize: 11,
+            ),
+          ),
+          6.h,
+          if (court != null)
+            VenueCourtCard(court: court, selected: true)
+          else
+            Text(
+              '—',
+              style: context.textTheme.labelLarge?.copyWith(
+                fontWeight: .w800,
+                fontSize: 14,
+              ),
+            ),
         ],
       ),
     );
