@@ -1,7 +1,7 @@
 {
   "FLAVOR": "production",
   "APPLICATION_ID": "com.zorixsolutions.arana",
-  "API_BASE_URL": "https://api.arenax.buzz/api/",
+  "API_BASE_URL": "https://api.sportivo.pk/api/",
   "USE_MOCK_API": "false",
   "GOOGLE_SERVER_CLIENT_ID": "404837736422-fn2ut8ij3qua73c1d7o82uqs0qetl2ek.apps.googleusercontent.com",
   "GOOGLE_ANDROID_CLIENT_ID": "404837736422-q2c7hr5bm655qql40m2kgfq5lkf9bcbh.apps.googleusercontent.com",

@@ -112,13 +112,25 @@ Outputs:
 
 Release builds are signed with the upload keystore in `android/app/upload-keystore.jks` (`android/key.properties`). Both files are gitignored. Back them up: Play ties later updates to this upload key. A release build fails if `android/key.properties` is missing, so a debug-signed bundle cannot be uploaded by accident.
 
+The app has two native flavors. Staging / Play testing uses **development** (`Sportivo Dev`, `com.zorixsolutions.arana.dev`). The live store listing uses **production** (`Sportivo`, `com.zorixsolutions.arana`).
+
+Staging:
+
+```bash
+flutter build appbundle --flavor development --release -t lib/main.dart \
+  --dart-define-from-file=config.development.json
+```
+
+Production:
+
 ```bash
 flutter build appbundle --flavor production --release -t lib/main.dart \
   --dart-define-from-file=config.production.json
 ```
 
-Output:
+Outputs:
 
+- `build/app/outputs/bundle/developmentRelease/app-development-release.aab`
 - `build/app/outputs/bundle/productionRelease/app-production-release.aab`
 
 ---
@@ -135,7 +147,7 @@ flutter build ipa --flavor production --release -t lib/main.dart \
 
 Open `ios/Runner.xcworkspace`, pick scheme **development** or **production**, then Run / Archive.
 
-After flavors, always pass `--flavor`. Store uploads use **production** only.
+After flavors, always pass `--flavor`. Staging Play uploads use **development**. Live Play uploads use **production**.
 
 ---
 
