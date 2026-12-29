@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/consts/app_colors.dart';
 import '../../../core/consts/app_icons.dart';
-import '../../../core/widgets/app_card.dart';
 import '../../../core/consts/app_sizes.dart';
 import '../../../core/utils/venue_share.dart';
 import '../../../core/enums/app_loading.dart';
@@ -245,16 +244,20 @@ class PickSlotCourtPicker extends StatelessWidget {
           ),
         ),
         10.h,
-        for (final court in state.courts) ...[
-          VenueCourtCard(
-            court: court,
-            coverUrl: state.venue?.coverUrl ?? '',
-            heroColor: state.venue?.heroColor ?? AppColors.primary,
-            selected: court.id == state.selectedCourtId,
-            onTap: state.isEditing ? null : () => cubit.selectCourt(court.id),
-          ),
-          AppCard.gap.h,
-        ],
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final court in state.courts)
+              VenueCourtCard(
+                court: court,
+                selected: court.id == state.selectedCourtId,
+                onTap: state.isEditing
+                    ? null
+                    : () => cubit.selectCourt(court.id),
+              ),
+          ],
+        ),
       ],
     );
   }

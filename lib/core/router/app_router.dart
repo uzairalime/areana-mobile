@@ -9,6 +9,7 @@ import '../../features/auth/screen/splash_screen.dart';
 import '../../features/booking/cubit/booking_cubit.dart';
 import '../../features/booking/model/booking_profile_gate.dart';
 import '../../features/booking/screen/booking_confirmed_screen.dart';
+import '../../features/booking/screen/booking_details_screen.dart';
 import '../../features/booking/screen/checkout_screen.dart';
 import '../../features/booking/screen/pick_slot_screen.dart';
 import '../../features/bookings/cubit/bookings_cubit.dart';
@@ -90,6 +91,7 @@ abstract final class AppRoutes {
   static const venueDetail = '/venue';
   static const courtDetail = '/court';
   static const pickSlot = '/booking/slot';
+  static const bookingDetails = '/booking/details';
   static const checkout = '/booking/checkout';
   static const bookingConfirmed = '/booking/confirmed';
   static const shop = '/shop';
@@ -319,6 +321,18 @@ GoRouter createAppRouter({GlobalKey<NavigatorState>? navigatorKey}) {
             BlocProvider.value(
               value: getIt<BookingCubit>(),
               child: const ProfileScope(child: PickSlotScreen()),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.bookingDetails,
+        pageBuilder: (context, state) {
+          return _appPage(
+            state,
+            BlocProvider.value(
+              value: getIt<BookingCubit>(),
+              child: const BookingDetailsScreen(),
             ),
           );
         },

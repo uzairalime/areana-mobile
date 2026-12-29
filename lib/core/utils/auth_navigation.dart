@@ -10,11 +10,14 @@ abstract final class AuthNavigation {
     return GoRouterState.of(context).uri.queryParameters['next'];
   }
 
-  /// After access_token is stored: refresh profile, then route to home/checkout.
+  /// After access_token is stored: refresh profile, then route to
+  /// home, booking details, or checkout.
   static void afterAuthSuccess(BuildContext context, {String? next}) {
     getIt<ProfileRepository>().fetchOverview();
     final target = next ?? nextOf(context);
     switch (target) {
+      case 'details':
+        context.go(AppRoutes.bookingDetails);
       case 'checkout':
         context.go(AppRoutes.checkout);
       case 'home':

@@ -1,38 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/consts/app_colors.dart';
-import '../../../core/widgets/app_card.dart';
 import '../../../core/extensions/extensions.dart';
-import '../../../core/media_slider/cache_image.dart';
-import '../../../core/utils/money_format.dart';
-import '../../booking/widgets/court_hero_canvas.dart';
+import '../../../core/widgets/app_card.dart';
 import '../model/areana_models.dart';
 import '../model/sport_game.dart';
 
-/// Court row for the booking court picker. Pass [onTap] to select.
+/// Compact court choice: sport icon, sport type, and indoor or outdoor.
 class VenueCourtCard extends StatelessWidget {
   const VenueCourtCard({
     super.key,
     required this.court,
-    required this.coverUrl,
-    required this.heroColor,
     this.selected = false,
     this.onTap,
   });
 
   final AreanaCourt court;
-  final String coverUrl;
-  final Color heroColor;
   final bool selected;
   final VoidCallback? onTap;
-
-  String get _thumbUrl {
-    for (final url in court.images) {
-      final trimmed = url.trim();
-      if (trimmed.isNotEmpty) return trimmed;
-    }
-    return coverUrl;
-  }
 
   String get _sportLabel {
     final sport = SportGame.match(court.sport);
@@ -42,6 +27,12 @@ class VenueCourtCard extends StatelessWidget {
 
   IconData get _sportIcon => SportGame.match(court.sport)?.icon ?? Icons.sports;
 
+  Color get _sportBackground =>
+      SportGame.match(court.sport)?.background ?? AppColors.primarySoft;
+
+  Color get _sportForeground =>
+      SportGame.match(court.sport)?.foreground ?? AppColors.primary;
+
   IconData get _settingIcon =>
       court.indoor ? Icons.house_outlined : Icons.wb_sunny_outlined;
 
@@ -49,94 +40,53 @@ class VenueCourtCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      selected: selected,
-      onTap: onTap,
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: SizedBox(
-              width: 56,
-              height: 56,
-              child: CacheImage(
-                url: _thumbUrl,
-                width: 56,
-                height: 56,
-                memCacheWidth: 168,
-                errorWidget: CourtHeroCanvas(
-                  color: heroColor,
-                  height: 56,
-                  showGradient: false,
-                ),
+    return IntrinsicWidth(
+      child: AppCard(
+        selected: selected,
+        onTap: onTap,
+        padding: const .symmetric(horizontal: 12, vertical: 10),
+        child: Row(
+          mainAxisSize: .min,
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: _sportBackground,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: SizedBox(
+                width: 32,
+                height: 32,
+                child: Icon(_sportIcon, size: 18, color: _sportForeground),
               ),
             ),
-          ),
-          12.w,
-          Column(
-            crossAxisAlignment: .start,
-            children: [
-              Text(
-                court.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.textTheme.titleSmall?.copyWith(
-                  fontWeight: .w800,
-                  fontSize: 15,
-                ),
+            8.w,
+            Text(
+              _sportLabel,
+              style: context.textTheme.titleSmall?.copyWith(
+                fontWeight: .w800,
+                fontSize: 14,
               ),
-              6.h,
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  _CourtMetaChip(icon: _sportIcon, label: _sportLabel),
-                  _CourtMetaChip(icon: _settingIcon, label: _settingLabel),
-                ],
-              ),
-              6.h,
-              Text(
-                '${MoneyFormat.pkr(court.pricePerHour)}/hr',
-                style: context.textTheme.labelLarge?.copyWith(
-                  fontWeight: .w800,
-                  color: AppColors.primary,
-                ),
-              ),
-            ],
-          ).expand(),
-        ],
-      ),
-    );
-  }
-}
-
-class _CourtMetaChip extends StatelessWidget {
-  const _CourtMetaChip({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: .min,
-        children: [
-          Icon(icon, size: 13, color: AppColors.primary),
-          4.w,
-          Text(
-            label,
-            style: context.textTheme.labelSmall?.copyWith(
-              fontWeight: .w700,
-              fontSize: 11,
             ),
-          ),
-        ],
-      ).paddingSymmetric(horizontal: 8, vertical: 4),
+            8.w,
+            Container(
+              width: 1,
+              height: 16,
+              color: selected ? AppColors.primary : AppColors.outline,
+            ),
+            8.w,
+            Icon(_settingIcon, size: 15, color: AppColors.textSecondary),
+            4.w,
+            Text(
+              _settingLabel,
+              style: context.textTheme.labelMedium?.copyWith(
+                fontWeight: .w700,
+                color: AppColors.textBody,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

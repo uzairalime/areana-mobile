@@ -4,34 +4,52 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/enums/app_loading.dart';
+import '../../../core/models/country_dial_code.dart';
 import '../../../core/services/notification/notification_service.dart';
+import '../../../core/services/session_cubit.dart';
 import '../../../core/utils/app_haptics.dart';
+import '../../auth/cubit/auth_repository.dart';
+import '../../auth/model/user_model.dart';
 import '../../bookings/cubit/bookings_repository.dart';
 import '../../home/model/areana_models.dart';
 import '../../home/model/venue.dart';
+import '../../profile/cubit/profile_repository.dart';
+import '../model/booking_contact.dart';
 import 'booking_repository.dart';
 import 'booking_state.dart';
 
 /// Court-first booking, like user-web: pick a court, a date, a slot
-/// (plus consecutive slots via slotCount), an optional promo, then
-/// confirm pay-at-venue. The server is the final guard: a clash or a
-/// changed price surfaces as its 400/409 message, never a local guess.
+/// (plus consecutive slots via slotCount), save name and mobile,
+/// review, then confirm pay-at-venue. The server is the final guard:
+/// a clash or a changed price surfaces as its 400/409 message, never
+/// a local guess.
 class BookingCubit extends Cubit<BookingState> {
   BookingCubit(
     this._repository,
     this._notifications, {
     this._bookings,
+    this._auth,
+    this._profile,
+    this._session,
   }) : super(const BookingState());
 
   final BookingRepository _repository;
   final NotificationService _notifications;
   final BookingsRepository? _bookings;
+  final AuthRepository? _auth;
+  final ProfileRepository? _profile;
+  final SessionCubit? _session;
   final promoController = TextEditingController();
+  final formKey = GlobalKey<FormState>();
+  final nameController = TextEditingController();
+  final phoneController = TextEditingController();
+  CountryDialCode contactCountry = CountryDialCode.pakistan;
   int _flowId = 0;
   int _availabilityRequestId = 0;
   int _promoRequestId = 0;
   BookingEdit? _edit;
   String? _editCourtId;
+  String? _contactUserId;
 
   Future<void> start(
     Venue venue, {
@@ -49,6 +67,10 @@ class BookingCubit extends Cubit<BookingState> {
     final activeEdit = _edit;
     final courtPreference = preselectedCourtId ?? _editCourtId;
     promoController.clear();
+    _contactUserId = null;
+    nameController.clear();
+    phoneController.clear();
+    contactCountry = CountryDialCode.pakistan;
     emit(
       BookingState(
         status: AppLoading.loading,
@@ -74,7 +96,8 @@ class BookingCubit extends Cubit<BookingState> {
         final slotMinutes = court.isEmpty ? 60 : court.first.slotMinutes;
         final rawCount = activeEdit == null
             ? 1
-            : activeEdit.durationMinutes ~/ (slotMinutes <= 0 ? 60 : slotMinutes);
+            : activeEdit.durationMinutes ~/
+                  (slotMinutes <= 0 ? 60 : slotMinutes);
         final slotCount = rawCount < 1 ? 1 : (rawCount > 80 ? 80 : rawCount);
         emit(
           state.copyWith(
@@ -197,9 +220,8 @@ class BookingCubit extends Cubit<BookingState> {
   Future<void> selectDate(DateTime date) async {
     if (state.confirmStatus.isLoading) return;
     final day = DateTime(date.year, date.month, date.day);
-    final allowed = bookableDates(state.maxAdvanceDays).any(
-      (item) => item == day,
-    );
+    final allowed = bookableDates(state.maxAdvanceDays)
+        .any((item) => item == day);
     if (!allowed) return;
     final value = formatDate(day);
     if (value == state.selectedDate) return;
@@ -415,9 +437,116 @@ class BookingCubit extends Cubit<BookingState> {
     emit(state.copyWith(confirmStatus: AppLoading.initial, errorMessage: ''));
   }
 
+  /// Fill the details form from the signed-in player once per user.
+  void syncContactFromUser(UserModel user) {
+    if (_contactUserId == user.id) return;
+    _contactUserId = user.id;
+    contactCountry = CountryDialCode.fromPhone(user.phone);
+    nameController.text = user.name;
+    phoneController.text = CountryDialCode.nationalNumber(
+      user.phone,
+      contactCountry,
+    );
+  }
+
+  void setContactCountry(CountryDialCode country) {
+    contactCountry = country;
+  }
+
+  String get composedPhone => contactCountry.compose(phoneController.text);
+
+  /// Persist name and mobile before review. Unchanged complete profiles
+  /// skip the network. Incomplete Google profiles use complete-profile,
+  /// with a PATCH fallback on 409.
+  Future<void> saveContact() async {
+    if (state.contactStatus.isLoading) return;
+    if (!(formKey.currentState?.validate() ?? false)) return;
+
+    final name = nameController.text.trim();
+    final phone = composedPhone;
+    final issue = bookingContactIssue(name, phone);
+    if (issue != null) return;
+
+    final session = _session;
+    final auth = _auth;
+    final profile = _profile;
+    final user = session?.state.user;
+    if (session == null ||
+        auth == null ||
+        profile == null ||
+        user == null ||
+        !session.state.isAuthenticated) {
+      emit(
+        state.copyWith(
+          contactStatus: AppLoading.error,
+          errorMessage: 'Please sign in to save your details.',
+        ),
+      );
+      return;
+    }
+
+    final incomplete = !user.isProfileCompleted;
+    final changed = bookingContactChanged(
+      name: name,
+      phone: phone,
+      currentName: user.name,
+      currentPhone: user.phone,
+    );
+    if (!incomplete && !changed) {
+      emit(state.copyWith(contactStatus: AppLoading.success, errorMessage: ''));
+      return;
+    }
+
+    emit(state.copyWith(contactStatus: AppLoading.loading, errorMessage: ''));
+    String? saveError;
+    if (incomplete) {
+      final result = await auth.completeProfile(name: name, phone: phone);
+      if (isClosed) return;
+      final error = result.errorOrNull;
+      if (error != null && error.statusCode == 409) {
+        final fallback = await profile.updateProfile(name: name, phone: phone);
+        if (isClosed) return;
+        saveError = fallback.errorOrNull?.message;
+      } else {
+        saveError = error?.message;
+      }
+    } else {
+      final result = await profile.updateProfile(name: name, phone: phone);
+      if (isClosed) return;
+      saveError = result.errorOrNull?.message;
+    }
+    if (saveError != null) {
+      emit(
+        state.copyWith(
+          contactStatus: AppLoading.error,
+          errorMessage: saveError.isEmpty
+              ? 'Could not save your info'
+              : saveError,
+        ),
+      );
+      return;
+    }
+    emit(state.copyWith(contactStatus: AppLoading.success, errorMessage: ''));
+  }
+
+  void clearContactStatus() {
+    if (state.contactStatus.isInitial &&
+        (state.confirmStatus.isError || state.errorMessage.isEmpty)) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        contactStatus: AppLoading.initial,
+        errorMessage: state.confirmStatus.isError ? state.errorMessage : '',
+      ),
+    );
+  }
+
   @override
   Future<void> close() {
     promoController.dispose();
+    nameController.dispose();
+    phoneController.dispose();
     return super.close();
   }
 }

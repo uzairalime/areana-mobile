@@ -48,7 +48,7 @@ class CheckoutGuestCallout extends StatelessWidget {
               ),
               4.h,
               Text(
-                'You will log in or create an account when you confirm. Your court, date and time stay saved.',
+                'Log in or create an account to add your name and mobile number. Your court, date and time stay saved.',
                 style: context.textTheme.bodySmall?.copyWith(
                   color: AppColors.textSecondary,
                   fontSize: 13,
@@ -63,64 +63,69 @@ class CheckoutGuestCallout extends StatelessWidget {
   }
 }
 
-class CheckoutAccountCard extends StatelessWidget {
-  const CheckoutAccountCard({super.key, required this.user});
+class CheckoutReviewContactCard extends StatelessWidget {
+  const CheckoutReviewContactCard({super.key, required this.user, this.onEdit});
 
   final UserModel user;
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
-    final name = user.name.isEmpty ? 'Player' : user.name;
-    final phone = user.phone.isNotEmpty ? user.phone : user.email;
+    final name = user.name.trim().isEmpty ? 'Player' : user.name.trim();
+    final phone = user.phone.trim().isNotEmpty
+        ? user.phone.trim()
+        : 'Add a mobile number';
     return AppCard(
-      child: Row(
+      child: Column(
+        crossAxisAlignment: .start,
         children: [
-          ProfileAvatar(username: name, url: user.avatarUrl, size: 44),
-          12.w,
-          Column(
-            crossAxisAlignment: .start,
+          Row(
             children: [
               Text(
-                name,
+                'Your details',
                 style: context.textTheme.titleSmall?.copyWith(
                   fontWeight: .w800,
-                  fontSize: 15,
+                  fontSize: 16,
                 ),
-              ),
-              2.h,
-              Text(
-                phone,
-                style: context.textTheme.bodySmall?.copyWith(
-                  color: AppColors.textSecondary,
-                  fontSize: 13,
-                ),
-              ),
-            ],
-          ).expand(),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: AppColors.accentSoft,
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Row(
-              mainAxisSize: .min,
-              children: [
-                const Icon(
-                  Icons.check_circle,
-                  size: 14,
-                  color: AppColors.payBadgeText,
-                ),
-                4.w,
+              ).expand(),
+              if (onEdit != null)
                 Text(
-                  'Logged in',
-                  style: context.textTheme.labelMedium?.copyWith(
-                    color: AppColors.payBadgeText,
+                  'Edit',
+                  style: context.textTheme.labelLarge?.copyWith(
+                    color: AppColors.primary,
                     fontWeight: .w800,
-                    fontSize: 12,
                   ),
-                ),
-              ],
-            ).paddingSymmetric(horizontal: 10, vertical: 6),
+                ).onTap(onEdit),
+            ],
+          ),
+          12.h,
+          Row(
+            children: [
+              ProfileAvatar(username: name, url: user.avatarUrl, size: 44),
+              12.w,
+              Column(
+                crossAxisAlignment: .start,
+                children: [
+                  Text(
+                    name,
+                    style: context.textTheme.titleSmall?.copyWith(
+                      fontWeight: .w800,
+                      fontSize: 15,
+                    ),
+                  ),
+                  2.h,
+                  Text(
+                    phone,
+                    style: context.textTheme.bodySmall?.copyWith(
+                      color: user.phone.trim().isEmpty
+                          ? AppColors.error
+                          : AppColors.textSecondary,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ).expand(),
+            ],
           ),
         ],
       ),

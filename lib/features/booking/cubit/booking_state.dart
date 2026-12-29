@@ -74,6 +74,7 @@ class BookingState extends Equatable {
   const BookingState({
     this.status = AppLoading.initial,
     this.slotsStatus = AppLoading.initial,
+    this.contactStatus = AppLoading.initial,
     this.confirmStatus = AppLoading.initial,
     this.errorMessage = '',
     this.venue,
@@ -101,6 +102,9 @@ class BookingState extends Equatable {
   /// Availability for the selected court/date. Date and court changes
   /// shimmer only the slot grid, not the whole pick-slot page.
   final AppLoading slotsStatus;
+
+  /// Saving name and mobile on the details step.
+  final AppLoading contactStatus;
   final AppLoading confirmStatus;
   final String errorMessage;
   final Venue? venue;
@@ -207,6 +211,7 @@ class BookingState extends Equatable {
   BookingState copyWith({
     AppLoading? status,
     AppLoading? slotsStatus,
+    AppLoading? contactStatus,
     AppLoading? confirmStatus,
     String? errorMessage,
     Venue? venue,
@@ -235,6 +240,7 @@ class BookingState extends Equatable {
     return BookingState(
       status: status ?? this.status,
       slotsStatus: slotsStatus ?? this.slotsStatus,
+      contactStatus: contactStatus ?? this.contactStatus,
       confirmStatus: confirmStatus ?? this.confirmStatus,
       errorMessage: errorMessage ?? this.errorMessage,
       venue: venue ?? this.venue,
@@ -268,6 +274,7 @@ class BookingState extends Equatable {
   List<Object?> get props => [
     status,
     slotsStatus,
+    contactStatus,
     confirmStatus,
     errorMessage,
     venue,

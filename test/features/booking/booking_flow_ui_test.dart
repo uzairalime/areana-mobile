@@ -44,7 +44,9 @@ void main() {
 
   test('Google players missing a phone can stay on booking screens', () {
     expect(isBookingNext('checkout'), isTrue);
+    expect(isBookingNext('details'), isTrue);
     expect(isBookingFlowPath('/booking/checkout'), isTrue);
+    expect(isBookingFlowPath('/booking/details'), isTrue);
     expect(isBookingFlowPath('/booking/slot'), isTrue);
     expect(isBookingFlowPath('/venue/abc'), isTrue);
     expect(isBookingFlowPath('/home'), isFalse);
@@ -58,22 +60,20 @@ void main() {
     expect(resolvedCancelReason('Other', '  Rain delay  '), 'Rain delay');
   });
 
-  testWidgets('booking court card still shows name and price', (tester) async {
+  testWidgets('booking court card shows icon type and setting only', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(
-          body: VenueCourtCard(
-            court: _court(indoor: true),
-            coverUrl: '',
-            heroColor: AppColors.primary,
-          ),
-        ),
+        home: Scaffold(body: VenueCourtCard(court: _court(indoor: true))),
       ),
     );
-    expect(find.text('Court A'), findsOneWidget);
     expect(find.text('Cricket'), findsOneWidget);
     expect(find.text('Indoor'), findsOneWidget);
-    expect(find.text('Rs 2,500/hr'), findsOneWidget);
+    expect(find.text('Court A'), findsNothing);
+    expect(find.text('Rs 2,500/hr'), findsNothing);
+    expect(find.byIcon(Icons.sports_cricket), findsOneWidget);
+    expect(find.byIcon(Icons.house_outlined), findsOneWidget);
   });
 
   testWidgets('cancel dialog shows reason options and Other', (tester) async {

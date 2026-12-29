@@ -131,6 +131,9 @@ void setupLocator() {
         getIt<BookingRepository>(),
         getIt<NotificationService>(),
         bookings: getIt<BookingsRepository>(),
+        auth: getIt<AuthRepository>(),
+        profile: getIt<ProfileRepository>(),
+        session: getIt<SessionCubit>(),
       ),
     )
     ..registerLazySingleton<BookingsClient>(() => BookingsClient(getIt<Dio>()))

@@ -4,7 +4,6 @@ import '../../../core/consts/app_colors.dart';
 import '../../../core/consts/app_sizes.dart';
 import '../../../core/extensions/extensions.dart';
 import '../../../core/media_slider/custom_image_carousel.dart';
-import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_shimmer.dart';
 
 /// Skeleton that mirrors [PickSlotScreen] (hero → sheet sections → sticky CTA).
@@ -78,16 +77,20 @@ class PickSlotShimmer extends StatelessWidget {
                         AppSizes.spaceLg.h,
                         const ShimmerBox(width: 118, height: 17, radius: 8),
                         10.h,
-                        const ShimmerBox(
-                          width: double.infinity,
-                          height: 88,
-                          radius: AppSizes.radiusLg,
-                        ),
-                        AppCard.gap.h,
-                        const ShimmerBox(
-                          width: double.infinity,
-                          height: 88,
-                          radius: AppSizes.radiusLg,
+                        const Row(
+                          children: [
+                            ShimmerBox(
+                              width: 168,
+                              height: 52,
+                              radius: AppSizes.radiusLg,
+                            ),
+                            SizedBox(width: 8),
+                            ShimmerBox(
+                              width: 168,
+                              height: 52,
+                              radius: AppSizes.radiusLg,
+                            ),
+                          ],
                         ),
                         AppSizes.spaceLg.h,
                         // Pick a date + custom date

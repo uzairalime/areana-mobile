@@ -24,7 +24,7 @@ abstract final class VenueNavigation {
     context.push(location, extra: venue);
   }
 
-  /// Skips detail — starts availability load and opens pick-slot → checkout → confirm.
+  /// Skips detail — starts availability load and opens pick-slot → details → review → confirm.
   static void openBookSlot(
     BuildContext context,
     Venue venue, {

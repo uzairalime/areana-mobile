@@ -11,11 +11,12 @@ import '../../../core/utils/app_haptics.dart';
 import '../../../core/widgets/app_loading_handler.dart';
 import '../cubit/booking_cubit.dart';
 import '../cubit/booking_state.dart';
+import '../widgets/booking_step_header.dart';
 import '../widgets/booking_sticky_bar.dart';
 import '../widgets/pick_slot_sections.dart';
 import '../widgets/pick_slot_shimmer.dart';
 
-/// Court-first slot picker: court, date, available slots, then checkout.
+/// Court-first slot picker: court, date, available slots, then details.
 /// Date/court changes shimmer only the slot grid.
 class PickSlotScreen extends StatelessWidget {
   const PickSlotScreen({super.key});
@@ -85,6 +86,13 @@ class PickSlotScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: .start,
                           children: [
+                            if (!state.isEditing) ...[
+                              BookingStepProgress(
+                                step: 1,
+                                caption: 'Step 1 of 3 · Choose a slot',
+                              ),
+                              AppSizes.spaceLg.h,
+                            ],
                             PickSlotVenueIntro(state: state),
                             AppSizes.spaceLg.h,
                             PickSlotCourtPicker(state: state),
@@ -108,7 +116,11 @@ class PickSlotScreen extends StatelessWidget {
                 ctaLabel: 'Continue',
                 onPressed: () {
                   AppHaptics.medium();
-                  context.push(AppRoutes.checkout);
+                  context.push(
+                    state.isEditing
+                        ? AppRoutes.checkout
+                        : AppRoutes.bookingDetails,
+                  );
                 },
               ),
             ],
