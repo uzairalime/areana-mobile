@@ -15,17 +15,36 @@ void main() {
       'Check out this amazing venue:\n'
       'Squash Court 20\n'
       '31 Sports Lane, Lahore\n'
-      'https://api.arenax.buzz/venues/venue-20',
+      'https://sportivo.pk/venues/venue-20',
     );
   });
 
-  test('https venue link opens the venue in the app', () {
-    final intent = resolveDeepLinkIntent(
-      Uri.parse('https://api.arenax.buzz/venues/venue-20'),
+  test('share url is the public venue page', () {
+    expect(
+      venueShareUrl('cmxuootbb000gqnf1w2gjhf0t'),
+      'https://sportivo.pk/venues/cmxuootbb000gqnf1w2gjhf0t',
     );
-    expect(intent, isA<VenueIntent>());
-    expect((intent as VenueIntent).venueId, 'venue-20');
-    expect(intent.requiresAuth, isFalse);
+    expect(venueShareUrl(' venue-20 '), 'https://sportivo.pk/venues/venue-20');
+  });
+
+  test('https venue link opens the venue in the app', () {
+    for (final url in [
+      'https://sportivo.pk/venues/venue-20',
+      'https://www.sportivo.pk/venues/venue-20',
+      'https://api.arenax.buzz/venues/venue-20',
+    ]) {
+      final intent = resolveDeepLinkIntent(Uri.parse(url));
+      expect(intent, isA<VenueIntent>(), reason: url);
+      expect((intent as VenueIntent).venueId, 'venue-20');
+      expect(intent.requiresAuth, isFalse);
+    }
+  });
+
+  test('unknown host is not treated as an app link', () {
+    final intent = resolveDeepLinkIntent(
+      Uri.parse('https://example.com/venues/venue-20'),
+    );
+    expect(intent, isA<UnsupportedDeepLinkIntent>());
   });
 
   test('booking inbox link opens that booking', () {

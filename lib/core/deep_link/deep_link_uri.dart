@@ -2,9 +2,17 @@
 /// Mirrors ReelStay's [kNotificationDeepLinkOrigin] pattern.
 const kNotificationDeepLinkOrigin = 'https://api.arenax.buzz';
 
+/// Public site. Shared venue links use this host so previews and browsers
+/// land on the Sportivo venue page.
+const kPublicWebOrigin = 'https://sportivo.pk';
+
 const kDeepLinkCustomScheme = 'pitchside';
 
-const kDeepLinkSupportedHosts = {'api.arenax.buzz'};
+const kDeepLinkSupportedHosts = {
+  'api.arenax.buzz',
+  'sportivo.pk',
+  'www.sportivo.pk',
+};
 
 /// Path prefixes the app accepts for chat + notification deep links.
 const kDeepLinkSupportedPaths = [
@@ -19,7 +27,7 @@ const kDeepLinkSupportedPaths = [
 /// Public venue link. The app claims this path; a browser without the
 /// app opens the same URL on the web.
 String venueShareUrl(String venueId) =>
-    '$kNotificationDeepLinkOrigin/venues/$venueId';
+    '$kPublicWebOrigin/venues/${Uri.encodeComponent(venueId.trim())}';
 
 String venueShareText({
   required String name,
