@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upgrader/upgrader.dart';
 
+import 'core/config/app_config.dart';
 import 'core/consts/app_strings.dart';
 import 'core/deep_link/deep_link_service.dart';
 import 'core/router/app_router.dart';
@@ -48,10 +49,12 @@ class _AppState extends State<App> {
     await getIt<DeepLinkService>().attach(_router);
     await getIt<NotificationService>().initialize();
     await getIt<PushMessagingService>().initialize();
-    final clarity = getIt<ClarityService>();
-    clarity.bind();
-    clarity.attachRouter(_router);
-    clarity.syncSession(getIt<SessionCubit>().state);
+    if (AppConfig.isClarityEnabled) {
+      final clarity = getIt<ClarityService>();
+      clarity.bind();
+      clarity.attachRouter(_router);
+      clarity.syncSession(getIt<SessionCubit>().state);
+    }
     final analytics = getIt<AnalyticsService>();
     analytics.attachRouter(_router);
     await analytics.syncSession(getIt<SessionCubit>().state);
@@ -61,7 +64,9 @@ class _AppState extends State<App> {
   @override
   void dispose() {
     getIt<DeepLinkService>().dispose();
-    getIt<ClarityService>().dispose();
+    if (AppConfig.isClarityEnabled) {
+      getIt<ClarityService>().dispose();
+    }
     getIt<AnalyticsService>().dispose();
     _router.dispose();
     super.dispose();
@@ -81,7 +86,9 @@ class _AppState extends State<App> {
             previous.user?.id != current.user?.id ||
             previous.isAuthenticated != current.isAuthenticated,
         listener: (context, state) {
-          getIt<ClarityService>().syncSession(state);
+          if (AppConfig.isClarityEnabled) {
+            getIt<ClarityService>().syncSession(state);
+          }
           getIt<AnalyticsService>().syncSession(state);
           getIt<CrashlyticsService>().syncSession(state);
           if (state.isAuthenticated) {

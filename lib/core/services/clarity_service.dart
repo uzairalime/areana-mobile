@@ -44,23 +44,28 @@ class MicrosoftClarityHost implements ClarityHost {
 
 /// Screen names + signed-in user id for Clarity. No email/phone/name.
 class ClarityService {
-  ClarityService({ClarityHost? host})
-    : _host = host ?? const MicrosoftClarityHost();
+  ClarityService({ClarityHost? host, bool? collectionEnabled})
+    : _host = host ?? const MicrosoftClarityHost(),
+      _collectionEnabled = collectionEnabled ?? AppConfig.isClarityEnabled;
 
   final ClarityHost _host;
+  final bool _collectionEnabled;
 
   String? _lastScreen;
   String? _userId;
   void Function()? _detachRouter;
   var _bound = false;
 
+  bool get collectionEnabled => _collectionEnabled;
+
   void bind() {
-    if (_bound) return;
+    if (!_collectionEnabled || _bound) return;
     _bound = true;
     _host.onSessionStarted((_) => _applyIdentity());
   }
 
   void attachRouter(GoRouter router) {
+    if (!_collectionEnabled) return;
     _detachRouter?.call();
     void publish() {
       recordScreen(router.routeInformationProvider.value.uri.path);
@@ -72,6 +77,7 @@ class ClarityService {
   }
 
   void recordScreen(String path) {
+    if (!_collectionEnabled) return;
     final name = path.trim();
     if (name.isEmpty || name == _lastScreen) return;
     _lastScreen = name;
@@ -79,6 +85,7 @@ class ClarityService {
   }
 
   void syncSession(SessionState session) {
+    if (!_collectionEnabled) return;
     final nextId = session.isAuthenticated ? session.user!.id.trim() : '';
     final previous = _userId ?? '';
     if (nextId == previous) {
@@ -95,6 +102,7 @@ class ClarityService {
   }
 
   void _applyIdentity() {
+    if (!_collectionEnabled) return;
     final id = _userId;
     _host.setTag('flavor', AppConfig.flavor);
     if (id == null || id.isEmpty) {

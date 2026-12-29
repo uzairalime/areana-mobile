@@ -149,6 +149,10 @@ Open `ios/Runner.xcworkspace`, pick scheme **development** or **production**, th
 
 After flavors, always pass `--flavor`. Staging Play uploads use **development**. Live Play uploads use **production**.
 
+## Microsoft Clarity
+
+Production release builds send Clarity session replay. Development/staging and debug builds keep Clarity off. Identity is the player id only — never email, phone, or name. `CLARITY_PROJECT_ID` lives in `config.production.json`. A config change needs a full rebuild.
+
 ## Firebase Analytics and Crashlytics
 
 Production release builds send Google Analytics and Crashlytics. Development/staging and debug builds keep collection off. Identity is the player id only — never email, phone, or name.
@@ -176,6 +180,7 @@ firebase crashlytics:symbols:upload --app=FIREBASE_APP_ID PATH/TO/symbols
 | `FLAVOR` | `development` or `production` |
 | `API_BASE_URL` | Backend API base, with the `/api/` prefix and a trailing `/` |
 | `USE_MOCK_API` | `true` = delayed mock data instead of Dio (auth only, after the migration); `false` = live API |
+| `CLARITY_PROJECT_ID` | Microsoft Clarity project. Used only by production release builds |
 
 Edit `config.development.json` and `config.production.json`, then
 rebuild fully.

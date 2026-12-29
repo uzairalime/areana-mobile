@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'google_oauth.dart';
 
 /// Runtime config from `--dart-define-from-file=config.*.json`.
@@ -71,5 +73,16 @@ class AppConfig {
     defaultValue: 'zj4sw76dfz',
   );
 
-  static bool get isClarityEnabled => clarityProjectId.trim().isNotEmpty;
+  /// Production release builds send Clarity. Development and debug stay silent.
+  static bool clarityCollectionEnabled({
+    String? flavor,
+    bool debug = kDebugMode,
+    String? projectId,
+  }) {
+    return (flavor ?? AppConfig.flavor) == 'production' &&
+        !debug &&
+        (projectId ?? clarityProjectId).trim().isNotEmpty;
+  }
+
+  static bool get isClarityEnabled => clarityCollectionEnabled();
 }

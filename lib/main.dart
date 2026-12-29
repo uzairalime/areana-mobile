@@ -1,5 +1,4 @@
 import 'package:clarity_flutter/clarity_flutter.dart';
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
@@ -33,7 +32,7 @@ Widget _withClarity(Widget app) {
     app: app,
     clarityConfig: ClarityConfig(
       projectId: AppConfig.clarityProjectId,
-      logLevel: kDebugMode ? LogLevel.Info : LogLevel.None,
+      logLevel: LogLevel.None,
     ),
   );
 }
