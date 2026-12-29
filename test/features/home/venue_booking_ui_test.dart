@@ -13,6 +13,7 @@ import 'package:arana360/features/home/widgets/amenity_chips.dart';
 import 'package:arana360/features/home/widgets/venue_card.dart';
 import 'package:arana360/features/home/widgets/venue_detail_sections.dart';
 import 'package:arana360/features/home/widgets/venue_detail_shimmer.dart';
+import 'package:arana360/features/home/widgets/venue_faq_section.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -361,6 +362,46 @@ void main() {
     expect(result!.surface, 'artificial_grass');
     expect(result!.apiSports, 'Football,Futsal');
     expect(result!.apiAmenities, 'Parking');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('venue FAQs stay closed until a question is tapped', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const VenueFaqSection(
+        faqs: [
+          AreanaVenueFaq(
+            question: 'How old Sports Arena360 Haroonabad?',
+            answer: 'Sports Arena360 Haroonabad was built in 2026.',
+          ),
+          AreanaVenueFaq(
+            question: 'Is parking available?',
+            answer: 'Yes, on site.',
+          ),
+        ],
+      ),
+    );
+    expect(find.text('Questions & answers'), findsOneWidget);
+    expect(find.text('How old Sports Arena360 Haroonabad?'), findsOneWidget);
+    expect(
+      find.text('Sports Arena360 Haroonabad was built in 2026.'),
+      findsNothing,
+    );
+    await tester.tap(find.text('How old Sports Arena360 Haroonabad?'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Sports Arena360 Haroonabad was built in 2026.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Is parking available?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Yes, on site.'), findsOneWidget);
+    expect(
+      find.text('Sports Arena360 Haroonabad was built in 2026.'),
+      findsNothing,
+    );
     expect(tester.takeException(), isNull);
   });
 

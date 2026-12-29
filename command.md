@@ -76,7 +76,9 @@ Booking is three steps: `/booking/slot` (court, date, time),
 (review and confirm). Guests log in with `?next=details`. Reschedule
 skips the details step. The date strip and Custom calendar include
 today through the venue `maxAdvanceDays` day, so a 14-day venue still
-opens the date 14 days ahead.
+opens the date 14 days ahead. Arena detail shows Location, then
+Recommended venues, then Refund policy, then Questions & answers
+from `GET venues/:id` `faqs` when the venue has any.
 
 ## Production run
 

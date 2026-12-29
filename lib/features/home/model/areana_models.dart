@@ -30,6 +30,36 @@ List<String> _stringList(dynamic value) {
 
 String _str(dynamic value) => value?.toString() ?? '';
 
+/// Venue FAQ from `GET venues/:id`. Empty questions or answers are dropped.
+List<AreanaVenueFaq> parseVenueFaqs(dynamic raw) {
+  if (raw is! List) return const [];
+  return [
+    for (final item in raw)
+      if (item is Map) AreanaVenueFaq.fromJson(Map<String, dynamic>.from(item)),
+  ].where((faq) => faq.question.isNotEmpty && faq.answer.isNotEmpty).toList();
+}
+
+class AreanaVenueFaq extends Equatable {
+  const AreanaVenueFaq({required this.question, required this.answer});
+
+  factory AreanaVenueFaq.fromJson(Map<String, dynamic> json) {
+    final question = _str(json['q']).trim();
+    final answer = _str(json['a']).trim();
+    return AreanaVenueFaq(
+      question: question.isNotEmpty ? question : _str(json['question']).trim(),
+      answer: answer.isNotEmpty ? answer : _str(json['answer']).trim(),
+    );
+  }
+
+  final String question;
+  final String answer;
+
+  Map<String, dynamic> toJson() => {'q': question, 'a': answer};
+
+  @override
+  List<Object?> get props => [question, answer];
+}
+
 class AreanaVenue extends Equatable {
   const AreanaVenue({
     required this.id,
@@ -288,6 +318,7 @@ class AreanaVenueDetail extends Equatable {
     this.maxAdvanceDays,
     this.minAdvanceMinutes,
     this.courts = const [],
+    this.faqs = const [],
   });
 
   factory AreanaVenueDetail.fromJson(Map<String, dynamic> json) {
@@ -300,6 +331,7 @@ class AreanaVenueDetail extends Equatable {
           .whereType<Map>()
           .map((e) => AreanaCourt.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
+      faqs: parseVenueFaqs(json['faqs']),
     );
   }
 
@@ -307,9 +339,10 @@ class AreanaVenueDetail extends Equatable {
   final int? maxAdvanceDays;
   final int? minAdvanceMinutes;
   final List<AreanaCourt> courts;
+  final List<AreanaVenueFaq> faqs;
 
   @override
-  List<Object?> get props => [venue, courts];
+  List<Object?> get props => [venue, courts, faqs];
 }
 
 class AreanaCourtDetail extends Equatable {

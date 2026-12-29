@@ -146,7 +146,10 @@ Best-effort: the app clears the local session regardless of the result.
 - `GET venues` — browse, with `lat`, `lng`, `sort=distance` (Haversine),
   plus sport / city / price filters. `GET venues/cities`,
   `GET venues/surfaces`, `GET sports`, `GET amenities`, `GET banners`.
-- `GET venues/:id` — arena detail. `GET venues/:id/courts`,
+- `GET venues/:id` — arena detail, including `faqs` (`{ "q", "a" }`).
+  The detail page shows Location, then Recommended venues, then
+  Refund policy, then Questions & answers when that list has items
+  with both a question and an answer. `GET venues/:id/courts`,
   `GET venues/:id/reviews` (cursor), `POST venues/:id/report`,
   `GET venues/:id/report/me`, `POST venues/:id/events`
   (`{ "type": "view" | "click" | "court_view" }`).

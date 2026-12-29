@@ -132,6 +132,32 @@ void main() {
     expect(court.slotMinutes, 60);
   });
 
+  test('venue detail keeps complete FAQs and drops empty ones', () {
+    final detail = AreanaVenueDetail.fromJson({
+      'id': 'venue-1',
+      'name': 'Sports Arena360 Haroonabad',
+      'address': 'Haroonabad',
+      'city': 'Haroonabad',
+      'faqs': [
+        {
+          'q': 'How old Sports Arena360 Haroonabad?',
+          'a': 'Sports Arena360 Haroonabad was built in 2026.',
+        },
+        {'q': '  ', 'a': 'Missing question'},
+        {'q': 'Hours?', 'a': ''},
+        {'question': 'Parking?', 'answer': 'Yes, on site.'},
+      ],
+    });
+    expect(detail.faqs, hasLength(2));
+    expect(detail.faqs.first.question, 'How old Sports Arena360 Haroonabad?');
+    expect(
+      detail.faqs.first.answer,
+      'Sports Arena360 Haroonabad was built in 2026.',
+    );
+    expect(detail.faqs.last.question, 'Parking?');
+    expect(AreanaVenueDetail.fromJson({'id': 'venue-2'}).faqs, isEmpty);
+  });
+
   test('booking, promo and availability retain Decimal price parsing', () {
     final booking = BookingConfirmation.fromJson(bookingJson());
     expect(booking.amountDue, 6000);
@@ -139,10 +165,7 @@ void main() {
     expect(booking.slotCount, 2);
     expect(booking.timeLabel, '18:00 – 20:00');
     expect(booking.venueName, 'Football Arena');
-    expect(
-      booking.dateLabel,
-      PlayerDateFormat.card(DateTime(2026, 11, 16)),
-    );
+    expect(booking.dateLabel, PlayerDateFormat.card(DateTime(2026, 11, 16)));
     expect(
       BookingConfirmation.fromJson(
         bookingJson(date: '2026-11-19T00:00:00.000Z'),

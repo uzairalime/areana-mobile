@@ -2,33 +2,23 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/utils/venue_share.dart';
-
 import '../../../core/consts/app_colors.dart';
-import '../../../core/consts/app_icons.dart';
 import '../../../core/consts/app_sizes.dart';
 import '../../../core/enums/app_loading.dart';
 import '../../../core/extensions/extensions.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/utils/app_haptics.dart';
-import '../../../core/utils/money_format.dart';
-import '../../../core/utils/venue_navigation.dart';
-import '../../../core/media_slider/custom_image_carousel.dart';
-import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/venue_map_view.dart';
-import '../../booking/widgets/court_hero_canvas.dart';
-import '../../profile/cubit/profile_cubit.dart';
-import '../../profile/cubit/profile_state.dart';
-import '../../profile/venue_favorite.dart';
 import '../../profile/widgets/profile_scope.dart';
 import '../cubit/venue_detail_cubit.dart';
 import '../model/areana_models.dart';
 import '../model/venue.dart';
 import '../model/venue_about.dart';
 import '../widgets/amenity_chips.dart';
+import '../widgets/venue_detail_chrome.dart';
 import '../widgets/venue_detail_sections.dart';
 import '../widgets/venue_detail_shimmer.dart';
+import '../widgets/venue_faq_section.dart';
 import '../widgets/venue_rating_line.dart';
 
 /// A shared link opens with only an id. Once the detail loads, use it.
@@ -139,7 +129,7 @@ class VenueDetailScreen extends StatelessWidget {
                       buildWhen: (previous, current) =>
                           previous.detail != current.detail,
                       builder: (context, detailState) {
-                        return _DetailCarousel(
+                        return VenueDetailCarousel(
                           venue: _displayVenue(
                             venue,
                             detailState.detail?.venue,
@@ -183,6 +173,7 @@ class VenueDetailScreen extends StatelessWidget {
                             amenities: shown.amenities,
                             courts: courts,
                           );
+                          final faqs = detail?.faqs ?? const <AreanaVenueFaq>[];
                           return Column(
                             crossAxisAlignment: .start,
                             children: [
@@ -229,12 +220,19 @@ class VenueDetailScreen extends StatelessWidget {
                                       ?.copyWith(fontWeight: .w800),
                                 ),
                                 10.h,
-                                _InfoRow(
+                                VenueDetailInfoRow(
                                   icon: Icons.schedule_rounded,
                                   label: 'Open',
                                   value: shown.openHours,
                                 ),
                               ],
+                              AppSizes.spaceLg.h,
+                              VenueMapCard(
+                                title: 'Location',
+                                subtitle: shown.location,
+                                venues: [shown],
+                                height: 190,
+                              ),
                               if (detailState.relatedStatus.isLoading &&
                                   detailState.related.isEmpty) ...[
                                 AppSizes.spaceLg.h,
@@ -246,14 +244,11 @@ class VenueDetailScreen extends StatelessWidget {
                                 ),
                               ],
                               AppSizes.spaceLg.h,
-                              VenueMapCard(
-                                title: 'Location',
-                                subtitle: shown.location,
-                                venues: [shown],
-                                height: 190,
-                              ),
-                              AppSizes.spaceLg.h,
                               const RefundPolicySection(),
+                              if (faqs.isNotEmpty) ...[
+                                AppSizes.spaceLg.h,
+                                VenueFaqSection(faqs: faqs),
+                              ],
                               AppSizes.spaceLg.h,
                               if (detailState.status.isLoading &&
                                   detailState.reviews.isEmpty)
@@ -284,7 +279,7 @@ class VenueDetailScreen extends StatelessWidget {
               buildWhen: (previous, current) =>
                   previous.detail != current.detail,
               builder: (context, detailState) {
-                return _DetailStickyBar(
+                return VenueDetailStickyBar(
                   venue: _displayVenue(
                     venue,
                     detailState.detail?.venue,
@@ -296,284 +291,6 @@ class VenueDetailScreen extends StatelessWidget {
           ],
         ),
       ).annotatedRegion(.dark),
-    );
-  }
-}
-
-class _DetailCarousel extends StatefulWidget {
-  const _DetailCarousel({required this.venue});
-
-  final Venue venue;
-
-  @override
-  State<_DetailCarousel> createState() => _DetailCarouselState();
-}
-
-class _DetailCarouselState extends State<_DetailCarousel> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      context.read<ProfileCubit>().ensureSavedVenueIds();
-    });
-  }
-
-  Future<void> _favorite() => onVenueFavoriteTap(context, widget.venue.id);
-
-  Future<void> _share() {
-    final venue = widget.venue;
-    return shareVenue(
-      context,
-      name: venue.name,
-      location: venue.location,
-      venueId: venue.id,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final venue = widget.venue;
-    final location = venue.location.trim();
-    final mediaHeight = venueCarouselHeight(context);
-    return CustomImageCarousel(
-      urls: venue.imageUrls,
-      videoUrls: venue.videoUrls,
-      height: mediaHeight,
-      showActions: true,
-      heroTagPrefix: 'venue-${venue.id}',
-      onBack: () {
-        AppHaptics.selection();
-        context.pop();
-      },
-      topRight: BlocBuilder<ProfileCubit, ProfileState>(
-        buildWhen: (previous, current) =>
-            previous.isVenueSaved(venue.id) != current.isVenueSaved(venue.id) ||
-            previous.isFavoriteBusy(venue.id) !=
-                current.isFavoriteBusy(venue.id),
-        builder: (context, profile) {
-          final saved = profile.isVenueSaved(venue.id);
-          final busy = profile.isFavoriteBusy(venue.id);
-          return Row(
-            mainAxisSize: .min,
-            children: [
-              _HeroIconButton(
-                icon: saved
-                    ? Icons.favorite_rounded
-                    : Icons.favorite_border_rounded,
-                color: saved ? AppColors.error : Colors.white,
-                tooltip: saved ? 'Saved' : 'Save',
-                onTap: busy ? null : _favorite,
-              ),
-              8.w,
-              _HeroIconButton(
-                icon: AppIcons.share,
-                tooltip: 'Share',
-                onTap: _share,
-              ),
-            ],
-          );
-        },
-      ),
-      bottomLeft: location.isEmpty ? null : _ImageLocation(label: location),
-      fallback: CourtHeroCanvas(
-        color: venue.heroColor,
-        height: mediaHeight,
-        showGradient: false,
-      ),
-    );
-  }
-}
-
-class _HeroIconButton extends StatelessWidget {
-  const _HeroIconButton({
-    required this.icon,
-    required this.tooltip,
-    this.onTap,
-    this.color = Colors.white,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback? onTap;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child:
-          DecoratedBox(
-            decoration: const BoxDecoration(
-              color: Colors.black45,
-              shape: .circle,
-            ),
-            child: Padding(
-              padding: const .all(10),
-              child: Icon(icon, color: color, size: 20),
-            ),
-          ).onTap(
-            onTap == null
-                ? null
-                : () {
-                    AppHaptics.selection();
-                    onTap!();
-                  },
-          ),
-    );
-  }
-}
-
-class _ImageLocation extends StatelessWidget {
-  const _ImageLocation({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Colors.black45,
-        borderRadius: BorderRadius.circular(AppSizes.radiusPill),
-      ),
-      child: Row(
-        mainAxisSize: .min,
-        children: [
-          const Icon(Icons.location_on_rounded, size: 14, color: Colors.white),
-          4.w,
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: .ellipsis,
-              style: context.textTheme.labelMedium?.copyWith(
-                color: Colors.white,
-                fontWeight: .w700,
-                fontSize: 12,
-              ),
-            ),
-          ),
-        ],
-      ).paddingSymmetric(horizontal: 10, vertical: 6),
-    );
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      child: Row(
-        children: [
-          Icon(icon, size: 20, color: AppColors.primary),
-          10.w,
-          Column(
-            crossAxisAlignment: .start,
-            children: [
-              Text(
-                label,
-                style: context.textTheme.labelSmall?.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              2.h,
-              Text(
-                value,
-                style: context.textTheme.titleSmall?.copyWith(
-                  fontWeight: .w700,
-                ),
-              ),
-            ],
-          ).expand(),
-        ],
-      ),
-    );
-  }
-}
-
-class _DetailStickyBar extends StatelessWidget {
-  const _DetailStickyBar({required this.venue});
-
-  final Venue venue;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.outline)),
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x0F0D1B14),
-            blurRadius: 24,
-            offset: Offset(0, -8),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const .fromLTRB(20, 12, 20, 16),
-          child: Row(
-            children: [
-              Column(
-                crossAxisAlignment: .start,
-                mainAxisSize: .min,
-                children: [
-                  Text(
-                    'From',
-                    style: context.textTheme.labelSmall?.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  2.h,
-                  Row(
-                    crossAxisAlignment: .end,
-                    children: [
-                      Text(
-                        MoneyFormat.pkr(venue.priceFrom),
-                        style: context.textTheme.titleLarge?.copyWith(
-                          fontSize: 22,
-                          fontWeight: .w800,
-                        ),
-                      ),
-                      4.w,
-                      Text(
-                        '/hr',
-                        style: context.textTheme.labelMedium?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              const Spacer(),
-              SizedBox(
-                width: 148,
-                height: 48,
-                child: AppButton(
-                  label: 'Book slot',
-                  showArrow: false,
-                  onPressed: () => VenueNavigation.openBookSlot(context, venue),
-                  minimumSize: const Size(148, 48),
-                  shape: const StadiumBorder(),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
