@@ -19,29 +19,33 @@ abstract class CrashlyticsHost {
 }
 
 class FirebaseCrashlyticsHost implements CrashlyticsHost {
-  FirebaseCrashlyticsHost({FirebaseCrashlytics? crashlytics})
-    : _crashlytics = crashlytics ?? FirebaseCrashlytics.instance;
+  FirebaseCrashlyticsHost({this.crashlytics});
 
-  final FirebaseCrashlytics _crashlytics;
+  final FirebaseCrashlytics? crashlytics;
+
+  /// Resolved on first use so GetIt can construct this host before
+  /// [Firebase.initializeApp].
+  FirebaseCrashlytics get _client =>
+      crashlytics ?? FirebaseCrashlytics.instance;
 
   @override
   Future<void> setCollectionEnabled(bool enabled) {
-    return _crashlytics.setCrashlyticsCollectionEnabled(enabled);
+    return _client.setCrashlyticsCollectionEnabled(enabled);
   }
 
   @override
   Future<void> setUserId(String id) {
-    return _crashlytics.setUserIdentifier(id);
+    return _client.setUserIdentifier(id);
   }
 
   @override
   Future<void> setCustomKey(String key, Object value) {
-    return _crashlytics.setCustomKey(key, value);
+    return _client.setCustomKey(key, value);
   }
 
   @override
   Future<void> recordFlutterFatalError(FlutterErrorDetails details) {
-    return _crashlytics.recordFlutterFatalError(details);
+    return _client.recordFlutterFatalError(details);
   }
 
   @override
@@ -50,7 +54,7 @@ class FirebaseCrashlyticsHost implements CrashlyticsHost {
     StackTrace stack, {
     bool fatal = false,
   }) {
-    return _crashlytics.recordError(error, stack, fatal: fatal);
+    return _client.recordError(error, stack, fatal: fatal);
   }
 }
 

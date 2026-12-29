@@ -3,8 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
 import 'core/config/app_config.dart';
-import 'core/services/analytics_service.dart';
-import 'core/services/crashlytics_service.dart';
 import 'core/services/firebase_bootstrap.dart';
 import 'core/services/locator.dart';
 import 'core/services/session_cubit.dart';
@@ -18,10 +16,7 @@ Future<void> main() async {
     'mock=${AppConfig.useMockApi}',
   );
   setupLocator();
-  await bootstrapFirebase(
-    crashlytics: getIt<CrashlyticsService>(),
-    analytics: getIt<AnalyticsService>(),
-  );
+  await bootstrapFirebase();
   await getIt<SessionCubit>().restore();
   runApp(_withClarity(const App()));
 }

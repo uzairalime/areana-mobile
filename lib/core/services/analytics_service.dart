@@ -15,29 +15,32 @@ abstract class AnalyticsHost {
 }
 
 class FirebaseAnalyticsHost implements AnalyticsHost {
-  FirebaseAnalyticsHost({FirebaseAnalytics? analytics})
-    : _analytics = analytics ?? FirebaseAnalytics.instance;
+  FirebaseAnalyticsHost({this.analytics});
 
-  final FirebaseAnalytics _analytics;
+  final FirebaseAnalytics? analytics;
+
+  /// Resolved on first use so GetIt can construct this host before
+  /// [Firebase.initializeApp].
+  FirebaseAnalytics get _client => analytics ?? FirebaseAnalytics.instance;
 
   @override
   Future<void> setCollectionEnabled(bool enabled) {
-    return _analytics.setAnalyticsCollectionEnabled(enabled);
+    return _client.setAnalyticsCollectionEnabled(enabled);
   }
 
   @override
   Future<void> setUserId(String? id) {
-    return _analytics.setUserId(id: id);
+    return _client.setUserId(id: id);
   }
 
   @override
   Future<void> logScreen(String name) {
-    return _analytics.logScreenView(screenName: name);
+    return _client.logScreenView(screenName: name);
   }
 
   @override
   Future<void> logEvent(String name, [Map<String, Object>? parameters]) {
-    return _analytics.logEvent(name: name, parameters: parameters);
+    return _client.logEvent(name: name, parameters: parameters);
   }
 }
 

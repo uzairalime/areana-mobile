@@ -64,6 +64,11 @@ class _CrashlyticsHost implements CrashlyticsHost {
 }
 
 void main() {
+  test('default telemetry services construct before Firebase init', () {
+    expect(CrashlyticsService.new, returnsNormally);
+    expect(AnalyticsService.new, returnsNormally);
+  });
+
   test('telemetry is on only for production release builds', () {
     expect(
       firebaseTelemetryEnabled(flavor: 'production', debug: false),
