@@ -153,27 +153,13 @@ After flavors, always pass `--flavor`. Staging Play uploads use **development**.
 
 Production release builds send Google Analytics and Crashlytics. Development/staging and debug builds keep collection off. Identity is the player id only — never email, phone, or name.
 
-Enable Google Analytics and Crashlytics in the Firebase console for project `arena-b60be` (account `zorixsolution@gmail.com`). If the console regenerates app config, replace the source files under `assets/firebase/<flavor>/`, then copy them into the native flavor folders. The production iOS plist must show Analytics enabled.
-
-Development:
+Enable Google Analytics and Crashlytics in the Firebase console for project `arena-b60be` (account `zorixsolution@gmail.com`). If the console regenerates app config, replace the source files under `assets/firebase/<flavor>/`, then run:
 
 ```bash
-cp assets/firebase/development/google-services.json \
-  android/app/src/development/google-services.json
-cp assets/firebase/development/GoogleService-Info.plist \
-  ios/Runner/development/GoogleService-Info.plist
+dart run flutter_flavorizr -p google:firebase -f
 ```
 
-Production:
-
-```bash
-cp assets/firebase/production/google-services.json \
-  android/app/src/production/google-services.json
-cp assets/firebase/production/GoogleService-Info.plist \
-  ios/Runner/production/GoogleService-Info.plist
-```
-
-iOS copies `ios/Runner/<flavor>/GoogleService-Info.plist` into `ios/Runner/GoogleService-Info.plist` during the Xcode Firebase Setup phase. After a Firebase file change, do a full rebuild.
+The production iOS plist must show Analytics enabled. iOS copies `ios/Runner/<flavor>/GoogleService-Info.plist` into `ios/Runner/GoogleService-Info.plist` during the Xcode Firebase Setup phase. After a Firebase file change, do a full rebuild.
 
 A native plugin change needs a full rebuild, not hot restart. iOS archives upload dSYMs through the Crashlytics run script. If a build uses `--split-debug-info`, upload Android symbols with:
 
