@@ -181,6 +181,11 @@ firebase crashlytics:symbols:upload --app=FIREBASE_APP_ID PATH/TO/symbols
 | `API_BASE_URL` | Backend API base, with the `/api/` prefix and a trailing `/` |
 | `USE_MOCK_API` | `true` = delayed mock data instead of Dio (auth only, after the migration); `false` = live API |
 | `CLARITY_PROJECT_ID` | Microsoft Clarity project. Used only by production release builds |
+| `GOOGLE_SERVER_CLIENT_ID` | Web OAuth client. Android uses this as the ID-token audience |
+| `GOOGLE_ANDROID_CLIENT_ID` | Android OAuth client for that flavor's package + SHA-1 |
+| `GOOGLE_IOS_CLIENT_ID` | iOS OAuth client for that flavor's bundle id |
+
+Development Google IDs come from Firebase/Google Cloud project `sportivo-dev`. Production IDs stay on `arena-b60be`. iOS also reads the matching client from `ios/Flutter/GoogleSignIn.development.xcconfig` or `ios/Flutter/GoogleSignIn.xcconfig`.
 
 Edit `config.development.json` and `config.production.json`, then
 rebuild fully.

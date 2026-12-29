@@ -38,6 +38,15 @@ flutter run --flavor production -t lib/main.dart \
   --dart-define-from-file=config.production.json
 ```
 
+## Google Sign-In flavor IDs
+
+Development uses Firebase/Google Cloud project `sportivo-dev`. Production stays on `arena-b60be`. After changing OAuth clients, update:
+
+- `config.development.json` or `config.production.json`
+- iOS: `ios/Flutter/GoogleSignIn.development.xcconfig` or `ios/Flutter/GoogleSignIn.xcconfig`
+
+Then do a full rebuild with the matching `--flavor` and `--dart-define-from-file`.
+
 Regenerate native flavors when an app id or display name also changes:
 
 ```bash
