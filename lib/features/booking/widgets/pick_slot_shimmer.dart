@@ -103,35 +103,42 @@ class PickSlotShimmer extends StatelessWidget {
                           ],
                         ),
                         10.h,
-                        GridView.count(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          crossAxisCount: 4,
-                          mainAxisSpacing: 8,
-                          crossAxisSpacing: 8,
-                          childAspectRatio: 0.95,
-                          children: const [
-                            _TileBone(
-                              width: double.infinity,
-                              height: 76,
-                              radius: AppSizes.radiusLg,
-                            ),
-                            _TileBone(
-                              width: double.infinity,
-                              height: 76,
-                              radius: AppSizes.radiusLg,
-                            ),
-                            _TileBone(
-                              width: double.infinity,
-                              height: 76,
-                              radius: AppSizes.radiusLg,
-                            ),
-                            _TileBone(
-                              width: double.infinity,
-                              height: 76,
-                              radius: AppSizes.radiusLg,
-                            ),
-                          ],
+                        const SizedBox(
+                          height: 76,
+                          child: Row(
+                            children: [
+                              _TileBone(
+                                width: 68,
+                                height: 76,
+                                radius: AppSizes.radiusLg,
+                              ),
+                              SizedBox(width: 8),
+                              _TileBone(
+                                width: 68,
+                                height: 76,
+                                radius: AppSizes.radiusLg,
+                              ),
+                              SizedBox(width: 8),
+                              _TileBone(
+                                width: 68,
+                                height: 76,
+                                radius: AppSizes.radiusLg,
+                              ),
+                              SizedBox(width: 8),
+                              _TileBone(
+                                width: 68,
+                                height: 76,
+                                radius: AppSizes.radiusLg,
+                              ),
+                              SizedBox(width: 8),
+                              Expanded(
+                                child: _TileBone(
+                                  height: 76,
+                                  radius: AppSizes.radiusLg,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                         AppSizes.spaceLg.h,
                         // Available slots header + legend
@@ -156,7 +163,7 @@ class PickSlotShimmer extends StatelessWidget {
                           crossAxisCount: 4,
                           mainAxisSpacing: 8,
                           crossAxisSpacing: 8,
-                          childAspectRatio: 1.35,
+                          childAspectRatio: 1.7,
                           children: const [
                             _TileBone(),
                             _TileBone(),

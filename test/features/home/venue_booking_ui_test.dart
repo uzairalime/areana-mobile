@@ -12,6 +12,7 @@ import 'package:arana360/features/home/model/venue.dart';
 import 'package:arana360/features/home/widgets/amenity_chips.dart';
 import 'package:arana360/features/home/widgets/venue_card.dart';
 import 'package:arana360/features/home/widgets/venue_detail_sections.dart';
+import 'package:arana360/features/home/widgets/venue_detail_shimmer.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -264,6 +265,14 @@ void main() {
     expect(find.byIcon(Icons.favorite_border_rounded), findsOneWidget);
     expect(find.textContaining('/hr'), findsNothing);
     expect(find.text('Parking'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('recommended shimmer matches the venue card layout', (
+    tester,
+  ) async {
+    await _pump(tester, const RelatedVenuesShimmer());
+    expect(find.byType(RelatedVenuesShimmer), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

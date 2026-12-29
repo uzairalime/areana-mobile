@@ -253,6 +253,8 @@ class VenueDetailScreen extends StatelessWidget {
                                 height: 190,
                               ),
                               AppSizes.spaceLg.h,
+                              const RefundPolicySection(),
+                              AppSizes.spaceLg.h,
                               if (detailState.status.isLoading &&
                                   detailState.reviews.isEmpty)
                                 const VenueReviewsPreviewShimmer()
@@ -269,8 +271,6 @@ class VenueDetailScreen extends StatelessWidget {
                                     );
                                   },
                                 ),
-                              AppSizes.spaceLg.h,
-                              const RefundPolicySection(),
                             ],
                           );
                         },

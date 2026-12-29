@@ -47,7 +47,7 @@ class VenueReviewsListShimmer extends StatelessWidget {
 }
 
 class SlotGridShimmer extends StatelessWidget {
-  const SlotGridShimmer({super.key, this.count = 6});
+  const SlotGridShimmer({super.key, this.count = 8});
 
   final int count;
 
@@ -58,10 +58,10 @@ class SlotGridShimmer extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       itemCount: count,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
+        crossAxisCount: 4,
         mainAxisSpacing: 8,
         crossAxisSpacing: 8,
-        mainAxisExtent: 112,
+        mainAxisExtent: 48,
       ),
       itemBuilder: (_, _) => DecoratedBox(
         decoration: BoxDecoration(
@@ -121,12 +121,16 @@ class RelatedVenuesShimmer extends StatelessWidget {
     return Column(
       crossAxisAlignment: .start,
       children: [
-        const ShimmerBox(width: 140, height: 18, radius: 8),
+        const ShimmerBox(width: 168, height: 18, radius: 8),
         12.h,
-        const SizedBox(
-          height: 168,
-          child: Row(
-            children: [_RelatedBone(), SizedBox(width: 12), _RelatedBone()],
+        SizedBox(
+          height: 198,
+          child: ListView.separated(
+            scrollDirection: .horizontal,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: 2,
+            separatorBuilder: (_, _) => 12.w,
+            itemBuilder: (_, _) => const _RelatedBone(),
           ),
         ),
       ],
@@ -134,37 +138,50 @@ class RelatedVenuesShimmer extends StatelessWidget {
   }
 }
 
+/// Mirrors [_RelatedVenueCard]: photo, favorite disc, rating, name, location.
 class _RelatedBone extends StatelessWidget {
   const _RelatedBone();
 
   @override
   Widget build(BuildContext context) {
-    return const DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.all(Radius.circular(AppSizes.radiusLg)),
-      ),
-      child: SizedBox(
-        width: 168,
-        child: Column(
-          crossAxisAlignment: .start,
-          children: [
-            ShimmerBox(width: 168, height: 96, radius: 0),
-            Padding(
-              padding: .fromLTRB(10, 8, 10, 10),
-              child: Column(
-                crossAxisAlignment: .start,
-                children: [
-                  ShimmerBox(width: 120, height: 12, radius: 6),
-                  SizedBox(height: 8),
-                  ShimmerBox(width: 96, height: 10, radius: 5),
-                  SizedBox(height: 8),
-                  ShimmerBox(width: 72, height: 12, radius: 6),
-                ],
-              ),
+    return SizedBox(
+      width: 168,
+      child: Column(
+        crossAxisAlignment: .start,
+        children: [
+          const SizedBox(
+            height: 112,
+            width: 168,
+            child: Stack(
+              children: [
+                ShimmerBox(width: 168, height: 112, radius: AppSizes.radiusMd),
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: ShimmerBox(width: 32, height: 32, radius: 16),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+          8.h,
+          const Row(
+            children: [
+              ShimmerBox(width: 14, height: 14, radius: 7),
+              SizedBox(width: 4),
+              ShimmerBox(width: 24, height: 12, radius: 6),
+            ],
+          ),
+          4.h,
+          const ShimmerBox(width: 120, height: 13, radius: 6),
+          4.h,
+          const Row(
+            children: [
+              ShimmerBox(width: 13, height: 13, radius: 6),
+              SizedBox(width: 2),
+              ShimmerBox(width: 108, height: 11, radius: 5),
+            ],
+          ),
+        ],
       ),
     );
   }

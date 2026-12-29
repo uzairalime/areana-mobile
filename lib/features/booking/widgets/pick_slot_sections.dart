@@ -10,7 +10,6 @@ import '../../../core/enums/app_loading.dart';
 import '../../../core/extensions/extensions.dart';
 import '../../../core/media_slider/custom_image_carousel.dart';
 import '../../../core/utils/app_haptics.dart';
-import '../../../core/utils/money_format.dart';
 import '../../home/model/areana_models.dart';
 import '../../home/model/venue.dart';
 import '../../home/model/venue_about.dart';
@@ -286,7 +285,86 @@ class _PickSlotDatePickerState extends State<PickSlotDatePicker> {
     'Nov',
     'Dec',
   ];
+  static const _chipGap = 8.0;
+  static const _chipHeight = 76.0;
+
+  /// Four full dates plus a peek of the next one, so the row reads as scrollable.
+  static const _visibleChips = 4.4;
+
+  final _scroll = ScrollController();
+  var _canScrollMore = true;
+
+  double _widthFor(double maxWidth) {
+    final width = (maxWidth - _chipGap * 4) / _visibleChips;
+    return width.clamp(60.0, 78.0);
+  }
+
   List<DateTime> get _days => bookableDates(widget.state.maxAdvanceDays);
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_syncScrollCue);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _scrollToSelected(animate: false);
+      _syncScrollCue();
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant PickSlotDatePicker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.state.selectedDate != widget.state.selectedDate ||
+        oldWidget.state.maxAdvanceDays != widget.state.maxAdvanceDays) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _scrollToSelected();
+        _syncScrollCue();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll
+      ..removeListener(_syncScrollCue)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _syncScrollCue() {
+    if (!_scroll.hasClients) return;
+    final more =
+        _scroll.position.maxScrollExtent > 0 &&
+        _scroll.position.pixels < _scroll.position.maxScrollExtent - 4;
+    if (more != _canScrollMore && mounted) {
+      setState(() => _canScrollMore = more);
+    }
+  }
+
+  void _scrollToSelected({bool animate = true}) {
+    if (!_scroll.hasClients) return;
+    final days = _days;
+    final index = days.indexWhere(
+      (date) => formatDate(date) == widget.state.selectedDate,
+    );
+    if (index < 0) return;
+    final chipWidth = _widthFor(_scroll.position.viewportDimension);
+    final target = (index * (chipWidth + _chipGap)).clamp(
+      0.0,
+      _scroll.position.maxScrollExtent,
+    );
+    if (animate) {
+      _scroll.animateTo(
+        target,
+        duration: const Duration(milliseconds: 240),
+        curve: Curves.easeOut,
+      );
+    } else {
+      _scroll.jumpTo(target);
+    }
+  }
 
   Future<void> _pickCustom() async {
     final days = _days;
@@ -328,29 +406,68 @@ class _PickSlotDatePickerState extends State<PickSlotDatePicker> {
           ],
         ),
         10.h,
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: days.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 4,
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
-            mainAxisExtent: 76,
-          ),
-          itemBuilder: (context, index) {
-            final date = days[index];
-            final selected = formatDate(date) == widget.state.selectedDate;
-            return _DateCell(
-              selected: selected,
-              weekday: _weekdays[date.weekday - 1],
-              day: '${date.day}',
-              month: _months[date.month - 1],
-              onTap: () => cubit.selectDate(date),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final chipWidth = _widthFor(constraints.maxWidth);
+            return SizedBox(
+              height: _chipHeight,
+              child: Stack(
+                children: [
+                  ListView.separated(
+                    controller: _scroll,
+                    scrollDirection: .horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    itemCount: days.length,
+                    separatorBuilder: (_, _) => _chipGap.w,
+                    itemBuilder: (context, index) {
+                      final date = days[index];
+                      final selected =
+                          formatDate(date) == widget.state.selectedDate;
+                      return _DateCell(
+                        width: chipWidth,
+                        selected: selected,
+                        weekday: _weekdays[date.weekday - 1],
+                        day: '${date.day}',
+                        month: _months[date.month - 1],
+                        onTap: () => cubit.selectDate(date),
+                      );
+                    },
+                  ),
+                  if (_canScrollMore) const _DateScrollCue(),
+                ],
+              ),
             );
           },
         ),
       ],
+    );
+  }
+}
+
+/// Right-edge fade so the date row reads as a horizontal scroller.
+class _DateScrollCue extends StatelessWidget {
+  const _DateScrollCue();
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Align(
+        alignment: .centerRight,
+        child: SizedBox(
+          width: 36,
+          height: double.infinity,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  AppColors.background.withValues(alpha: 0),
+                  AppColors.background,
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -394,6 +511,7 @@ class _CustomDateButton extends StatelessWidget {
 
 class _DateCell extends StatelessWidget {
   const _DateCell({
+    required this.width,
     required this.selected,
     required this.weekday,
     required this.day,
@@ -401,6 +519,7 @@ class _DateCell extends StatelessWidget {
     required this.onTap,
   });
 
+  final double width;
   final bool selected;
   final String weekday;
   final String day;
@@ -417,7 +536,7 @@ class _DateCell extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppSizes.radiusLg),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          width: double.infinity,
+          width: width,
           height: 76,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppSizes.radiusLg),
@@ -528,9 +647,8 @@ class PickSlotGrid extends StatelessWidget {
               crossAxisCount: 4,
               mainAxisSpacing: 8,
               crossAxisSpacing: 8,
-              // Compact chips, four to a row. Fixed height keeps
-              // "1:00 AM" and the price/status line from overflowing.
-              mainAxisExtent: 72,
+              // Time-only chips, four to a row.
+              mainAxisExtent: 48,
             ),
             itemBuilder: (context, index) {
               final slot = state.slots[index];
@@ -616,46 +734,23 @@ class _SlotTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppSizes.radiusMd),
             border: Border.all(color: border, width: selected ? 2 : 1),
           ),
-          child: Column(
-            mainAxisAlignment: .center,
-            children: [
-              FittedBox(
-                fit: .scaleDown,
-                child: Text(
-                  slot.startClockLabel,
-                  style: context.textTheme.titleSmall?.copyWith(
-                    color: selected
-                        ? AppColors.onPrimary
-                        : booked
-                        ? AppColors.textSecondary
-                        : AppColors.text,
-                    fontWeight: .w800,
-                    fontSize: 13,
-                    decoration: booked ? TextDecoration.lineThrough : null,
-                  ),
+          child: Center(
+            child: FittedBox(
+              fit: .scaleDown,
+              child: Text(
+                slot.startClockLabel,
+                style: context.textTheme.titleSmall?.copyWith(
+                  color: selected
+                      ? AppColors.onPrimary
+                      : booked
+                      ? AppColors.textSecondary
+                      : AppColors.text,
+                  fontWeight: .w800,
+                  fontSize: 13,
+                  decoration: booked ? TextDecoration.lineThrough : null,
                 ),
               ),
-              2.h,
-              FittedBox(
-                fit: .scaleDown,
-                child: Text(
-                  booked
-                      ? slot.unavailableLabel
-                      : slot.peak
-                      ? 'Peak'
-                      : slot.deal
-                      ? 'Deal'
-                      : MoneyFormat.pkr(slot.price),
-                  style: context.textTheme.labelMedium?.copyWith(
-                    color: selected
-                        ? AppColors.accent
-                        : AppColors.textSecondary,
-                    fontWeight: selected ? .w700 : .w600,
-                    fontSize: 11,
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
