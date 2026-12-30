@@ -187,6 +187,24 @@ class BookingState extends Equatable {
 
   int get grossTotal => selectedSlots.fold(0, (sum, slot) => sum + slot.price);
 
+  int get originalTotal => selectedSlots.fold(
+    0,
+    (sum, slot) => sum + (slot.originalPrice ?? slot.price),
+  );
+
+  int get offerSaving {
+    final saved = originalTotal - grossTotal;
+    return saved < 0 ? 0 : saved;
+  }
+
+  String? get offerTitle {
+    for (final slot in selectedSlots) {
+      final title = slot.offerTitle?.trim();
+      if (title != null && title.isNotEmpty) return title;
+    }
+    return null;
+  }
+
   int get discount => promo?.discount ?? 0;
 
   int get total {

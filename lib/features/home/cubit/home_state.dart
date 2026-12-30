@@ -25,6 +25,7 @@ class HomeState extends Equatable {
     this.hasMore = false,
     this.isLoadingMore = false,
     this.banners = const [],
+    this.offers = const [],
   });
 
   final AppLoading status;
@@ -48,6 +49,7 @@ class HomeState extends Equatable {
   final bool hasMore;
   final bool isLoadingMore;
   final List<AreanaBanner> banners;
+  final List<AreanaOffer> offers;
 
   bool get isAllSports => selectedSportId == SportGame.all.id;
 
@@ -78,6 +80,7 @@ class HomeState extends Equatable {
     bool? hasMore,
     bool? isLoadingMore,
     List<AreanaBanner>? banners,
+    List<AreanaOffer>? offers,
     bool clearCity = false,
     bool clearLocation = false,
   }) {
@@ -98,6 +101,7 @@ class HomeState extends Equatable {
       hasMore: hasMore ?? this.hasMore,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       banners: banners ?? this.banners,
+      offers: offers ?? this.offers,
     );
   }
 
@@ -119,5 +123,6 @@ class HomeState extends Equatable {
     hasMore,
     isLoadingMore,
     banners,
+    offers,
   ];
 }

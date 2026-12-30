@@ -190,6 +190,8 @@ class BookingCubit extends Cubit<BookingState> {
             endMinutes: slot.endMinutes,
             available: true,
             price: slot.price,
+            originalPrice: slot.originalPrice,
+            offerTitle: slot.offerTitle,
             peak: slot.peak,
             deal: slot.deal,
           )

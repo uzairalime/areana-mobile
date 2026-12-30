@@ -35,6 +35,7 @@ class ApiEndpoints {
   static const String sports = 'sports';
   static const String amenities = 'amenities';
   static const String banners = 'banners';
+  static const String offers = 'offers';
   static const String searchSlots = 'search/slots';
   static const String placesAutocomplete = 'places/autocomplete';
   static const String placesDetails = 'places/details';

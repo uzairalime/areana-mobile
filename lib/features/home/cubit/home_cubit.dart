@@ -50,6 +50,13 @@ class HomeCubit extends Cubit<HomeState> {
       failure: (_) {},
     );
 
+    final offersResult = await _repository.fetchOffers();
+    if (isClosed) return;
+    offersResult.when(
+      success: (offers) => emit(state.copyWith(offers: offers)),
+      failure: (_) => emit(state.copyWith(offers: const [])),
+    );
+
     await _loadPage(page: 1, showLoading: false);
   }
 
@@ -92,7 +99,15 @@ class HomeCubit extends Cubit<HomeState> {
     await _loadPage(page: state.page + 1, showLoading: false, append: true);
   }
 
-  Future<void> refresh() => _loadPage(page: 1, showLoading: false);
+  Future<void> refresh() async {
+    final offersResult = await _repository.fetchOffers();
+    if (isClosed) return;
+    offersResult.when(
+      success: (offers) => emit(state.copyWith(offers: offers)),
+      failure: (_) {},
+    );
+    await _loadPage(page: 1, showLoading: false);
+  }
 
   Future<void> _loadPage({
     required int page,

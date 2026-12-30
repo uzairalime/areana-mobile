@@ -106,6 +106,9 @@ class HomeRepository {
   Future<ApiResult<List<AreanaBanner>>> fetchBanners({String? city}) =>
       _client.fetchBanners(city: city);
 
+  Future<ApiResult<List<AreanaOffer>>> fetchOffers({int limit = 12}) =>
+      _client.fetchOffers(limit: limit);
+
   Future<ApiResult<List<SlotSearchResult>>> fetchSlotSearch({
     required String date,
     String? sport,

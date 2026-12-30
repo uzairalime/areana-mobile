@@ -271,6 +271,19 @@ class HomeClient {
     }
   }
 
+  Future<ApiResult<List<AreanaOffer>>> fetchOffers({int limit = 12}) async {
+    try {
+      final response = await _dio.get<dynamic>(
+        ApiEndpoints.offers,
+        queryParameters: {'limit': limit},
+      );
+      final page = parseOffsetPage(response.data, AreanaOffer.fromJson);
+      return ApiSuccess(page.items, statusCode: response.statusCode);
+    } on DioException catch (error) {
+      return ApiError.fromDio(error);
+    }
+  }
+
   Future<ApiResult<List<AreanaBanner>>> fetchBanners({String? city}) async {
     try {
       final response = await _dio.get<dynamic>(

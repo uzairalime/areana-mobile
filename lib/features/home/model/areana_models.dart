@@ -319,6 +319,7 @@ class AreanaVenueDetail extends Equatable {
     this.minAdvanceMinutes,
     this.courts = const [],
     this.faqs = const [],
+    this.liveOffer,
   });
 
   factory AreanaVenueDetail.fromJson(Map<String, dynamic> json) {
@@ -332,6 +333,11 @@ class AreanaVenueDetail extends Equatable {
           .map((e) => AreanaCourt.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
       faqs: parseVenueFaqs(json['faqs']),
+      liveOffer: json['liveOffer'] is Map
+          ? AreanaOffer.fromJson(
+              Map<String, dynamic>.from(json['liveOffer'] as Map),
+            )
+          : null,
     );
   }
 
@@ -340,9 +346,10 @@ class AreanaVenueDetail extends Equatable {
   final int? minAdvanceMinutes;
   final List<AreanaCourt> courts;
   final List<AreanaVenueFaq> faqs;
+  final AreanaOffer? liveOffer;
 
   @override
-  List<Object?> get props => [venue, courts, faqs];
+  List<Object?> get props => [venue, courts, faqs, liveOffer];
 }
 
 class AreanaCourtDetail extends Equatable {
@@ -403,12 +410,88 @@ class AreanaCourtDetail extends Equatable {
   List<Object?> get props => [court, venueId, venueName];
 }
 
+class AreanaOffer extends Equatable {
+  const AreanaOffer({
+    required this.id,
+    required this.venueId,
+    required this.title,
+    required this.label,
+    this.kind = 'percent',
+    this.normalValue = 0,
+    this.peakValue = 0,
+    this.endsAt,
+    this.openUntilStopped = false,
+    this.venueName,
+    this.city,
+    this.image,
+  });
+
+  factory AreanaOffer.fromJson(Map<String, dynamic> json) {
+    return AreanaOffer(
+      id: json['id']?.toString() ?? '',
+      venueId: json['venueId']?.toString() ?? '',
+      title: json['title'] as String? ?? '',
+      label: json['label'] as String? ?? '',
+      kind: json['kind'] as String? ?? 'percent',
+      normalValue: JsonParsing.doubleValue(json['normalValue']),
+      peakValue: JsonParsing.doubleValue(json['peakValue']),
+      endsAt: json['endsAt'] as String?,
+      openUntilStopped:
+          json['openUntilStopped'] as bool? ?? json['endsAt'] == null,
+      venueName: json['venueName'] as String?,
+      city: json['city'] as String?,
+      image: json['image'] as String?,
+    );
+  }
+
+  final String id;
+  final String venueId;
+  final String title;
+  final String label;
+  final String kind;
+  final double normalValue;
+  final double peakValue;
+  final String? endsAt;
+  final bool openUntilStopped;
+  final String? venueName;
+  final String? city;
+  final String? image;
+
+  bool get peakDiffers => peakValue != normalValue;
+
+  String get validityLabel {
+    if (openUntilStopped || endsAt == null || endsAt!.isEmpty) return 'Ongoing';
+    final parsed = DateTime.tryParse(endsAt!);
+    if (parsed == null) return 'Ongoing';
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return 'Valid till ${parsed.day} ${months[parsed.month - 1]}';
+  }
+
+  @override
+  List<Object?> get props => [id, venueId, title, label, endsAt];
+}
+
 class AvailabilitySlot extends Equatable {
   const AvailabilitySlot({
     required this.startMinutes,
     required this.endMinutes,
     required this.available,
     required this.price,
+    this.originalPrice,
+    this.offerTitle,
     this.peak = false,
     this.deal = false,
     this.reason,
@@ -420,6 +503,8 @@ class AvailabilitySlot extends Equatable {
       endMinutes: JsonParsing.intValue(json['endMinutes']),
       available: json['available'] as bool? ?? false,
       price: JsonParsing.intValue(json['price']),
+      originalPrice: JsonParsing.intOrNull(json['originalPrice']),
+      offerTitle: json['offerTitle'] as String?,
       peak: json['peak'] as bool? ?? false,
       deal: json['deal'] as bool? ?? false,
       reason: json['reason'] as String?,
@@ -430,6 +515,8 @@ class AvailabilitySlot extends Equatable {
   final int endMinutes;
   final bool available;
   final int price;
+  final int? originalPrice;
+  final String? offerTitle;
   final bool peak;
   final bool deal;
 
@@ -466,7 +553,14 @@ class AvailabilitySlot extends Equatable {
   };
 
   @override
-  List<Object?> get props => [startMinutes, endMinutes, available, price];
+  List<Object?> get props => [
+    startMinutes,
+    endMinutes,
+    available,
+    price,
+    originalPrice,
+    offerTitle,
+  ];
 }
 
 class AvailabilityResponse extends Equatable {

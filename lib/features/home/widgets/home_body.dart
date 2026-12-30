@@ -25,6 +25,7 @@ import '../model/sport_game.dart';
 import '../model/venue.dart';
 import 'court_filter_sheet.dart';
 import 'home_near_me_section.dart';
+import 'home_offers_section.dart';
 import 'home_sticky_search.dart';
 import 'venue_card.dart';
 import 'venue_card_shimmer.dart';
@@ -91,7 +92,8 @@ class _HomeBodyState extends State<HomeBody> {
               previous.errorMessage != current.errorMessage ||
               previous.sports != current.sports ||
               previous.selectedSportId != current.selectedSportId ||
-              previous.filter != current.filter,
+              previous.filter != current.filter ||
+              previous.offers != current.offers,
           builder: (context, state) {
             final cubit = context.read<HomeCubit>();
 
@@ -190,6 +192,18 @@ class _HomeBodyState extends State<HomeBody> {
                             child: HomeNearMeSection(venues: state.venues),
                           ),
                         ),
+                        if (state.offers.isNotEmpty)
+                          SliverPadding(
+                            padding: const .fromLTRB(
+                              AppSizes.pagePadding,
+                              AppSizes.spaceLg,
+                              AppSizes.pagePadding,
+                              0,
+                            ),
+                            sliver: SliverToBoxAdapter(
+                              child: HomeOffersSection(offers: state.offers),
+                            ),
+                          ),
                         SliverPadding(
                           padding: const .fromLTRB(
                             AppSizes.pagePadding,

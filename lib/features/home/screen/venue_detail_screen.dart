@@ -181,6 +181,10 @@ class VenueDetailScreen extends StatelessWidget {
                                 SportTypeChips(sports: sports),
                                 12.h,
                               ],
+                              if (detail?.liveOffer != null) ...[
+                                _LiveOfferBanner(offer: detail!.liveOffer!),
+                                12.h,
+                              ],
                               Text(
                                 shown.name,
                                 style: context.textTheme.headlineMedium
@@ -291,6 +295,51 @@ class VenueDetailScreen extends StatelessWidget {
           ],
         ),
       ).annotatedRegion(.dark),
+    );
+  }
+}
+
+class _LiveOfferBanner extends StatelessWidget {
+  const _LiveOfferBanner({required this.offer});
+
+  final AreanaOffer offer;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.primarySoft,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Padding(
+        padding: const .all(12),
+        child: Column(
+          crossAxisAlignment: .start,
+          children: [
+            Text(
+              offer.title,
+              style: context.textTheme.titleSmall?.copyWith(
+                fontWeight: .w800,
+                color: AppColors.primary,
+              ),
+            ),
+            4.h,
+            Text(
+              '${offer.label} · ${offer.validityLabel}',
+              style: context.textTheme.bodySmall?.copyWith(
+                color: AppColors.textBody,
+              ),
+            ),
+            4.h,
+            Text(
+              'Applied automatically at booking. A promo code can still apply after this offer.',
+              style: context.textTheme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

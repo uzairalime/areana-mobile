@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/consts/app_colors.dart';
+import '../../../core/utils/money_format.dart';
 import '../../../core/consts/app_icons.dart';
 import '../../../core/consts/app_sizes.dart';
 import '../../../core/utils/venue_share.dart';
@@ -613,6 +614,25 @@ class PickSlotGrid extends StatelessWidget {
           ],
         ),
         10.h,
+        if (state.slots.any((slot) => (slot.offerTitle ?? '').isNotEmpty)) ...[
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppColors.primarySoft,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Padding(
+              padding: const .all(12),
+              child: Text(
+                '${state.slots.firstWhere((slot) => (slot.offerTitle ?? '').isNotEmpty).offerTitle} is applied automatically. Peak and normal hours can differ.',
+                style: context.textTheme.bodySmall?.copyWith(
+                  color: AppColors.textBody,
+                  fontWeight: .w600,
+                ),
+              ),
+            ),
+          ),
+          10.h,
+        ],
         if (state.slotsStatus.isLoading)
           const SlotGridShimmer()
         else if (state.slotsStatus.isError)
@@ -650,8 +670,8 @@ class PickSlotGrid extends StatelessWidget {
               crossAxisCount: 4,
               mainAxisSpacing: 8,
               crossAxisSpacing: 8,
-              // Time-only chips, four to a row.
-              mainAxisExtent: 48,
+              // Time plus price, four to a row.
+              mainAxisExtent: 64,
             ),
             itemBuilder: (context, index) {
               final slot = state.slots[index];
@@ -740,18 +760,45 @@ class _SlotTile extends StatelessWidget {
           child: Center(
             child: FittedBox(
               fit: .scaleDown,
-              child: Text(
-                slot.startClockLabel,
-                style: context.textTheme.titleSmall?.copyWith(
-                  color: selected
-                      ? AppColors.onPrimary
-                      : booked
-                      ? AppColors.textSecondary
-                      : AppColors.text,
-                  fontWeight: .w800,
-                  fontSize: 13,
-                  decoration: booked ? TextDecoration.lineThrough : null,
-                ),
+              child: Column(
+                mainAxisSize: .min,
+                children: [
+                  Text(
+                    slot.startClockLabel,
+                    style: context.textTheme.titleSmall?.copyWith(
+                      color: selected
+                          ? AppColors.onPrimary
+                          : booked
+                          ? AppColors.textSecondary
+                          : AppColors.text,
+                      fontWeight: .w800,
+                      fontSize: 13,
+                      decoration: booked ? TextDecoration.lineThrough : null,
+                    ),
+                  ),
+                  if (!booked) ...[
+                    if (slot.originalPrice != null &&
+                        slot.originalPrice! > slot.price)
+                      Text(
+                        MoneyFormat.pkr(slot.originalPrice!),
+                        style: context.textTheme.labelSmall?.copyWith(
+                          color: selected
+                              ? AppColors.onPrimary.withValues(alpha: 0.75)
+                              : AppColors.textSecondary,
+                          decoration: TextDecoration.lineThrough,
+                          fontSize: 10,
+                        ),
+                      ),
+                    Text(
+                      MoneyFormat.pkr(slot.price),
+                      style: context.textTheme.labelSmall?.copyWith(
+                        color: selected ? AppColors.onPrimary : AppColors.text,
+                        fontWeight: .w700,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
           ),

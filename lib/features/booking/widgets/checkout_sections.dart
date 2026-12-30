@@ -287,8 +287,17 @@ class CheckoutPriceCard extends StatelessWidget {
         children: [
           _PriceRow(
             label: 'Court fee',
-            value: MoneyFormat.pkr(state.grossTotal),
+            value: MoneyFormat.pkr(
+              state.offerSaving > 0 ? state.originalTotal : state.grossTotal,
+            ),
           ),
+          if (state.offerSaving > 0) ...[
+            8.h,
+            _PriceRow(
+              label: state.offerTitle ?? 'Offer',
+              value: '- ${MoneyFormat.pkr(state.offerSaving)}',
+            ),
+          ],
           if (state.discount > 0) ...[
             8.h,
             _PriceRow(
