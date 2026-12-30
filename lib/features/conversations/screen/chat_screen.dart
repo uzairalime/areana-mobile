@@ -7,6 +7,7 @@ import '../../../core/consts/app_colors.dart';
 import '../../../core/consts/app_icons.dart';
 import '../../../core/consts/app_sizes.dart';
 import '../../../core/extensions/extensions.dart';
+import '../../../core/router/app_router.dart';
 import '../../../core/utils/app_haptics.dart';
 import '../../../core/widgets/profile_avatar.dart';
 import '../cubit/chat_cubit.dart';
@@ -77,7 +78,15 @@ class _ChatScreenState extends State<ChatScreen> {
                       : null,
                 ),
                 if (thread?.lastBooking != null)
-                  _BookingChip(label: thread!.lastBooking!.chipLabel),
+                  _BookingChip(
+                    label: thread!.lastBooking!.chipLabel,
+                    onTap: () {
+                      AppHaptics.selection();
+                      context.push(
+                        '${AppRoutes.bookingDetail}/${thread.lastBooking!.id}',
+                      );
+                    },
+                  ),
                 Expanded(
                   child: state.status == .loading && state.messages.isEmpty
                       ? const Center(child: CircularProgressIndicator())
@@ -164,40 +173,48 @@ class _Header extends StatelessWidget {
 }
 
 class _BookingChip extends StatelessWidget {
-  const _BookingChip({required this.label});
+  const _BookingChip({required this.label, required this.onTap});
 
   final String label;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const .fromLTRB(16, 0, 16, 8),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: AppColors.primarySoft,
+      child: Material(
+        color: AppColors.primarySoft,
+        borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+        child: InkWell(
+          onTap: onTap,
           borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-        ),
-        child: Padding(
-          padding: const .symmetric(horizontal: 14, vertical: 10),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.calendar_today_rounded,
-                size: 16,
-                color: AppColors.primary,
-              ),
-              8.w,
-              Text(
-                label,
-                maxLines: 1,
-                overflow: .ellipsis,
-                style: context.textTheme.labelLarge?.copyWith(
-                  fontWeight: .w700,
+          child: Padding(
+            padding: const .symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.calendar_today_rounded,
+                  size: 16,
                   color: AppColors.primary,
-                  fontSize: 13,
                 ),
-              ).expand(),
-            ],
+                8.w,
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: .ellipsis,
+                  style: context.textTheme.labelLarge?.copyWith(
+                    fontWeight: .w700,
+                    color: AppColors.primary,
+                    fontSize: 13,
+                  ),
+                ).expand(),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: AppColors.primary,
+                ),
+              ],
+            ),
           ),
         ),
       ),
