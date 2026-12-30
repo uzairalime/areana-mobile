@@ -75,12 +75,33 @@ void main() {
     });
     final card = venue.toVenue();
     expect(card.priceFrom, 3000);
+    expect(card.hasOffer, isFalse);
     expect(card.rating, 4.8);
     expect(card.reviewCount, 15);
     expect(card.hasCoordinates, isTrue);
     expect(card.courtsLabel, '2 courts');
     expect(card.location, 'DHA, Lahore');
     expect(card.hasCover, isFalse);
+
+    final offered = AreanaVenue.fromJson({
+      'id': 'venue-offer',
+      'name': 'Sports Arena360 Haroonabad',
+      'address': 'Main Head 7R road',
+      'city': 'Haroonabad',
+      'fromPrice': 1005,
+      'originalFromPrice': 1500,
+      'cardOffer': {
+        'kind': 'percent',
+        'scope': 'normal',
+        'value': 33,
+        'label': '33% off',
+      },
+    }).toVenue();
+    expect(offered.priceFrom, 1005);
+    expect(offered.originalPriceFrom, 1500);
+    expect(offered.offerBadge, '33% off');
+    expect(offered.hasOffer, isTrue);
+    expect(offered.hasDiscountedPrice, isTrue);
 
     final withPhotos = AreanaVenue.fromJson({
       'id': 'venue-2',

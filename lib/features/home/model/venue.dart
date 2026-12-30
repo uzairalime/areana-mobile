@@ -24,6 +24,8 @@ class Venue extends Equatable {
     this.longitude = 0,
     this.imageUrls = const [],
     this.videoUrls = const [],
+    this.offerBadge = '',
+    this.originalPriceFrom = 0,
   });
 
   factory Venue.fromJson(Map<String, dynamic> json) {
@@ -50,6 +52,8 @@ class Venue extends Equatable {
       longitude: JsonParsing.doubleValue(json['longitude']),
       imageUrls: _imageUrls(imagesRaw),
       videoUrls: _imageUrls(json['videos'] ?? json['video_urls']),
+      offerBadge: json['offer_badge'] as String? ?? '',
+      originalPriceFrom: JsonParsing.intValue(json['original_price_from']),
     );
   }
 
@@ -77,6 +81,8 @@ class Venue extends Equatable {
   final double longitude;
   final List<String> imageUrls;
   final List<String> videoUrls;
+  final String offerBadge;
+  final int originalPriceFrom;
 
   bool get hasCoordinates => latitude != 0 && longitude != 0;
 
@@ -101,6 +107,11 @@ class Venue extends Equatable {
 
   bool get hasRating => rating > 0;
 
+  bool get hasOffer => offerBadge.trim().isNotEmpty;
+
+  bool get hasDiscountedPrice =>
+      originalPriceFrom > 0 && originalPriceFrom > priceFrom;
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'slug': slug,
@@ -121,6 +132,8 @@ class Venue extends Equatable {
     'longitude': longitude,
     'image_urls': imageUrls,
     'videos': videoUrls,
+    'offer_badge': offerBadge,
+    'original_price_from': originalPriceFrom,
   };
 
   static List<String> _imageUrls(dynamic value) {
@@ -168,5 +181,7 @@ class Venue extends Equatable {
     longitude,
     imageUrls,
     videoUrls,
+    offerBadge,
+    originalPriceFrom,
   ];
 }

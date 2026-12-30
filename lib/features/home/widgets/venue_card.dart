@@ -10,6 +10,7 @@ import '../../../core/utils/money_format.dart';
 import '../../../core/widgets/rating_star.dart';
 import '../../booking/widgets/court_hero_canvas.dart';
 import '../model/venue.dart';
+import 'venue_offer_badge.dart';
 
 class VenueCard extends StatelessWidget {
   const VenueCard({
@@ -82,6 +83,16 @@ class VenueCard extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (venue.hasOffer)
+                      Positioned(
+                        top: 12,
+                        left: 12,
+                        right: favoriteTap != null ? 56 : 12,
+                        child: Align(
+                          alignment: .centerLeft,
+                          child: VenueOfferBadge(label: venue.offerBadge),
+                        ),
+                      ),
                     if (favoriteTap != null)
                       Positioned(
                         top: 12,
@@ -163,14 +174,32 @@ class _VenueOverlay extends StatelessWidget {
         ),
         if (venue.priceFrom > 0) ...[
           8.h,
-          Text(
-            '${MoneyFormat.pkr(venue.priceFrom)}/hr',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.textTheme.titleSmall?.copyWith(
-              color: AppColors.accent,
-              fontWeight: .w800,
-            ),
+          Row(
+            children: [
+              Text(
+                '${MoneyFormat.pkr(venue.priceFrom)}/hr',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.textTheme.titleSmall?.copyWith(
+                  color: AppColors.accent,
+                  fontWeight: .w800,
+                ),
+              ),
+              if (venue.hasDiscountedPrice) ...[
+                8.w,
+                Text(
+                  MoneyFormat.pkr(venue.originalPriceFrom),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.textTheme.labelSmall?.copyWith(
+                    color: const Color(0x9EFFFFFF),
+                    fontWeight: .w600,
+                    decoration: TextDecoration.lineThrough,
+                    decorationColor: const Color(0x9EFFFFFF),
+                  ),
+                ),
+              ],
+            ],
           ),
         ],
       ],

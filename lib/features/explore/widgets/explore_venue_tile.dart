@@ -11,6 +11,7 @@ import '../../../core/utils/money_format.dart';
 import '../../../core/widgets/rating_star.dart';
 import '../../booking/widgets/court_hero_canvas.dart';
 import '../../home/model/venue.dart';
+import '../../home/widgets/venue_offer_badge.dart';
 import '../../profile/cubit/profile_cubit.dart';
 import '../../profile/cubit/profile_state.dart';
 import '../../profile/venue_favorite.dart';
@@ -64,6 +65,12 @@ class ExploreVenueTile extends StatelessWidget {
                         showGradient: false,
                       ),
                     ),
+                    if (venue.hasOffer)
+                      Positioned(
+                        top: 12,
+                        left: 12,
+                        child: VenueOfferBadge(label: venue.offerBadge),
+                      ),
                     Positioned(
                       right: 12,
                       bottom: 12,
@@ -130,6 +137,19 @@ class ExploreVenueGridCard extends StatelessWidget {
                         showGradient: false,
                       ),
                     ),
+                    if (venue.hasOffer)
+                      Positioned(
+                        top: 8,
+                        left: 8,
+                        right: 8,
+                        child: Align(
+                          alignment: .centerLeft,
+                          child: VenueOfferBadge(
+                            label: venue.offerBadge,
+                            compact: true,
+                          ),
+                        ),
+                      ),
                     Positioned(
                       right: 8,
                       bottom: 8,
@@ -224,6 +244,16 @@ class _VenueFacts extends StatelessWidget {
                 color: AppColors.textSecondary,
               ),
             ),
+            if (venue.hasDiscountedPrice) ...[
+              6.w,
+              Text(
+                MoneyFormat.pkr(venue.originalPriceFrom),
+                style: context.textTheme.labelSmall?.copyWith(
+                  color: AppColors.textSecondary,
+                  decoration: TextDecoration.lineThrough,
+                ),
+              ),
+            ],
           ],
         ),
       ],

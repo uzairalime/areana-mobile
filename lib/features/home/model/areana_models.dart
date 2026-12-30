@@ -30,6 +30,12 @@ List<String> _stringList(dynamic value) {
 
 String _str(dynamic value) => value?.toString() ?? '';
 
+String? _cardOfferLabel(dynamic value) {
+  if (value is! Map) return null;
+  final label = _str(value['label']).trim();
+  return label.isEmpty ? null : label;
+}
+
 /// Venue FAQ from `GET venues/:id`. Empty questions or answers are dropped.
 List<AreanaVenueFaq> parseVenueFaqs(dynamic raw) {
   if (raw is! List) return const [];
@@ -77,6 +83,8 @@ class AreanaVenue extends Equatable {
     this.rating = 0,
     this.ratingCount = 0,
     this.fromPrice,
+    this.originalFromPrice,
+    this.cardOfferLabel,
     this.distanceKm,
     this.autoAccept = false,
     this.courtCount = 0,
@@ -100,6 +108,8 @@ class AreanaVenue extends Equatable {
       rating: JsonParsing.doubleOrNull(json['rating']) ?? 0,
       ratingCount: JsonParsing.intValue(json['ratingCount']),
       fromPrice: JsonParsing.doubleOrNull(json['fromPrice']),
+      originalFromPrice: JsonParsing.doubleOrNull(json['originalFromPrice']),
+      cardOfferLabel: _cardOfferLabel(json['cardOffer']),
       distanceKm: JsonParsing.doubleOrNull(json['distanceKm']),
       autoAccept: json['autoAccept'] as bool? ?? false,
       courtCount: count is Map ? JsonParsing.intValue(count['courts']) : 0,
@@ -121,6 +131,8 @@ class AreanaVenue extends Equatable {
   final double rating;
   final int ratingCount;
   final double? fromPrice;
+  final double? originalFromPrice;
+  final String? cardOfferLabel;
   final double? distanceKm;
   final bool autoAccept;
   final int courtCount;
@@ -146,6 +158,8 @@ class AreanaVenue extends Equatable {
     longitude: lng ?? 0,
     imageUrls: images,
     videoUrls: videos,
+    offerBadge: cardOfferLabel ?? '',
+    originalPriceFrom: originalFromPrice?.toInt() ?? 0,
   );
 
   Map<String, dynamic> toJson() => {
