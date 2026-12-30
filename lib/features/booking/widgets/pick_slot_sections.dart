@@ -60,6 +60,7 @@ class _PickSlotHeroHeaderState extends State<PickSlotHeroHeader> {
       name: venue.name,
       location: venue.location,
       venueId: venue.id,
+      slug: venue.slug,
     );
   }
 

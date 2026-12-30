@@ -63,6 +63,7 @@ class AreanaVenueFaq extends Equatable {
 class AreanaVenue extends Equatable {
   const AreanaVenue({
     required this.id,
+    this.slug,
     required this.name,
     required this.address,
     required this.city,
@@ -85,6 +86,7 @@ class AreanaVenue extends Equatable {
     final count = json['_count'];
     return AreanaVenue(
       id: _str(json['id']),
+      slug: json['slug'] as String?,
       name: _str(json['name']),
       address: _str(json['address']),
       city: _str(json['city']),
@@ -105,6 +107,7 @@ class AreanaVenue extends Equatable {
   }
 
   final String id;
+  final String? slug;
   final String name;
   final String address;
   final String city;
@@ -128,6 +131,7 @@ class AreanaVenue extends Equatable {
   /// Every field comes from the server row; nothing is invented.
   Venue toVenue() => Venue(
     id: id,
+    slug: slug,
     name: name,
     sport: sports.isNotEmpty ? sports.first : '',
     location: location,
@@ -146,6 +150,7 @@ class AreanaVenue extends Equatable {
 
   Map<String, dynamic> toJson() => {
     'id': id,
+    'slug': slug,
     'name': name,
     'address': address,
     'city': city,

@@ -7,6 +7,7 @@ import '../../../core/utils/json_parsing.dart';
 class Venue extends Equatable {
   const Venue({
     required this.id,
+    this.slug,
     required this.name,
     required this.sport,
     required this.location,
@@ -29,6 +30,7 @@ class Venue extends Equatable {
     final imagesRaw = json['image_urls'] ?? json['images'];
     return Venue(
       id: json['id']?.toString() ?? '',
+      slug: json['slug'] as String?,
       name: json['name'] as String? ?? '',
       sport: json['sport'] as String? ?? '',
       location: json['location'] as String? ?? '',
@@ -52,7 +54,14 @@ class Venue extends Equatable {
   }
 
   final String id;
+  final String? slug;
   final String name;
+
+  /// Public share key: slug when the API sent one, otherwise the id.
+  String get publicKey {
+    final value = slug?.trim() ?? '';
+    return value.isNotEmpty ? value : id;
+  }
   final String sport;
   final String location;
   final int priceFrom;
@@ -94,6 +103,7 @@ class Venue extends Equatable {
 
   Map<String, dynamic> toJson() => {
     'id': id,
+    'slug': slug,
     'name': name,
     'sport': sport,
     'location': location,

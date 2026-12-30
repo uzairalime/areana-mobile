@@ -25,6 +25,18 @@ void main() {
       'https://sportivo.pk/venues/cmxuootbb000gqnf1w2gjhf0t',
     );
     expect(venueShareUrl(' venue-20 '), 'https://sportivo.pk/venues/venue-20');
+    expect(
+      venueShareUrl('sports-arena360-haroonabad'),
+      'https://sportivo.pk/venues/sports-arena360-haroonabad',
+    );
+  });
+
+  test('slug venue link opens the venue in the app', () {
+    final intent = resolveDeepLinkIntent(
+      Uri.parse('https://sportivo.pk/venues/sports-arena360-haroonabad'),
+    );
+    expect(intent, isA<VenueIntent>());
+    expect((intent as VenueIntent).venueId, 'sports-arena360-haroonabad');
   });
 
   test('https venue link opens the venue in the app', () {

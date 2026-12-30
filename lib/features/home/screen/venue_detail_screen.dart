@@ -49,6 +49,7 @@ Venue _displayVenue(
   if (route.name.isEmpty) {
     return Venue(
       id: fresh.id,
+      slug: fresh.slug,
       name: fresh.name,
       sport: fresh.sport,
       location: fresh.location,
@@ -69,6 +70,7 @@ Venue _displayVenue(
   }
   return Venue(
     id: route.id,
+    slug: fresh.slug ?? route.slug,
     name: route.name,
     sport: route.sport,
     location: route.location,

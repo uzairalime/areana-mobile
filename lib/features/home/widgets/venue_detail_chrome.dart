@@ -47,6 +47,7 @@ class _VenueDetailCarouselState extends State<VenueDetailCarousel> {
       name: venue.name,
       location: venue.location,
       venueId: venue.id,
+      slug: venue.slug,
     );
   }
 

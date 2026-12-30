@@ -11,8 +11,10 @@ Future<void> shareVenue(
   required String name,
   required String location,
   required String venueId,
+  String? slug,
 }) async {
-  final text = venueShareText(name: name, location: location, venueId: venueId);
+  final key = (slug ?? '').trim().isNotEmpty ? slug!.trim() : venueId;
+  final text = venueShareText(name: name, location: location, venueId: key);
   final subject = name.trim();
   final origin = _shareOrigin(context);
   try {
