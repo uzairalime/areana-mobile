@@ -12,6 +12,7 @@ import '../../../core/widgets/venue_map_view.dart';
 import '../../profile/widgets/profile_scope.dart';
 import '../cubit/venue_detail_cubit.dart';
 import '../model/areana_models.dart';
+import '../model/offer_pricing.dart';
 import '../model/venue.dart';
 import '../model/venue_about.dart';
 import '../widgets/amenity_chips.dart';
@@ -24,27 +25,73 @@ import '../widgets/venue_rating_line.dart';
 /// A shared link opens with only an id. Once the detail loads, use it.
 /// A card already has a name, but its gallery can be a short list, so the
 /// detail response still supplies the photos and clips.
-/// Cheapest court hour. A saved venue has no list price, so the detail
-/// response's courts are the source once they arrive.
-int _fromPrice(Venue route, AreanaVenue? live, List<AreanaCourt> courts) {
-  var cheapest = 0;
-  for (final court in courts) {
-    final price = court.pricePerHour;
-    if (price <= 0) continue;
-    if (cheapest == 0 || price < cheapest) cheapest = price;
+/// Cheapest hour after any live offer. Prefer the API fromPrice when the
+/// detail payload already discounted it; otherwise apply the live offer
+/// to the court rates on the page.
+ListedHourPrices _listedPrices(
+  Venue route,
+  AreanaVenue? live,
+  List<AreanaCourt> courts,
+  AreanaOffer? offer,
+) {
+  final priced = venueDetailPrices(
+    fromPrice: live?.fromPrice,
+    originalFromPrice: live?.originalFromPrice,
+    liveOffer: offer == null
+        ? null
+        : PricedOffer(
+            kind: offer.kind,
+            normalValue: offer.normalValue,
+            peakValue: offer.peakValue,
+          ),
+    courts: [
+      for (final court in courts)
+        CourtHourRate(pricePerHour: court.pricePerHour.toDouble()),
+    ],
+  );
+  if (priced.fromPrice != null && priced.fromPrice! > 0) return priced;
+  if (route.priceFrom > 0) {
+    return ListedHourPrices(
+      fromPrice: route.priceFrom,
+      originalFromPrice: route.hasDiscountedPrice ? route.originalPriceFrom : null,
+    );
   }
-  if (cheapest > 0) return cheapest;
-  if (route.priceFrom > 0) return route.priceFrom;
-  final listed = live?.fromPrice?.round() ?? 0;
-  return listed > 0 ? listed : route.priceFrom;
+  return priced;
 }
 
 Venue _displayVenue(
   Venue route,
   AreanaVenue? live, {
   List<AreanaCourt> courts = const [],
+  AreanaOffer? offer,
 }) {
-  if (live == null || live.name.isEmpty) return route;
+  final listed = _listedPrices(route, live, courts, offer);
+  final priceFrom = listed.fromPrice ?? route.priceFrom;
+  final originalPriceFrom = listed.originalFromPrice ?? 0;
+  if (live == null || live.name.isEmpty) {
+    return Venue(
+      id: route.id,
+      slug: route.slug,
+      name: route.name,
+      sport: route.sport,
+      location: route.location,
+      priceFrom: priceFrom,
+      amenities: route.amenities,
+      nextSlot: route.nextSlot,
+      heroColor: route.heroColor,
+      description: route.description,
+      rating: route.rating,
+      reviewCount: route.reviewCount,
+      openHours: route.openHours,
+      courtsLabel: route.courtsLabel,
+      latitude: route.latitude,
+      longitude: route.longitude,
+      imageUrls: route.imageUrls,
+      videoUrls: route.videoUrls,
+      offerBadge: route.offerBadge,
+      originalPriceFrom: originalPriceFrom,
+    );
+  }
   final fresh = live.toVenue();
   if (route.name.isEmpty) {
     return Venue(
@@ -53,7 +100,7 @@ Venue _displayVenue(
       name: fresh.name,
       sport: fresh.sport,
       location: fresh.location,
-      priceFrom: _fromPrice(route, live, courts),
+      priceFrom: priceFrom,
       amenities: fresh.amenities,
       nextSlot: fresh.nextSlot,
       heroColor: fresh.heroColor,
@@ -66,6 +113,8 @@ Venue _displayVenue(
       longitude: fresh.longitude,
       imageUrls: fresh.imageUrls,
       videoUrls: fresh.videoUrls,
+      offerBadge: fresh.offerBadge,
+      originalPriceFrom: originalPriceFrom,
     );
   }
   return Venue(
@@ -74,7 +123,7 @@ Venue _displayVenue(
     name: route.name,
     sport: route.sport,
     location: route.location,
-    priceFrom: _fromPrice(route, live, courts),
+    priceFrom: priceFrom,
     amenities: fresh.amenities.isNotEmpty ? fresh.amenities : route.amenities,
     nextSlot: route.nextSlot,
     heroColor: route.heroColor,
@@ -87,6 +136,8 @@ Venue _displayVenue(
     longitude: route.longitude,
     imageUrls: fresh.imageUrls.isNotEmpty ? fresh.imageUrls : route.imageUrls,
     videoUrls: fresh.videoUrls.isNotEmpty ? fresh.videoUrls : route.videoUrls,
+    offerBadge: route.offerBadge.isNotEmpty ? route.offerBadge : fresh.offerBadge,
+    originalPriceFrom: originalPriceFrom,
   );
 }
 
@@ -136,6 +187,7 @@ class VenueDetailScreen extends StatelessWidget {
                             venue,
                             detailState.detail?.venue,
                             courts: detailState.detail?.courts ?? const [],
+                            offer: detailState.detail?.liveOffer,
                           ),
                         );
                       },
@@ -157,6 +209,7 @@ class VenueDetailScreen extends StatelessWidget {
                             venue,
                             live,
                             courts: detail?.courts ?? const [],
+                            offer: detail?.liveOffer,
                           );
                           final rating = shown.rating;
                           final reviewCount = shown.reviewCount;
@@ -290,6 +343,7 @@ class VenueDetailScreen extends StatelessWidget {
                     venue,
                     detailState.detail?.venue,
                     courts: detailState.detail?.courts ?? const [],
+                    offer: detailState.detail?.liveOffer,
                   ),
                 );
               },

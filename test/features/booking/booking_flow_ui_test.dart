@@ -118,16 +118,18 @@ void main() {
   testWidgets('review your details shows name and mobile number', (
     tester,
   ) async {
+    var edited = false;
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         home: Scaffold(
           body: CheckoutReviewContactCard(
-            user: UserModel(
+            user: const UserModel(
               id: 'user-1',
               name: 'Ali Khan',
               email: 'ali@example.com',
               phone: '+92 300 1234567',
             ),
+            onEdit: () => edited = true,
           ),
         ),
       ),
@@ -136,6 +138,10 @@ void main() {
     expect(find.text('Ali Khan'), findsOneWidget);
     expect(find.text('Mobile number'), findsOneWidget);
     expect(find.text('+92 300 1234567'), findsOneWidget);
+    expect(find.byIcon(Icons.edit_outlined), findsOneWidget);
+    await tester.tap(find.text('Edit'));
+    await tester.pump();
+    expect(edited, isTrue);
   });
 
   testWidgets('cancel dialog shows reason options and Other', (tester) async {

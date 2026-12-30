@@ -7,6 +7,7 @@ import '../../../core/media_slider/cache_image.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/utils/app_haptics.dart';
 import '../model/areana_models.dart';
+import '../model/offer_pricing.dart';
 
 import 'package:go_router/go_router.dart';
 
@@ -94,7 +95,14 @@ class _OfferCard extends StatelessWidget {
                     crossAxisAlignment: .start,
                     children: [
                       Text(
-                        offer.label,
+                        headlineOfferLabel(
+                              PricedOffer(
+                                kind: offer.kind,
+                                normalValue: offer.normalValue,
+                                peakValue: offer.peakValue,
+                              ),
+                            ) ??
+                            offer.label,
                         maxLines: 1,
                         overflow: .ellipsis,
                         style: context.textTheme.labelMedium?.copyWith(

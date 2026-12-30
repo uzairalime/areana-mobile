@@ -89,12 +89,23 @@ class CheckoutReviewContactCard extends StatelessWidget {
                 ),
               ).expand(),
               if (onEdit != null)
-                Text(
-                  'Edit',
-                  style: context.textTheme.labelLarge?.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: .w800,
-                  ),
+                Row(
+                  mainAxisSize: .min,
+                  children: [
+                    Icon(
+                      Icons.edit_outlined,
+                      size: 16,
+                      color: AppColors.primary,
+                    ),
+                    4.w,
+                    Text(
+                      'Edit',
+                      style: context.textTheme.labelLarge?.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: .w800,
+                      ),
+                    ),
+                  ],
                 ).onTap(onEdit),
             ],
           ),

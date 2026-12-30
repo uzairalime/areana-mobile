@@ -275,6 +275,17 @@ class VenueDetailStickyBar extends StatelessWidget {
                           color: AppColors.textSecondary,
                         ),
                       ),
+                      if (venue.hasDiscountedPrice) ...[
+                        8.w,
+                        Text(
+                          MoneyFormat.pkr(venue.originalPriceFrom),
+                          style: context.textTheme.labelMedium?.copyWith(
+                            color: AppColors.textSecondary,
+                            fontWeight: .w600,
+                            decoration: TextDecoration.lineThrough,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ],
