@@ -98,6 +98,10 @@ class HomeRepository {
     int limit = 20,
   }) => _client.fetchVenueReviews(venueId, cursor: cursor, limit: limit);
 
+  Future<ApiResult<List<AreanaReview>>> fetchVenueGoogleReviews(
+    String venueId,
+  ) => _client.fetchVenueGoogleReviews(venueId);
+
   Future<ApiResult<CursorPage<AreanaReview>>> fetchCourtReviews(
     String courtId, {
     String? cursor,

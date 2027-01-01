@@ -117,16 +117,25 @@ class VenueDetailCubit extends Cubit<VenueDetailState> {
   Future<void> loadPreviewReviews() async {
     final result = await _repository.fetchVenueReviews(venueId, limit: 4);
     if (isClosed) return;
-    result.when(
-      success: (page) {
-        emit(
-          state.copyWith(
-            reviews: page.items,
-            hasMoreReviews: page.hasMore || page.items.length >= 4,
-          ),
-        );
-      },
-      failure: (_) {},
+    final page = result.dataOrNull;
+    if (page == null) return;
+    if (page.items.isEmpty) {
+      final google = await _repository.fetchVenueGoogleReviews(venueId);
+      if (isClosed) return;
+      final items = google.dataOrNull ?? const <AreanaReview>[];
+      emit(
+        state.copyWith(
+          reviews: items,
+          hasMoreReviews: items.isNotEmpty,
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(
+        reviews: page.items,
+        hasMoreReviews: page.hasMore || page.items.length >= 4,
+      ),
     );
   }
 

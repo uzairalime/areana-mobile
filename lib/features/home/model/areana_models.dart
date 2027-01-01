@@ -625,6 +625,9 @@ class AreanaReview extends Equatable {
     this.ownerReply,
     required this.createdAt,
     required this.userName,
+    this.source = 'sportivo',
+    this.mapsUri,
+    this.authorPhotoUrl,
   });
 
   factory AreanaReview.fromJson(Map<String, dynamic> json) {
@@ -637,6 +640,11 @@ class AreanaReview extends Equatable {
       ownerReply: json['ownerReply'] as String?,
       createdAt: _str(json['createdAt']),
       userName: _str(userMap['name']),
+      source: _str(json['source']).isEmpty ? 'sportivo' : _str(json['source']),
+      mapsUri: _str(json['mapsUri']).isEmpty ? null : _str(json['mapsUri']),
+      authorPhotoUrl: _str(json['authorPhotoUrl']).isEmpty
+          ? null
+          : _str(json['authorPhotoUrl']),
     );
   }
 
@@ -646,9 +654,14 @@ class AreanaReview extends Equatable {
   final String? ownerReply;
   final String createdAt;
   final String userName;
+  final String source;
+  final String? mapsUri;
+  final String? authorPhotoUrl;
+
+  bool get isGoogle => source == 'google';
 
   @override
-  List<Object?> get props => [id, rating, createdAt];
+  List<Object?> get props => [id, rating, createdAt, source, mapsUri];
 }
 
 class AreanaBanner extends Equatable {

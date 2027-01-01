@@ -252,6 +252,32 @@ class HomeClient {
     }
   }
 
+  Future<ApiResult<List<AreanaReview>>> fetchVenueGoogleReviews(
+    String venueId,
+  ) async {
+    try {
+      final response = await _dio.get<dynamic>(
+        ApiEndpoints.venueGoogleReviews(venueId),
+      );
+      final data = response.data;
+      final rawItems = data is Map ? data['items'] : null;
+      final items = rawItems is List
+          ? rawItems
+                .whereType<Map>()
+                .map(
+                  (row) => AreanaReview.fromJson({
+                    ...Map<String, dynamic>.from(row),
+                    'source': 'google',
+                  }),
+                )
+                .toList()
+          : const <AreanaReview>[];
+      return ApiSuccess(items, statusCode: response.statusCode);
+    } on DioException {
+      return const ApiSuccess(<AreanaReview>[]);
+    }
+  }
+
   Future<ApiResult<CursorPage<AreanaReview>>> fetchCourtReviews(
     String courtId, {
     String? cursor,

@@ -76,26 +76,32 @@ class VenueReviewsCubit extends Cubit<VenueReviewsState> {
       cursor: append ? _cursor : null,
     );
     if (isClosed || requestId != _requestId) return;
-    result.when(
-      success: (page) {
-        _cursor = page.nextCursor;
-        emit(
-          VenueReviewsState(
-            status: AppLoading.success,
-            reviews: append ? [...state.reviews, ...page.items] : page.items,
-            hasMore: page.hasMore,
-          ),
-        );
-      },
-      failure: (error) {
-        emit(
-          state.copyWith(
-            status: append ? state.status : AppLoading.error,
-            paging: false,
-            errorMessage: error.message,
-          ),
-        );
-      },
+    final page = result.dataOrNull;
+    if (page == null) {
+      final error = result.errorOrNull;
+      emit(
+        state.copyWith(
+          status: append ? state.status : AppLoading.error,
+          paging: false,
+          errorMessage: error?.message ?? 'Could not load reviews',
+        ),
+      );
+      return;
+    }
+    _cursor = page.nextCursor;
+    var reviews = append ? [...state.reviews, ...page.items] : page.items;
+    final hasMore = page.hasMore;
+    if (!hasMore) {
+      final google = await _repository.fetchVenueGoogleReviews(venueId);
+      if (isClosed || requestId != _requestId) return;
+      reviews = [...reviews, ...google.dataOrNull ?? const <AreanaReview>[]];
+    }
+    emit(
+      VenueReviewsState(
+        status: AppLoading.success,
+        reviews: reviews,
+        hasMore: hasMore,
+      ),
     );
   }
 }

@@ -91,7 +91,11 @@ class VenueReviewsScreen extends StatelessWidget {
                     itemCount:
                         state.reviews.length +
                         (state.hasMore || state.paging ? 1 : 0) +
-                        (venue.hasRating ? 1 : 0),
+                        (venue.hasRating ? 1 : 0) +
+                        (!state.hasMore &&
+                                state.reviews.any((review) => review.isGoogle)
+                            ? 1
+                            : 0),
                     separatorBuilder: (_, _) => 12.h,
                     itemBuilder: (context, index) {
                       var i = index;
@@ -103,6 +107,17 @@ class VenueReviewsScreen extends StatelessWidget {
                       }
                       if (i < state.reviews.length) {
                         return VenueReviewTile(review: state.reviews[i]);
+                      }
+                      if (!state.hasMore &&
+                          !state.paging &&
+                          state.reviews.any((review) => review.isGoogle) &&
+                          i == state.reviews.length) {
+                        return Text(
+                          'Some reviews are from this arena\'s Google Maps profile.',
+                          style: context.textTheme.labelSmall?.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        );
                       }
                       return PaginationLoader(
                         pageKey: '${state.reviews.length}',

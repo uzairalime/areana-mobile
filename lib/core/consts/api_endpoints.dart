@@ -24,6 +24,8 @@ class ApiEndpoints {
   static String venue(String id) => 'venues/$id';
   static String venueCourts(String venueId) => 'venues/$venueId/courts';
   static String venueReviews(String venueId) => 'venues/$venueId/reviews';
+  static String venueGoogleReviews(String venueId) =>
+      'venues/$venueId/google-reviews';
   static String venueReport(String venueId) => 'venues/$venueId/report';
   static String venueReportMe(String venueId) => 'venues/$venueId/report/me';
   static String venueEvents(String venueId) => 'venues/$venueId/events';

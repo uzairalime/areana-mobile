@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/consts/app_colors.dart';
 import '../../../core/widgets/app_card.dart';
@@ -172,24 +173,49 @@ class VenueReviewTile extends StatelessWidget {
               CircleAvatar(
                 radius: 18,
                 backgroundColor: AppColors.primarySoft,
-                child: Text(
-                  name.characters.first.toUpperCase(),
-                  style: context.textTheme.titleSmall?.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: .w800,
-                  ),
-                ),
+                backgroundImage:
+                    review.isGoogle &&
+                        (review.authorPhotoUrl ?? '').trim().isNotEmpty
+                    ? NetworkImage(review.authorPhotoUrl!.trim())
+                    : null,
+                child:
+                    review.isGoogle &&
+                        (review.authorPhotoUrl ?? '').trim().isNotEmpty
+                    ? null
+                    : Text(
+                        name.characters.first.toUpperCase(),
+                        style: context.textTheme.titleSmall?.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: .w800,
+                        ),
+                      ),
               ),
               10.w,
               Column(
                 crossAxisAlignment: .start,
                 children: [
-                  Text(
-                    name,
-                    style: context.textTheme.titleSmall?.copyWith(
-                      fontWeight: .w800,
-                      fontSize: 14,
-                    ),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          name,
+                          style: context.textTheme.titleSmall?.copyWith(
+                            fontWeight: .w800,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                      if (review.isGoogle) ...[
+                        6.w,
+                        Text(
+                          'Google',
+                          style: context.textTheme.labelSmall?.copyWith(
+                            color: AppColors.textSecondary,
+                            fontWeight: .w700,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                   if (date.isNotEmpty) ...[
                     2.h,
@@ -226,7 +252,26 @@ class VenueReviewTile extends StatelessWidget {
               ),
             ),
           ],
-          if (review.ownerReply != null &&
+          if (review.isGoogle && (review.mapsUri ?? '').trim().isNotEmpty) ...[
+            8.h,
+            GestureDetector(
+              onTap: () {
+                final uri = Uri.tryParse(review.mapsUri!.trim());
+                if (uri != null) {
+                  launchUrl(uri, mode: LaunchMode.externalApplication);
+                }
+              },
+              child: Text(
+                'View on Google Maps',
+                style: context.textTheme.labelSmall?.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: .w700,
+                ),
+              ),
+            ),
+          ],
+          if (!review.isGoogle &&
+              review.ownerReply != null &&
               review.ownerReply!.trim().isNotEmpty) ...[
             10.h,
             DecoratedBox(
