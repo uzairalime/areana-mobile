@@ -149,7 +149,7 @@ void main() {
     expect(find.text('Step 3 of 3'), findsOneWidget);
   });
 
-  testWidgets('review your details shows name and mobile number', (
+  testWidgets('review your details shows name and phone without field labels', (
     tester,
   ) async {
     var edited = false;
@@ -168,9 +168,10 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Name'), findsOneWidget);
+    expect(find.text('Your details'), findsOneWidget);
+    expect(find.text('Name'), findsNothing);
     expect(find.text('Ali Khan'), findsOneWidget);
-    expect(find.text('Mobile number'), findsOneWidget);
+    expect(find.text('Mobile number'), findsNothing);
     expect(find.text('+92 300 1234567'), findsOneWidget);
     expect(find.byIcon(Icons.edit_outlined), findsOneWidget);
     await tester.tap(find.text('Edit'));

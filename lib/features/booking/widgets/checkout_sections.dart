@@ -109,49 +109,30 @@ class CheckoutReviewContactCard extends StatelessWidget {
                 ).onTap(onEdit),
             ],
           ),
-          12.h,
+          14.h,
           Row(
-            crossAxisAlignment: .start,
             children: [
-              ProfileAvatar(username: name, url: user.avatarUrl, size: 44),
+              ProfileAvatar(username: name, url: user.avatarUrl, size: 48),
               12.w,
               Column(
                 crossAxisAlignment: .start,
                 children: [
                   Text(
-                    'Name',
-                    style: context.textTheme.labelSmall?.copyWith(
-                      color: AppColors.textSecondary,
-                      fontWeight: .w600,
-                      fontSize: 11,
-                    ),
-                  ),
-                  2.h,
-                  Text(
                     name,
                     style: context.textTheme.titleSmall?.copyWith(
                       fontWeight: .w800,
-                      fontSize: 15,
+                      fontSize: 16,
                     ),
                   ),
-                  10.h,
-                  Text(
-                    'Mobile number',
-                    style: context.textTheme.labelSmall?.copyWith(
-                      color: AppColors.textSecondary,
-                      fontWeight: .w600,
-                      fontSize: 11,
-                    ),
-                  ),
-                  2.h,
+                  4.h,
                   Text(
                     phone,
-                    style: context.textTheme.titleSmall?.copyWith(
+                    style: context.textTheme.bodyMedium?.copyWith(
                       color: user.phone.trim().isEmpty
                           ? AppColors.error
-                          : AppColors.text,
-                      fontWeight: .w800,
-                      fontSize: 15,
+                          : AppColors.textSecondary,
+                      fontWeight: .w600,
+                      fontSize: 14,
                     ),
                   ),
                 ],
