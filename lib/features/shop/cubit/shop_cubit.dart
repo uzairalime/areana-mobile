@@ -48,7 +48,15 @@ class ShopCubit extends Cubit<ShopState> {
   }
 
   Future<void> loadShop(String id) async {
-    emit(state.copyWith(loading: true, error: '', clearShop: true, products: const []));
+    emit(
+      state.copyWith(
+        loading: true,
+        error: '',
+        clearShop: true,
+        products: const [],
+        productCategory: 'all',
+      ),
+    );
     final detail = await _repository.shop(id);
     if (isClosed) return;
     if (detail.isError) {
@@ -59,11 +67,24 @@ class ShopCubit extends Cubit<ShopState> {
     await loadProducts(id);
   }
 
-  Future<void> loadProducts(String shopId, {bool more = false}) async {
+  Future<void> loadProducts(
+    String shopId, {
+    bool more = false,
+    String? category,
+  }) async {
     if (more && (state.loadingMore || !state.productsHasMore)) return;
+    final selected = category ?? state.productCategory;
     final next = more ? state.productPage + 1 : 1;
-    if (more) emit(state.copyWith(loadingMore: true, moreError: ''));
-    final result = await _repository.products(shopId, page: next);
+    if (more) {
+      emit(state.copyWith(loadingMore: true, moreError: ''));
+    } else if (category != null) {
+      emit(state.copyWith(productCategory: selected, products: const []));
+    }
+    final result = await _repository.products(
+      shopId,
+      page: next,
+      category: selected,
+    );
     if (isClosed) return;
     result.when(
       success: (page) {

@@ -8,6 +8,7 @@ class ShopState {
     this.products = const [],
     this.productPage = 1,
     this.productsHasMore = false,
+    this.productCategory = 'all',
     this.orders = const [],
     this.orderPage = 1,
     this.ordersHasMore = false,
@@ -27,6 +28,7 @@ class ShopState {
   final List<ProductCard> products;
   final int productPage;
   final bool productsHasMore;
+  final String productCategory;
   final List<ShopOrderRow> orders;
   final int orderPage;
   final bool ordersHasMore;
@@ -46,6 +48,7 @@ class ShopState {
     List<ProductCard>? products,
     int? productPage,
     bool? productsHasMore,
+    String? productCategory,
     List<ShopOrderRow>? orders,
     int? orderPage,
     bool? ordersHasMore,
@@ -68,6 +71,7 @@ class ShopState {
       products: products ?? this.products,
       productPage: productPage ?? this.productPage,
       productsHasMore: productsHasMore ?? this.productsHasMore,
+      productCategory: productCategory ?? this.productCategory,
       orders: orders ?? this.orders,
       orderPage: orderPage ?? this.orderPage,
       ordersHasMore: ordersHasMore ?? this.ordersHasMore,

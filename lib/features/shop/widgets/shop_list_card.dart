@@ -44,6 +44,7 @@ class ShopListCard extends StatelessWidget {
                 Column(
                   crossAxisAlignment: .start,
                   mainAxisAlignment: .center,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       shop.name,
@@ -195,6 +196,7 @@ class SportsShopEntryCard extends StatelessWidget {
                 12.w,
                 Column(
                   crossAxisAlignment: .start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       'Sports shop',

@@ -31,6 +31,25 @@ class PayMethod {
   final String label;
 }
 
+class ShopCategoryChip {
+  const ShopCategoryChip({
+    required this.id,
+    required this.name,
+    required this.slug,
+  });
+
+  factory ShopCategoryChip.fromJson(Map<String, dynamic> json) =>
+      ShopCategoryChip(
+        id: json['id']?.toString() ?? '',
+        name: json['name']?.toString() ?? '',
+        slug: json['slug']?.toString() ?? json['id']?.toString() ?? '',
+      );
+
+  final String id;
+  final String name;
+  final String slug;
+}
+
 class ShopDetail {
   const ShopDetail({
     required this.id,
@@ -39,20 +58,33 @@ class ShopDetail {
     required this.city,
     required this.address,
     required this.payMethods,
+    this.categories = const [],
+    this.cover,
   });
 
   factory ShopDetail.fromJson(Map<String, dynamic> json) {
     final methods = json['payMethods'];
+    final categories = json['categories'];
     return ShopDetail(
       id: json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? '',
       description: json['description']?.toString() ?? '',
       city: json['city']?.toString() ?? '',
       address: json['address']?.toString() ?? '',
+      cover: json['cover']?.toString(),
       payMethods: methods is List
           ? methods
                 .whereType<Map>()
                 .map((row) => PayMethod.fromJson(Map<String, dynamic>.from(row)))
+                .toList()
+          : const [],
+      categories: categories is List
+          ? categories
+                .whereType<Map>()
+                .map(
+                  (row) =>
+                      ShopCategoryChip.fromJson(Map<String, dynamic>.from(row)),
+                )
                 .toList()
           : const [],
     );
@@ -63,7 +95,9 @@ class ShopDetail {
   final String description;
   final String city;
   final String address;
+  final String? cover;
   final List<PayMethod> payMethods;
+  final List<ShopCategoryChip> categories;
 }
 
 class ProductCard {
@@ -72,6 +106,8 @@ class ProductCard {
     required this.name,
     required this.pricePkr,
     required this.inStock,
+    this.categoryName,
+    this.image,
   });
 
   factory ProductCard.fromJson(Map<String, dynamic> json) => ProductCard(
@@ -79,12 +115,16 @@ class ProductCard {
     name: json['name']?.toString() ?? '',
     pricePkr: (json['pricePkr'] as num?)?.toInt() ?? 0,
     inStock: json['inStock'] == true,
+    categoryName: json['categoryName']?.toString(),
+    image: (json['image'] ?? json['cover'])?.toString(),
   );
 
   final String id;
   final String name;
   final int pricePkr;
   final bool inStock;
+  final String? categoryName;
+  final String? image;
 }
 
 class ProductDetail {

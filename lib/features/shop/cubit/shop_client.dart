@@ -49,11 +49,17 @@ class ShopClient {
   Future<ApiResult<OffsetPage<ProductCard>>> products(
     String shopId, {
     int page = 1,
+    String? category,
   }) async {
     try {
       final response = await _dio.get<dynamic>(
         ApiEndpoints.shopProducts(shopId),
-        queryParameters: {'page': page, 'limit': 12},
+        queryParameters: {
+          'page': page,
+          'limit': 24,
+          if (category != null && category.isNotEmpty && category != 'all')
+            'category': category,
+        },
       );
       return ApiSuccess(
         parseOffsetPage(response.data, ProductCard.fromJson),

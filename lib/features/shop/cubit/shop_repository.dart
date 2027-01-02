@@ -16,7 +16,8 @@ class ShopRepository {
   Future<ApiResult<OffsetPage<ProductCard>>> products(
     String shopId, {
     int page = 1,
-  }) => _client.products(shopId, page: page);
+    String? category,
+  }) => _client.products(shopId, page: page, category: category);
 
   Future<ApiResult<ProductDetail>> product(String id) => _client.product(id);
 
