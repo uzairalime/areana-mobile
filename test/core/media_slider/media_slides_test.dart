@@ -15,7 +15,8 @@ void main() {
 
   test('decode size stays inside the cache cap', () {
     expect(mediaCachePx(400, 3), 1200);
-    expect(mediaCachePx(500, 3), 1280);
+    expect(mediaCachePx(500, 3), 1500);
+    expect(mediaCachePx(700, 3), 1920);
     expect(mediaCachePx(900, 3, cap: 1600), 1600);
     expect(mediaCachePx(0, 3), 1);
   });

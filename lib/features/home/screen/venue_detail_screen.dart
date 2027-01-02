@@ -246,12 +246,6 @@ class VenueDetailScreen extends StatelessWidget {
                                 SportTypeChips(sports: sports),
                                 12.h,
                               ],
-                              for (final offer
-                                  in detail?.visibleOffers ??
-                                      const <AreanaOffer>[]) ...[
-                                _LiveOfferBanner(offer: offer),
-                                12.h,
-                              ],
                               Text(
                                 shown.name,
                                 style: context.textTheme.headlineMedium
@@ -271,6 +265,12 @@ class VenueDetailScreen extends StatelessWidget {
                                     height: 1.45,
                                   ),
                                 ),
+                              ],
+                              for (final offer
+                                  in detail?.visibleOffers ??
+                                      const <AreanaOffer>[]) ...[
+                                12.h,
+                                _LiveOfferBanner(offer: offer),
                               ],
                               if (rating > 0) ...[
                                 12.h,

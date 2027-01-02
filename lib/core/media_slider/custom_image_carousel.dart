@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +9,7 @@ import '../extensions/extensions.dart';
 import '../utils/app_haptics.dart';
 import 'cache_image.dart';
 import 'muted_loop_video.dart';
+import 'video_cache.dart';
 
 class MediaSlide {
   const MediaSlide({required this.url, required this.isVideo});
@@ -42,7 +45,7 @@ double venueCarouselHeight(BuildContext context) {
 
 /// Decoded bitmap size for a logical box. Capped so a 3x phone does not
 /// keep a full-resolution photo in the image cache.
-int mediaCachePx(double logical, double devicePixelRatio, {int cap = 1280}) {
+int mediaCachePx(double logical, double devicePixelRatio, {int cap = 1920}) {
   final px = (logical * devicePixelRatio).round();
   if (px < 1) return 1;
   if (px > cap) return cap;
@@ -154,12 +157,22 @@ class _CustomImageCarouselState extends State<CustomImageCarousel> {
     super.dispose();
   }
 
-  /// One upcoming photo, at the same decode size the carousel will paint.
+  /// Next photo at the paint size, plus any later clip so a swipe can
+  /// start from disk instead of a blank player.
   void _preloadAfter(int index) {
     if (!mounted) return;
+    var photoQueued = false;
+    var videoQueued = false;
     for (var i = index + 1; i < _slides.length; i++) {
       final slide = _slides[i];
-      if (slide.isVideo) continue;
+      if (slide.isVideo) {
+        if (videoQueued) continue;
+        videoQueued = true;
+        unawaited(VideoCache.prefetch(slide.url));
+        continue;
+      }
+      if (photoQueued) continue;
+      photoQueued = true;
       precacheImage(
         ResizeImage.resizeIfNeeded(
           _cacheWidth,
@@ -169,7 +182,6 @@ class _CustomImageCarouselState extends State<CustomImageCarousel> {
         context,
         onError: (_, _) {},
       );
-      return;
     }
   }
 
@@ -439,6 +451,7 @@ class _MediaSlideViewState extends State<MediaSlideView> {
                         url: slide.url,
                         active: _currentIndex.value == index,
                         muted: _muted.value,
+                        placeholder: const VideoLoadShimmer(),
                         fallback: poster ?? _fallback,
                       );
                     },
@@ -475,11 +488,7 @@ class _MediaSlideViewState extends State<MediaSlideView> {
                     ),
                     child: const Padding(
                       padding: .all(10),
-                      child: Icon(
-                        AppIcons.back,
-                        color: Colors.white,
-                        size: 20,
-                      ),
+                      child: Icon(AppIcons.back, color: Colors.white, size: 20),
                     ),
                   ).onTap(() {
                     AppHaptics.selection();
@@ -586,6 +595,7 @@ class _CarouselPage extends StatelessWidget {
               url: slide.url,
               active: page.value == index && playing.value,
               muted: muted.value,
+              placeholder: const VideoLoadShimmer(),
               fallback: poster ?? const SizedBox.shrink(),
             ).onTap(onTap),
           );
