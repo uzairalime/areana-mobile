@@ -6,7 +6,7 @@ import '../../../core/extensions/extensions.dart';
 import '../../../core/media_slider/cache_image.dart';
 import '../../../core/utils/money_format.dart';
 import '../../../core/widgets/app_card.dart';
-import '../../home/widgets/venue_court_card.dart';
+import '../../home/model/sport_game.dart';
 import '../cubit/booking_state.dart';
 import 'court_hero_canvas.dart';
 
@@ -106,31 +106,24 @@ class BookingSummaryCard extends StatelessWidget {
             ],
           ),
           14.h,
-          _MetaTile(
-            icon: Icons.timer_outlined,
-            label: 'Slots',
-            value: '${state.slotCount} slot${state.slotCount == 1 ? '' : 's'}',
+          Row(
+            children: [
+              _MetaTile(
+                icon: Icons.timer_outlined,
+                label: 'Slots',
+                value:
+                    '${state.slotCount} slot${state.slotCount == 1 ? '' : 's'}',
+              ).expand(),
+              12.w,
+              _MetaTile(
+                icon: SportGame.match(court?.sport ?? '')?.icon ?? Icons.sports,
+                label: court == null
+                    ? 'Court'
+                    : (court.indoor ? 'Indoor' : 'Outdoor'),
+                value: _courtSportLabel(court?.sport),
+              ).expand(),
+            ],
           ),
-          14.h,
-          Text(
-            'Court',
-            style: context.textTheme.labelSmall?.copyWith(
-              color: AppColors.textSecondary,
-              fontWeight: .w600,
-              fontSize: 11,
-            ),
-          ),
-          6.h,
-          if (court != null)
-            VenueCourtCard(court: court, selected: true)
-          else
-            Text(
-              '—',
-              style: context.textTheme.labelLarge?.copyWith(
-                fontWeight: .w800,
-                fontSize: 14,
-              ),
-            ),
         ],
       ),
     );
@@ -196,6 +189,12 @@ class BookingReminderCard extends StatelessWidget {
       ),
     );
   }
+}
+
+String _courtSportLabel(String? sport) {
+  final raw = sport?.trim() ?? '';
+  if (raw.isEmpty) return '—';
+  return SportGame.match(raw)?.label ?? raw;
 }
 
 class _MetaTile extends StatelessWidget {

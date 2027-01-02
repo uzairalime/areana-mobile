@@ -117,9 +117,7 @@ class BookingDetailsScreen extends StatelessWidget {
                     ).expand(),
                     BookingStickyBar(
                       enabled: state.canContinue,
-                      meta: state.canContinue
-                          ? '${state.selectedCourt?.name} · ${state.summaryLine}'
-                          : null,
+                      meta: state.canContinue ? state.summaryLine : null,
                       total: state.canContinue ? state.total : null,
                       ctaLabel: isGuest ? 'Log in to continue' : 'Continue',
                       onPressed: () =>

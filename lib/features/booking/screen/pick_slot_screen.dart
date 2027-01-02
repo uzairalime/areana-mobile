@@ -109,9 +109,7 @@ class PickSlotScreen extends StatelessWidget {
               ),
               BookingStickyBar(
                 enabled: state.canContinue,
-                meta: state.canContinue
-                    ? '${state.selectedCourt?.name} · ${state.summaryLine}'
-                    : null,
+                meta: state.canContinue ? state.summaryLine : null,
                 total: state.canContinue ? state.total : null,
                 ctaLabel: 'Continue',
                 onPressed: () {

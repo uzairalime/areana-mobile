@@ -1,10 +1,12 @@
+import '../config/app_config.dart';
+
 /// Origin used when a notification stores a path-only link (`/messages/…`).
 /// Mirrors ReelStay's [kNotificationDeepLinkOrigin] pattern.
 const kNotificationDeepLinkOrigin = 'https://api.arenax.buzz';
 
-/// Public site. Shared venue links use this host so previews and browsers
-/// land on the Sportivo venue page.
-const kPublicWebOrigin = 'https://sportivo.pk';
+/// Public site. Staging / Sportivo Dev shares `stagging.sportivo.pk`;
+/// production shares `sportivo.pk`.
+String get kPublicWebOrigin => AppConfig.publicWebOrigin;
 
 const kDeepLinkCustomScheme = 'pitchside';
 
@@ -12,6 +14,7 @@ const kDeepLinkSupportedHosts = {
   'api.arenax.buzz',
   'sportivo.pk',
   'www.sportivo.pk',
+  'stagging.sportivo.pk',
 };
 
 /// Path prefixes the app accepts for chat + notification deep links.

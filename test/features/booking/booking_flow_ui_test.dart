@@ -3,7 +3,9 @@ import 'package:arana360/features/auth/model/user_model.dart';
 import 'package:arana360/features/booking/cubit/booking_state.dart';
 import 'package:arana360/features/booking/model/booking_contact.dart';
 import 'package:arana360/features/booking/model/booking_profile_gate.dart';
+import 'package:arana360/core/consts/app_sizes.dart';
 import 'package:arana360/features/booking/widgets/booking_step_header.dart';
+import 'package:arana360/features/booking/widgets/booking_sticky_bar.dart';
 import 'package:arana360/features/booking/widgets/booking_summary_card.dart';
 import 'package:arana360/features/booking/widgets/checkout_sections.dart';
 import 'package:arana360/features/bookings/model/cancel_reasons.dart';
@@ -82,7 +84,7 @@ void main() {
     expect(find.byIcon(Icons.house_outlined), findsOneWidget);
   });
 
-  testWidgets('review summary hides sport chips and shows the court chip', (
+  testWidgets('review summary shows indoor or outdoor above the sport', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -110,10 +112,12 @@ void main() {
       ),
     );
     expect(find.text('Arena One'), findsOneWidget);
-    expect(find.text('Cricket'), findsOneWidget);
+    expect(find.text('Slots'), findsOneWidget);
     expect(find.text('Indoor'), findsOneWidget);
+    expect(find.text('Cricket'), findsOneWidget);
     expect(find.text('Football'), findsNothing);
     expect(find.text('Court A'), findsNothing);
+    expect(find.text('Court'), findsNothing);
   });
 
   testWidgets('booking step header stays opaque over scrolled content', (
@@ -243,5 +247,30 @@ void main() {
     await tester.tap(find.text('Other'));
     await tester.pump();
     expect(find.text('Tell the arena why'), findsOneWidget);
+  });
+
+  testWidgets('pick-slot sticky bar rounds the top and shows date with time', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: BookingStickyBar(
+            enabled: true,
+            meta: 'Today · 19:00 – 21:00',
+            total: 3240,
+            ctaLabel: 'Continue',
+            onPressed: () {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Today · 19:00 – 21:00'), findsOneWidget);
+    expect(find.text('Sports Arena 360 Cricket'), findsNothing);
+    final clip = tester.widget<ClipRRect>(find.byType(ClipRRect));
+    expect(
+      clip.borderRadius,
+      const BorderRadius.vertical(top: Radius.circular(AppSizes.radiusSm)),
+    );
   });
 }

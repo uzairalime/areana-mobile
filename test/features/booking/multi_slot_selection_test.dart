@@ -56,6 +56,8 @@ void main() {
     expect(state.canContinue, isTrue);
     expect(state.total, 6500);
     expect(state.timeRange, contains('10:00'));
+    expect(state.summaryLine, contains(state.timeRange));
+    expect(state.summaryLine, isNot(contains('Court A')));
   });
 
   test(

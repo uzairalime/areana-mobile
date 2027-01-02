@@ -13,6 +13,7 @@ and flows as user-web). The display name is Sportivo. Package ids stay
 | Android applicationId | `com.zorixsolutions.arana.dev` | `com.zorixsolutions.arana` |
 | iOS bundleId | `com.zorixsolutions.arana.dev` | `com.zorixsolutions.arana` |
 | App name | Sportivo Dev | Sportivo |
+| Public website | `https://stagging.sportivo.pk` | `https://sportivo.pk` |
 | API | `http://<Mac LAN IP>:3000/api/` | placeholder, mock on — not for live testing |
 | Mock | off | on |
 | Cursor / VS Code | **[Dev] Debug** / Profile / Release | **[Prod] Debug** / Profile / Release |
@@ -148,6 +149,10 @@ flutter build ipa --flavor production --release -t lib/main.dart \
 Open `ios/Runner.xcworkspace`, pick scheme **development** or **production**, then Run / Archive.
 
 After flavors, always pass `--flavor`. Staging Play uploads use **development**. Live Play uploads use **production**.
+
+Shared venue links follow the flavor website. Sportivo Dev shares
+`https://stagging.sportivo.pk/venues/<slug>`. Production shares
+`https://sportivo.pk/venues/<slug>`.
 
 ## Microsoft Clarity
 

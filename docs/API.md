@@ -149,7 +149,9 @@ Best-effort: the app clears the local session regardless of the result.
 - `GET venues/:id` — arena detail, including `faqs` (`{ "q", "a" }`).
   The detail page shows Location, then Recommended venues, then
   Refund policy, then Questions & answers when that list has items
-  with both a question and an answer. `GET venues/:id/courts`,
+  with both a question and an answer. Share uses the flavor website:
+  Sportivo Dev `https://stagging.sportivo.pk/venues/<slug>`,
+  production `https://sportivo.pk/venues/<slug>`. `GET venues/:id/courts`,
   `GET venues/:id/reviews` (cursor), `POST venues/:id/report`,
   `GET venues/:id/report/me`, `POST venues/:id/events`
   (`{ "type": "view" | "click" | "court_view" }`).

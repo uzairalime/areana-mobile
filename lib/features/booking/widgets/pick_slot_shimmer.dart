@@ -184,25 +184,30 @@ class PickSlotShimmer extends StatelessWidget {
             ),
           ),
           // Matches the label-only [BookingStickyBar] button.
-          DecoratedBox(
-            decoration: const BoxDecoration(
-              color: AppColors.surface,
-              border: Border(top: BorderSide(color: AppColors.outline)),
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(AppSizes.radiusSm),
             ),
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const .fromLTRB(
-                  AppSizes.pagePadding,
-                  12,
-                  AppSizes.pagePadding,
-                  18,
+            child: DecoratedBox(
+              decoration: const BoxDecoration(
+                color: AppColors.surface,
+                border: Border(top: BorderSide(color: AppColors.outline)),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const .fromLTRB(
+                    AppSizes.pagePadding,
+                    12,
+                    AppSizes.pagePadding,
+                    18,
+                  ),
+                  child: const ShimmerBox(
+                    width: double.infinity,
+                    height: AppSizes.buttonHeight,
+                    radius: AppSizes.radiusPill,
+                  ).shimmer(),
                 ),
-                child: const ShimmerBox(
-                  width: double.infinity,
-                  height: AppSizes.buttonHeight,
-                  radius: AppSizes.radiusPill,
-                ).shimmer(),
               ),
             ),
           ),

@@ -1,3 +1,4 @@
+import 'package:arana360/core/config/app_config.dart';
 import 'package:arana360/core/deep_link/deep_link_resolver.dart';
 import 'package:arana360/core/deep_link/deep_link_intent.dart';
 import 'package:arana360/core/deep_link/deep_link_uri.dart';
@@ -31,6 +32,31 @@ void main() {
     );
   });
 
+  test('staging and Sportivo Dev share the staging website', () {
+    expect(
+      AppConfig.publicWebOriginFor(flavor: 'development'),
+      'https://stagging.sportivo.pk',
+    );
+    expect(
+      AppConfig.publicWebOriginFor(
+        flavor: 'production',
+        applicationId: 'com.zorixsolutions.arana.dev',
+      ),
+      'https://stagging.sportivo.pk',
+    );
+    expect(
+      AppConfig.publicWebOriginFor(
+        flavor: 'production',
+        applicationId: 'com.zorixsolutions.arana',
+      ),
+      'https://sportivo.pk',
+    );
+    expect(
+      '${AppConfig.stagingWebOrigin}/venues/sports-arena360-haroonabad',
+      'https://stagging.sportivo.pk/venues/sports-arena360-haroonabad',
+    );
+  });
+
   test('slug venue link opens the venue in the app', () {
     final intent = resolveDeepLinkIntent(
       Uri.parse('https://sportivo.pk/venues/sports-arena360-haroonabad'),
@@ -43,6 +69,7 @@ void main() {
     for (final url in [
       'https://sportivo.pk/venues/venue-20',
       'https://www.sportivo.pk/venues/venue-20',
+      'https://stagging.sportivo.pk/venues/venue-20',
       'https://api.arenax.buzz/venues/venue-20',
     ]) {
       final intent = resolveDeepLinkIntent(Uri.parse(url));

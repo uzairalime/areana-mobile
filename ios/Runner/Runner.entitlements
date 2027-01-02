@@ -9,6 +9,7 @@
       <string>applinks:api.arenax.buzz</string>
       <string>applinks:sportivo.pk</string>
       <string>applinks:www.sportivo.pk</string>
+      <string>applinks:stagging.sportivo.pk</string>
     </array>
     <key>com.apple.developer.applesignin</key>
     <array>

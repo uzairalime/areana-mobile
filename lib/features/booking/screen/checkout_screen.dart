@@ -203,9 +203,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     ).expand(),
                     BookingStickyBar(
                       enabled: state.canContinue,
-                      meta: state.canContinue
-                          ? '${state.selectedCourt?.name ?? 'Court'} · ${state.summaryLine}'
-                          : null,
+                      meta: state.canContinue ? state.summaryLine : null,
                       total: state.canContinue ? state.total : null,
                       ctaLabel: state.isEditing ? 'Update' : 'Confirm booking',
                       onPressed: () => _onConfirm(

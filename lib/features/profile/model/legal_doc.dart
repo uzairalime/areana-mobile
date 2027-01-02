@@ -21,7 +21,7 @@ extension LegalDocTypeX on LegalDocType {
     .licences => 'Open source licences',
   };
 
-  /// Public page on sportivo.pk. The app opens this in the browser.
+  /// Public page on the flavor website. The app opens this in the browser.
   String get webUrl => '$kPublicWebOrigin/$path';
 }
 

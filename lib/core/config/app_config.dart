@@ -101,6 +101,25 @@ class AppConfig {
 
   static bool get isProduction => flavor == 'production';
 
+  /// Sportivo Dev and the `.dev` package share the staging website.
+  static bool get usesStagingSite =>
+      resolvedApplicationId.endsWith('.dev') || flavor == 'development';
+
+  static const String productionWebOrigin = 'https://sportivo.pk';
+  static const String stagingWebOrigin = 'https://stagging.sportivo.pk';
+
+  /// Public site for shared venue, join, and legal links.
+  static String publicWebOriginFor({String? flavor, String? applicationId}) {
+    final id = (applicationId ?? resolvedApplicationId).trim();
+    final resolvedFlavor = flavor ?? AppConfig.flavor;
+    if (id.endsWith('.dev') || resolvedFlavor == 'development') {
+      return stagingWebOrigin;
+    }
+    return productionWebOrigin;
+  }
+
+  static String get publicWebOrigin => publicWebOriginFor();
+
   /// Microsoft Clarity project used for session replay / heatmaps.
   static const String clarityProjectId = String.fromEnvironment(
     'CLARITY_PROJECT_ID',
