@@ -1,6 +1,9 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../core/enums/app_loading.dart';
+import '../../../core/utils/pkt_clock.dart';
+import '../../../core/utils/player_date_format.dart';
+import '../../../core/utils/slot_time_format.dart';
 import '../../home/model/areana_models.dart';
 import '../../home/model/venue.dart';
 import '../model/areana_booking.dart';
@@ -8,12 +11,6 @@ import '../model/areana_booking.dart';
 /// Launch payment is pay-at-venue only (user-web). The enum is kept
 /// for the checkout UI's single ground option.
 enum PayMethod { ground, online }
-
-String _fmtMinutes(int minutes) {
-  final h = minutes ~/ 60;
-  final m = minutes % 60;
-  return '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}';
-}
 
 String formatDate(DateTime date) {
   final y = date.year.toString().padLeft(4, '0');
@@ -24,7 +21,8 @@ String formatDate(DateTime date) {
 
 DateTime? parseBookingDate(String? value) {
   if (value == null || value.length < 10) return null;
-  final parts = value.split('-');
+  final ymd = value.substring(0, 10);
+  final parts = ymd.split('-');
   if (parts.length < 3) return null;
   final year = int.tryParse(parts[0]);
   final month = int.tryParse(parts[1]);
@@ -33,8 +31,36 @@ DateTime? parseBookingDate(String? value) {
   return DateTime(year, month, day);
 }
 
+/// Player-facing date for a `YYYY-MM-DD` (or ISO) booking day.
+String bookingDateLabel(String? value) {
+  final parsed = parseBookingDate(value);
+  if (parsed == null) return value?.trim() ?? '';
+  return PlayerDateFormat.card(parsed);
+}
+
 /// Venue `maxAdvanceDays`, clamped the same way as the player web.
 const int kBookingWindowCap = 30;
+
+/// New bookings can take this many consecutive slots, matching user-web.
+const int kMaxBookableSlots = 4;
+
+/// How many consecutive available slots start at [start], stopping at
+/// a booked slot, a gap, or [cap].
+int consecutiveAvailableSlots(
+  List<AvailabilitySlot> slots,
+  int start, {
+  int cap = kMaxBookableSlots,
+}) {
+  final idx = slots.indexWhere((slot) => slot.startMinutes == start);
+  if (idx < 0) return 0;
+  var n = 0;
+  for (var i = idx; i < slots.length && n < cap; i++) {
+    if (!slots[i].available) break;
+    if (i > idx && slots[i].startMinutes != slots[i - 1].endMinutes) break;
+    n++;
+  }
+  return n;
+}
 
 int bookingWindowDays(int? maxAdvanceDays) {
   final days = maxAdvanceDays ?? 14;
@@ -45,15 +71,27 @@ int bookingWindowDays(int? maxAdvanceDays) {
 
 /// Today through [maxAdvanceDays] days ahead, inclusive. A 14-day venue
 /// still has slots on day 14, so that last date stays selectable.
-List<DateTime> bookableDates(int maxAdvanceDays, {DateTime? from}) {
-  final now = from ?? DateTime.now();
+/// [includeYesterday] keeps the previous play date while overnight
+/// slots (close after midnight) can still be booked.
+List<DateTime> bookableDates(
+  int maxAdvanceDays, {
+  DateTime? from,
+  bool includeYesterday = false,
+}) {
+  final now = from ?? PktClock.today();
   final start = DateTime(now.year, now.month, now.day);
   final count = bookingWindowDays(maxAdvanceDays) + 1;
   return [
+    if (includeYesterday) DateTime(start.year, start.month, start.day - 1),
     for (var i = 0; i < count; i++)
       DateTime(start.year, start.month, start.day + i),
   ];
 }
+
+/// Yesterday stays bookable until 06:00 PKT so overnight spill slots
+/// (stored on the previous play date) can still be picked.
+bool overnightBookingOpen({DateTime? clock}) =>
+    PktClock.overnightStillOpen(clock);
 
 /// An existing booking whose date and start time are being moved.
 /// Court and duration stay on that booking.
@@ -63,12 +101,16 @@ class BookingEdit {
     required this.date,
     required this.startMinutes,
     required this.durationMinutes,
+    this.pending = false,
   });
 
   final String bookingId;
   final String date;
   final int startMinutes;
   final int durationMinutes;
+
+  /// Pending bookings move immediately. Confirmed ones send a request.
+  final bool pending;
 }
 
 class BookingState extends Equatable {
@@ -95,7 +137,9 @@ class BookingState extends Equatable {
     this.confirmation,
     this.share,
     this.editingBookingId,
+    this.editingPending = false,
     this.slotUpdated = false,
+    this.includeYesterday = false,
   });
 
   final AppLoading status;
@@ -134,8 +178,18 @@ class BookingState extends Equatable {
   /// Set while Update slot is moving this booking instead of creating one.
   final String? editingBookingId;
 
-  /// The reschedule request was saved on [editingBookingId].
+  /// True when [editingBookingId] is still waiting for arena confirmation.
+  final bool editingPending;
+
+  /// The new slot was saved on [editingBookingId].
   final bool slotUpdated;
+
+  /// Yesterday stays on the date strip while overnight slots can still
+  /// be booked (or while this flow is moving a yesterday booking).
+  final bool includeYesterday;
+
+  List<DateTime> get dates =>
+      bookableDates(maxAdvanceDays, includeYesterday: includeYesterday);
 
   bool get isEditing => editingBookingId != null;
 
@@ -151,6 +205,29 @@ class BookingState extends Equatable {
       if (slot.startMinutes == selectedStartMinutes) return slot;
     }
     return null;
+  }
+
+  /// How many consecutive available slots start at [start]. New
+  /// bookings stop at [kMaxBookableSlots]; edits keep the booked length.
+  int consecutiveFrom(int start) => consecutiveAvailableSlots(
+    slots,
+    start,
+    cap: isEditing ? 80 : kMaxBookableSlots,
+  );
+
+  int get maxConsecutiveSlots {
+    final start = selectedStartMinutes;
+    if (start == null) return 1;
+    final n = consecutiveFrom(start);
+    return n < 1 ? 1 : n;
+  }
+
+  bool isSlotInSelection(int startMinutes) {
+    final start = selectedStartMinutes;
+    if (start == null) return false;
+    final minutes = selectedCourt?.slotMinutes ?? 60;
+    final end = start + slotCount * minutes;
+    return startMinutes >= start && startMinutes < end;
   }
 
   /// Consecutive slots from the selection, for the total. If any of
@@ -216,7 +293,7 @@ class BookingState extends Equatable {
     final date = selectedDate ?? '';
     final slot = selectedSlot;
     if (date.isEmpty || slot == null) return '';
-    return '$date · ${slot.label}';
+    return '${bookingDateLabel(date)} · $timeRange';
   }
 
   String get timeRange {
@@ -224,8 +301,10 @@ class BookingState extends Equatable {
     if (slot == null) return '—';
     final end =
         slot.startMinutes + slotCount * (selectedCourt?.slotMinutes ?? 60);
-    return '${_fmtMinutes(slot.startMinutes)} – ${_fmtMinutes(end)}';
+    return SlotTimeFormat.range24(slot.startMinutes, end);
   }
+
+  String get selectedDateLabel => bookingDateLabel(selectedDate);
 
   BookingState copyWith({
     AppLoading? status,
@@ -250,7 +329,9 @@ class BookingState extends Equatable {
     BookingConfirmation? confirmation,
     ShareResult? share,
     String? editingBookingId,
+    bool? editingPending,
     bool? slotUpdated,
+    bool? includeYesterday,
     bool clearSlot = false,
     bool clearPromo = false,
     bool clearConfirmation = false,
@@ -285,7 +366,11 @@ class BookingState extends Equatable {
       editingBookingId: clearEditing
           ? null
           : editingBookingId ?? this.editingBookingId,
+      editingPending: clearEditing
+          ? false
+          : editingPending ?? this.editingPending,
       slotUpdated: slotUpdated ?? this.slotUpdated,
+      includeYesterday: includeYesterday ?? this.includeYesterday,
     );
   }
 
@@ -313,6 +398,8 @@ class BookingState extends Equatable {
     confirmation,
     share,
     editingBookingId,
+    editingPending,
     slotUpdated,
+    includeYesterday,
   ];
 }

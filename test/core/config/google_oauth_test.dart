@@ -3,6 +3,8 @@ import 'package:arana360/core/config/google_oauth.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  tearDown(AppConfig.debugResetRuntimeApplicationId);
+
   group('GoogleOAuth', () {
     test('keeps Android and iOS client IDs distinct', () {
       expect(GoogleOAuth.androidClientId, contains('q2c7hr5bm655qql40m2kgfq5lkf9bcbh'));
@@ -41,6 +43,28 @@ void main() {
     test('ID-token audience is the Web client Android needs after the picker', () {
       expect(AppConfig.googleServerClientId, GoogleOAuth.webClientId);
       expect(AppConfig.googleIdTokenAudience, GoogleOAuth.webClientId);
+    });
+
+    test('Sportivo Dev package uses staging Google clients', () {
+      AppConfig.bindRuntimeApplicationId('com.zorixsolutions.arana.dev');
+      expect(AppConfig.usesDevelopmentGoogle, isTrue);
+      expect(AppConfig.googleServerClientId, GoogleOAuthDevelopment.webClientId);
+      expect(AppConfig.googleIosClientId, GoogleOAuthDevelopment.iosClientId);
+      expect(
+        AppConfig.googleAndroidClientId,
+        GoogleOAuthDevelopment.androidClientId,
+      );
+      expect(
+        AppConfig.googleIdTokenAudience,
+        GoogleOAuthDevelopment.webClientId,
+      );
+    });
+
+    test('production package keeps production Google clients', () {
+      AppConfig.bindRuntimeApplicationId('com.zorixsolutions.arana');
+      expect(AppConfig.usesDevelopmentGoogle, isFalse);
+      expect(AppConfig.googleServerClientId, GoogleOAuth.webClientId);
+      expect(AppConfig.googleIosClientId, GoogleOAuth.iosClientId);
     });
   });
 }

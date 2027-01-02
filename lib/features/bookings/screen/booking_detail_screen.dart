@@ -118,6 +118,7 @@ class BookingDetailScreen extends StatelessWidget {
               date: booking.calendarDate,
               startMinutes: start,
               durationMinutes: booking.durationMinutes,
+              pending: booking.status == .pending,
             ),
     );
   }

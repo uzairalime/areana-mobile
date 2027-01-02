@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../features/home/model/sport_game.dart';
 import '../../features/home/model/venue.dart';
 import '../config/app_config.dart';
 import '../consts/app_colors.dart';
@@ -13,6 +14,7 @@ import '../extensions/extensions.dart';
 import '../utils/app_haptics.dart';
 import '../utils/map_directions.dart';
 import '../utils/venue_map_clustering.dart';
+import 'app_button.dart';
 
 /// Shared OSM map used by Explore and venue detail.
 class VenueMapView extends StatefulWidget {
@@ -25,6 +27,7 @@ class VenueMapView extends StatefulWidget {
     this.openDirectionsOnTap = false,
     this.enableClustering = false,
     this.initialZoom,
+    this.zoomOut = 0,
     this.initialCenter,
     this.focus,
     this.cameraFitNonce = 0,
@@ -49,6 +52,10 @@ class VenueMapView extends StatefulWidget {
   /// Grid-cluster markers and cap at [VenueMapClustering.maxMarkers].
   final bool enableClustering;
   final double? initialZoom;
+
+  /// Subtracted from the fitted default zoom. Explore uses this so the
+  /// first camera is a little wider than a tight venue cluster.
+  final double zoomOut;
   final LatLng? initialCenter;
   final LatLng? focus;
   final int cameraFitNonce;
@@ -132,8 +139,10 @@ class _VenueMapViewState extends State<VenueMapView> {
 
   double get _fitZoom {
     if (widget.initialZoom != null) return widget.initialZoom!;
-    if (widget.focus != null) return VenueMapClustering.searchZoom;
-    return _autoZoomFor(_mapped);
+    final base = widget.focus != null
+        ? VenueMapClustering.searchZoom
+        : _autoZoomFor(_mapped);
+    return (base - widget.zoomOut).clamp(4.0, 18.0);
   }
 
   List<Venue> _viewportVenues() {
@@ -353,7 +362,8 @@ class _VenueMapViewState extends State<VenueMapView> {
           height: _MapPin.height,
           alignment: Alignment.bottomCenter,
           child: cluster.isSingle
-              ? _VenuePin(
+              ? _SportPin(
+                  sport: cluster.first.sport,
                   selected: cluster.first.id == widget.selectedVenueId,
                   onTap: openDirections
                       ? _openDirections
@@ -440,7 +450,7 @@ class _VenueMapViewState extends State<VenueMapView> {
   }
 }
 
-/// Locked preview map for detail screens — tap opens external directions.
+/// Locked preview map for detail screens. Tap or Directions opens maps.
 class VenueMapCard extends StatelessWidget {
   const VenueMapCard({
     super.key,
@@ -454,6 +464,37 @@ class VenueMapCard extends StatelessWidget {
   final String? subtitle;
   final List<Venue> venues;
   final double height;
+
+  Venue? get _primary {
+    for (final venue in venues) {
+      if (venue.hasCoordinates) return venue;
+    }
+    return venues.isEmpty ? null : venues.first;
+  }
+
+  bool get _canDirect {
+    final venue = _primary;
+    if (venue == null) return false;
+    if (venue.hasCoordinates) return true;
+    final place = (subtitle ?? venue.location).trim();
+    return place.isNotEmpty || venue.name.trim().isNotEmpty;
+  }
+
+  Future<void> _openDirections() async {
+    final venue = _primary;
+    if (venue == null) return;
+    AppHaptics.selection();
+    if (venue.hasCoordinates) {
+      await MapDirections.openVenue(venue);
+      return;
+    }
+    final place = (subtitle ?? venue.location).trim();
+    final query = [
+      if (venue.name.trim().isNotEmpty) venue.name.trim(),
+      if (place.isNotEmpty) place,
+    ].join(', ');
+    await MapDirections.openQuery(query);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -497,35 +538,42 @@ class VenueMapCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppSizes.radiusLg),
           ),
         ),
+        if (_canDirect) ...[
+          12.h,
+          SizedBox(
+            width: double.infinity,
+            child: AppButton.outlined(
+              label: 'Directions',
+              icon: Icons.near_me_rounded,
+              onPressed: _openDirections,
+            ),
+          ),
+        ],
       ],
     );
   }
 }
 
-/// One pin for every venue. Sport marks stay off the map, because an
-/// arena can offer more than one game.
-class _VenuePin extends StatelessWidget {
-  const _VenuePin({required this.onTap, this.selected = false});
+/// Sport pin matching the web SportPin: sport colour, white Material glyph.
+class _SportPin extends StatelessWidget {
+  const _SportPin({
+    required this.sport,
+    required this.onTap,
+    this.selected = false,
+  });
 
+  final String sport;
   final VoidCallback onTap;
   final bool selected;
 
   @override
   Widget build(BuildContext context) {
+    final game = SportGame.match(sport);
     return _MapPin(
-      color: AppColors.primary,
+      color: game?.foreground ?? AppColors.primary,
       selected: selected,
       onTap: onTap,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.white,
-          border: selected
-              ? Border.all(color: AppColors.accent, width: 2.5)
-              : null,
-        ),
-        child: const SizedBox.square(dimension: 12),
-      ),
+      child: Icon(game?.icon ?? Icons.sports, size: 20, color: Colors.white),
     );
   }
 }

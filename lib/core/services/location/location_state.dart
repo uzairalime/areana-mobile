@@ -9,12 +9,14 @@ class LocationState extends Equatable {
     this.position,
     this.isLoading = false,
     this.errorMessage = '',
+    this.serviceEnabled = true,
   });
 
   final LocationPermission permission;
   final AppLatLng? position;
   final bool isLoading;
   final String errorMessage;
+  final bool serviceEnabled;
 
   bool get isGranted =>
       permission == LocationPermission.whileInUse ||
@@ -24,11 +26,15 @@ class LocationState extends Equatable {
 
   bool get hasPosition => position?.isValid ?? false;
 
+  /// Device location is off, or the OS will not show another permission prompt.
+  bool get needsSettings => !serviceEnabled || isDeniedForever;
+
   LocationState copyWith({
     LocationPermission? permission,
     AppLatLng? position,
     bool? isLoading,
     String? errorMessage,
+    bool? serviceEnabled,
     bool clearPosition = false,
     bool clearError = false,
   }) {
@@ -37,9 +43,16 @@ class LocationState extends Equatable {
       position: clearPosition ? null : position ?? this.position,
       isLoading: isLoading ?? this.isLoading,
       errorMessage: clearError ? '' : errorMessage ?? this.errorMessage,
+      serviceEnabled: serviceEnabled ?? this.serviceEnabled,
     );
   }
 
   @override
-  List<Object?> get props => [permission, position, isLoading, errorMessage];
+  List<Object?> get props => [
+    permission,
+    position,
+    isLoading,
+    errorMessage,
+    serviceEnabled,
+  ];
 }

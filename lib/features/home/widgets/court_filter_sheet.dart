@@ -20,6 +20,7 @@ Future<CourtFilterDraft?> showCourtFilterSheet(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    useRootNavigator: true,
     backgroundColor: Colors.transparent,
     barrierColor: AppColors.scrim.withValues(alpha: 0.42),
     builder: (_) => CourtFilterSheet(initial: initial, sports: sports),
@@ -706,8 +707,9 @@ class _Footer extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       top: false,
+      minimum: const EdgeInsets.only(bottom: 8),
       child: Padding(
-        padding: const .fromLTRB(20, 8, 20, 12),
+        padding: const .fromLTRB(20, 8, 20, 0),
         child: Column(
           mainAxisSize: .min,
           children: [
@@ -718,6 +720,12 @@ class _Footer extends StatelessWidget {
             ),
             TextButton(
               onPressed: onClear,
+              style: TextButton.styleFrom(
+                visualDensity: .compact,
+                tapTargetSize: .shrinkWrap,
+                minimumSize: Size.zero,
+                padding: const .symmetric(horizontal: 12, vertical: 8),
+              ),
               child: Text(
                 'Clear All',
                 style: context.textTheme.labelLarge?.copyWith(

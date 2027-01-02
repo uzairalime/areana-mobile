@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/consts/app_colors.dart';
 import '../../../core/utils/json_parsing.dart';
 import '../../../core/utils/player_date_format.dart';
+import '../../../core/utils/slot_time_format.dart';
 import '../../booking/model/areana_booking.dart';
 import '../../home/model/venue.dart';
 import 'booking_review_status.dart';
@@ -44,12 +45,6 @@ extension UserBookingStatusX on UserBookingStatus {
       this == .completed || this == .cancelled || this == .noShow;
 }
 
-String _fmtMinutes(int minutes) {
-  final h = minutes ~/ 60;
-  final m = minutes % 60;
-  return '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}';
-}
-
 /// Player booking, mirroring user-web `PlayerBooking`.
 /// UI labels are derived from the server fields, never invented.
 class UserBooking extends Equatable {
@@ -80,6 +75,8 @@ class UserBooking extends Equatable {
     this.gamePostId,
     this.expiresAt,
     this.cancelReason,
+    this.slotStartMinutes,
+    this.slotEndMinutes,
   });
 
   factory UserBooking.fromJson(Map<String, dynamic> json) {
@@ -113,7 +110,7 @@ class UserBooking extends Equatable {
         venueMap['city']?.toString() ?? '',
       ].where((e) => e.isNotEmpty).join(', '),
       dateLabel: date,
-      timeLabel: '${_fmtMinutes(start)} – ${_fmtMinutes(end)}',
+      timeLabel: SlotTimeFormat.range24(start, end),
       courtLabel: courtMap['name']?.toString() ?? '',
       durationLabel: '${end - start} min',
       amountDue: JsonParsing.intValue(json['totalPrice']),
@@ -132,6 +129,8 @@ class UserBooking extends Equatable {
       gamePostId: gameMap['id']?.toString(),
       expiresAt: json['expiresAt'] as String?,
       cancelReason: (json['cancelReason'] as String?)?.trim(),
+      slotStartMinutes: start,
+      slotEndMinutes: end,
     );
   }
 
@@ -170,6 +169,8 @@ class UserBooking extends Equatable {
       courtId: confirmation.courtId,
       shareCode: confirmation.shareCode.isEmpty ? null : confirmation.shareCode,
       expiresAt: confirmation.expiresAt,
+      slotStartMinutes: confirmation.startMinutes,
+      slotEndMinutes: confirmation.endMinutes,
     );
   }
 
@@ -200,6 +201,11 @@ class UserBooking extends Equatable {
   final String? expiresAt;
   final String? cancelReason;
 
+  /// Server start/end minutes from play-day midnight. Overnight values
+  /// stay above 1440 so Update slot can restore the same start.
+  final int? slotStartMinutes;
+  final int? slotEndMinutes;
+
   bool get isUpcoming => status.isUpcomingTab;
   bool get isPast => status.isPastTab;
 
@@ -214,9 +220,7 @@ class UserBooking extends Equatable {
       calendarDate.year,
       calendarDate.month,
       calendarDate.day,
-      startMinutes ~/ 60,
-      startMinutes % 60,
-    );
+    ).add(Duration(minutes: startMinutes));
   }
 
   /// Review CTA only for completed bookings, one review per booking
@@ -226,6 +230,7 @@ class UserBooking extends Equatable {
   bool get isReviewed => status == .completed && hasReviewed;
 
   /// Confirmed / pending can reschedule or cancel.
+  /// Pending moves immediately. Confirmed sends a request.
   bool get canModify => status == .confirmed || status == .pending;
 
   /// Calendar day the server stored, `YYYY-MM-DD`.
@@ -234,8 +239,10 @@ class UserBooking extends Equatable {
     return raw.length >= 10 ? raw.substring(0, 10) : raw;
   }
 
-  /// First clock time in [timeLabel], minutes from midnight.
+  /// Play-day start minutes. Prefers the server value so overnight
+  /// starts (1500 = 1:00 AM next day) are not collapsed to 60.
   int? get startMinutes {
+    if (slotStartMinutes != null) return slotStartMinutes;
     final match = RegExp(r'(\d{1,2}):(\d{2})').firstMatch(timeLabel);
     if (match == null) return null;
     final hour = int.tryParse(match.group(1)!);
@@ -248,6 +255,11 @@ class UserBooking extends Equatable {
 
   /// Length of the booked slot. The update request keeps this duration.
   int get durationMinutes {
+    final storedStart = slotStartMinutes;
+    final storedEnd = slotEndMinutes;
+    if (storedStart != null && storedEnd != null && storedEnd > storedStart) {
+      return storedEnd - storedStart;
+    }
     final clocks = RegExp(r'(\d{1,2}):(\d{2})').allMatches(timeLabel).toList();
     if (clocks.length >= 2) {
       int? minutes(RegExpMatch match) {
@@ -259,7 +271,11 @@ class UserBooking extends Equatable {
 
       final start = minutes(clocks[0]);
       final end = minutes(clocks[1]);
-      if (start != null && end != null && end > start) return end - start;
+      if (start != null && end != null) {
+        var length = end - start;
+        if (length <= 0) length += 1440;
+        if (length > 0) return length;
+      }
     }
     final digits = RegExp(r'(\d+)').firstMatch(durationLabel);
     return int.tryParse(digits?.group(1) ?? '') ?? 60;
@@ -330,6 +346,8 @@ class UserBooking extends Equatable {
     String? gamePostId,
     String? expiresAt,
     String? cancelReason,
+    int? slotStartMinutes,
+    int? slotEndMinutes,
   }) {
     return UserBooking(
       id: id ?? this.id,
@@ -358,6 +376,8 @@ class UserBooking extends Equatable {
       gamePostId: gamePostId ?? this.gamePostId,
       expiresAt: expiresAt ?? this.expiresAt,
       cancelReason: cancelReason ?? this.cancelReason,
+      slotStartMinutes: slotStartMinutes ?? this.slotStartMinutes,
+      slotEndMinutes: slotEndMinutes ?? this.slotEndMinutes,
     );
   }
 

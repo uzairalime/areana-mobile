@@ -10,7 +10,7 @@ class AppOtpField extends StatefulWidget {
   const AppOtpField({
     super.key,
     required this.controller,
-    this.length = 6,
+    this.length = 4,
     this.onChanged,
     this.validator,
     this.autovalidateMode = .onUserInteraction,

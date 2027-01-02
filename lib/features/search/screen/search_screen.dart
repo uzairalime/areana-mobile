@@ -112,23 +112,15 @@ class _SearchScreenState extends State<SearchScreen> {
     setState(() => _nearbyLoading = true);
     try {
       final location = context.read<LocationCubit>();
-      await location.ensurePermission(fetchLocation: true);
+      await location.requestAccess();
       if (!mounted) return;
       if (!location.state.isGranted || !location.state.hasPosition) {
+        if (location.state.needsSettings) return;
         final message = location.state.errorMessage.isEmpty
             ? 'Allow location access to find courts near you.'
             : location.state.errorMessage;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(message),
-            behavior: SnackBarBehavior.floating,
-            action: location.state.isDeniedForever
-                ? SnackBarAction(
-                    label: 'Settings',
-                    onPressed: location.openSettings,
-                  )
-                : null,
-          ),
+          SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
         );
         return;
       }
@@ -138,7 +130,8 @@ class _SearchScreenState extends State<SearchScreen> {
         lng: position.longitude,
       );
       if (!mounted) return;
-      final label = named?.specificLabel ?? named?.displayLabel ?? 'Current location';
+      final label =
+          named?.specificLabel ?? named?.displayLabel ?? 'Current location';
       context.read<SearchCubit>().queryController.value = TextEditingValue(
         text: label,
         selection: TextSelection.collapsed(offset: label.length),

@@ -83,7 +83,7 @@ class _AppState extends State<App> {
       ],
       child: BlocListener<SessionCubit, SessionState>(
         listenWhen: (previous, current) =>
-            previous.user?.id != current.user?.id ||
+            previous.user != current.user ||
             previous.isAuthenticated != current.isAuthenticated,
         listener: (context, state) {
           if (AppConfig.isClarityEnabled) {

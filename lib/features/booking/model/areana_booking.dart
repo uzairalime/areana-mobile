@@ -2,14 +2,9 @@ import 'package:equatable/equatable.dart';
 
 import '../../../core/utils/json_parsing.dart';
 import '../../../core/utils/player_date_format.dart';
+import '../../../core/utils/slot_time_format.dart';
 
 String _str(dynamic value) => value?.toString() ?? '';
-
-String _fmtMinutes(int minutes) {
-  final h = minutes ~/ 60;
-  final m = minutes % 60;
-  return '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}';
-}
 
 /// `POST /bookings` response, mirroring user-web CreateBookingResponse.
 /// The confirmed screen's old field names are kept as getters so it
@@ -93,6 +88,14 @@ class BookingConfirmation extends Equatable {
   // Confirmed-screen compatibility (derived, never invented).
   String get code => checkInCode;
   String get dateLabel {
+    if (date.length >= 10) {
+      final year = int.tryParse(date.substring(0, 4));
+      final month = int.tryParse(date.substring(5, 7));
+      final day = int.tryParse(date.substring(8, 10));
+      if (year != null && month != null && day != null) {
+        return PlayerDateFormat.card(DateTime(year, month, day));
+      }
+    }
     final parsed = DateTime.tryParse(date);
     if (parsed == null) return date;
     return PlayerDateFormat.card(
@@ -100,8 +103,7 @@ class BookingConfirmation extends Equatable {
     );
   }
 
-  String get timeLabel =>
-      '${_fmtMinutes(startMinutes)} – ${_fmtMinutes(endMinutes)}';
+  String get timeLabel => SlotTimeFormat.range24(startMinutes, endMinutes);
   String get courtLabel => courtName;
   String get durationLabel => '$slotCount slot${slotCount == 1 ? '' : 's'}';
   int get amountDue => totalPrice;

@@ -33,22 +33,54 @@ class AppConfig {
   );
 
   /// Web client ID. Android needs this to mint an ID token after the
-  /// account picker. A build that omits `--dart-define-from-file` still
-  /// uses the production Web client.
-  static const String googleServerClientId = String.fromEnvironment(
+  /// account picker. Production defaults stay on the arena Web client.
+  static const String _googleServerClientId = String.fromEnvironment(
     'GOOGLE_SERVER_CLIENT_ID',
     defaultValue: GoogleOAuth.webClientId,
   );
 
-  static const String googleAndroidClientId = String.fromEnvironment(
+  static const String _googleAndroidClientId = String.fromEnvironment(
     'GOOGLE_ANDROID_CLIENT_ID',
     defaultValue: GoogleOAuth.androidClientId,
   );
 
-  static const String googleIosClientId = String.fromEnvironment(
+  static const String _googleIosClientId = String.fromEnvironment(
     'GOOGLE_IOS_CLIENT_ID',
     defaultValue: GoogleOAuth.iosClientId,
   );
+
+  static String? _runtimeApplicationId;
+
+  /// Records the installed package / bundle id so a `.dev` build keeps
+  /// staging Google clients even when dart-defines were omitted.
+  static void bindRuntimeApplicationId(String? applicationId) {
+    final value = applicationId?.trim() ?? '';
+    _runtimeApplicationId = value.isEmpty ? null : value;
+  }
+
+  @visibleForTesting
+  static void debugResetRuntimeApplicationId() {
+    _runtimeApplicationId = null;
+  }
+
+  static String get resolvedApplicationId =>
+      _runtimeApplicationId ?? applicationId;
+
+  /// Sportivo Dev (`*.dev`) always talks to the staging Google project.
+  static bool get usesDevelopmentGoogle =>
+      resolvedApplicationId.endsWith('.dev') || flavor == 'development';
+
+  static String get googleServerClientId => usesDevelopmentGoogle
+      ? GoogleOAuthDevelopment.webClientId
+      : _googleServerClientId;
+
+  static String get googleAndroidClientId => usesDevelopmentGoogle
+      ? GoogleOAuthDevelopment.androidClientId
+      : _googleAndroidClientId;
+
+  static String get googleIosClientId => usesDevelopmentGoogle
+      ? GoogleOAuthDevelopment.iosClientId
+      : _googleIosClientId;
 
   static bool get isGoogleSignInConfigured =>
       googleAndroidClientId.trim().isNotEmpty ||
@@ -60,7 +92,9 @@ class AppConfig {
   static String get googleIdTokenAudience {
     final web = googleServerClientId.trim();
     if (web.isNotEmpty) return web;
-    return GoogleOAuth.webClientId;
+    return usesDevelopmentGoogle
+        ? GoogleOAuthDevelopment.webClientId
+        : GoogleOAuth.webClientId;
   }
 
   static bool get isDevelopment => flavor == 'development';

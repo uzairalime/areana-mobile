@@ -4,15 +4,37 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/consts/app_colors.dart';
 import '../../../core/consts/app_sizes.dart';
 import '../../../core/extensions/extensions.dart';
+import '../../../core/models/country_dial_code.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_phone_field.dart';
 import '../../../core/widgets/app_text_field.dart';
-import '../../../core/widgets/capture_mask.dart';
 import '../cubit/auth_cubit.dart';
 
 /// Profile details are saved with the verified session; no OTP is replayed.
-class AuthSignupStep extends StatelessWidget {
+class AuthSignupStep extends StatefulWidget {
   const AuthSignupStep({super.key});
+
+  @override
+  State<AuthSignupStep> createState() => _AuthSignupStepState();
+}
+
+class _AuthSignupStepState extends State<AuthSignupStep> {
+  CountryDialCode _country = CountryDialCode.pakistan;
+
+  @override
+  void initState() {
+    super.initState();
+    final cubit = context.read<AuthCubit>();
+    final phone = cubit.phoneController.text;
+    if (phone.trim().isEmpty) return;
+    _country = CountryDialCode.fromPhone(phone);
+    final national = CountryDialCode.nationalNumber(phone, _country);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      cubit.phoneController.text = national;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,31 +67,11 @@ class AuthSignupStep extends StatelessWidget {
             ),
           ),
           AppSizes.spaceMd.h,
-          CaptureMask(
-            child: AppTextField(
-              label: 'Phone number',
-              controller: cubit.phoneController,
-              icon: Icons.phone_outlined,
-              hint: '03xx xxxxxxx',
-              keyboardType: .phone,
-              onChanged: (_) => cubit.clearError(),
-              // Web rule: at least 7 digits. AppValidators.phone needs
-              // 10+, which would reject numbers the web accepts.
-              validator: (value) {
-                final requiredError = AppValidators.requiredField(
-                  value,
-                  message: 'Enter your phone number',
-                );
-                if (requiredError != null) {
-                  return requiredError;
-                }
-                final digits = value!.replaceAll(RegExp(r'\D'), '');
-                if (digits.length < 7) {
-                  return 'Please enter a valid phone number.';
-                }
-                return null;
-              },
-            ),
+          AppPhoneField(
+            controller: cubit.phoneController,
+            country: _country,
+            onCountryChanged: (next) => setState(() => _country = next),
+            validator: AppValidators.nationalPhone,
           ),
           AppSizes.spaceMd.h,
           AppTextField(
@@ -94,7 +96,9 @@ class AuthSignupStep extends StatelessWidget {
             showArrow: false,
             onPressed: () {
               FocusManager.instance.primaryFocus?.unfocus();
-              cubit.verifySignup();
+              cubit.verifySignup(
+                phone: _country.compose(cubit.phoneController.text),
+              );
             },
           ),
           AppSizes.spaceMd.h,

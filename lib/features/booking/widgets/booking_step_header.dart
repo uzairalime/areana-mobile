@@ -25,58 +25,64 @@ class BookingStepHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      bottom: false,
-      child: Padding(
-        padding: const .fromLTRB(8, 4, AppSizes.pagePadding, 10),
-        child: Column(
-          children: [
-            SizedBox(
-              height: 56,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Column(
-                    mainAxisAlignment: .center,
-                    children: [
-                      Text(
-                        title,
-                        textAlign: .center,
-                        maxLines: 1,
-                        overflow: .ellipsis,
-                        style: context.textTheme.titleLarge?.copyWith(
-                          fontWeight: .w800,
-                          fontSize: 20,
-                          letterSpacing: -0.3,
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: AppColors.background,
+        border: Border(bottom: BorderSide(color: AppColors.outline)),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const .fromLTRB(8, 4, AppSizes.pagePadding, 10),
+          child: Column(
+            children: [
+              SizedBox(
+                height: 56,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Column(
+                      mainAxisAlignment: .center,
+                      children: [
+                        Text(
+                          title,
+                          textAlign: .center,
+                          maxLines: 1,
+                          overflow: .ellipsis,
+                          style: context.textTheme.titleLarge?.copyWith(
+                            fontWeight: .w800,
+                            fontSize: 20,
+                            letterSpacing: -0.3,
+                          ),
                         ),
-                      ),
-                      Text(
-                        stepLabel ?? 'Step $step of $total',
-                        style: context.textTheme.labelMedium?.copyWith(
-                          color: AppColors.textSecondary,
-                          fontWeight: .w600,
-                          fontSize: 12,
+                        Text(
+                          stepLabel ?? 'Step $step of $total',
+                          style: context.textTheme.labelMedium?.copyWith(
+                            color: AppColors.textSecondary,
+                            fontWeight: .w600,
+                            fontSize: 12,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: IconButton(
-                      onPressed: () {
-                        AppHaptics.selection();
-                        onBack();
-                      },
-                      visualDensity: .compact,
-                      icon: const Icon(AppIcons.back, size: 16),
+                      ],
                     ),
-                  ),
-                ],
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: IconButton(
+                        onPressed: () {
+                          AppHaptics.selection();
+                          onBack();
+                        },
+                        visualDensity: .compact,
+                        icon: const Icon(AppIcons.back, size: 16),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            8.h,
-            BookingStepProgress(step: step, total: total),
-          ],
+              8.h,
+              BookingStepProgress(step: step, total: total),
+            ],
+          ),
         ),
       ),
     );

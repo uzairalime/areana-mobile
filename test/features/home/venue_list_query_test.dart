@@ -35,6 +35,10 @@ void main() {
     expect(SportGame.match('Indoor Cricket')?.id, 'cricket');
     expect(SportGame.catalog.where((sport) => !sport.isAll).length, 10);
     expect(SportGame.catalog.any((sport) => sport.id == 'courts'), isFalse);
+    expect(
+      SportGame.profileFavourites.map((sport) => sport.id),
+      SportGame.catalog.where((sport) => !sport.isAll).map((sport) => sport.id),
+    );
   });
 
   test(

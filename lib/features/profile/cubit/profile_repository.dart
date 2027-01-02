@@ -20,11 +20,28 @@ class ProfileRepository {
   var _notificationPrefs = const NotificationPrefs();
 
   Future<ApiResult<ProfileOverview>> fetchOverview() async {
+    final userId = _session.state.user?.id;
     final result = await _client.fetchOverview();
     final overview = result.dataOrNull;
-    if (overview != null) {
-      await _session.applyUser(overview.user);
+    if (overview == null) return result;
+    final current = _session.state.user;
+    if (userId == null ||
+        current == null ||
+        current.id != userId ||
+        overview.user.id != userId) {
+      return result;
     }
+    // Complete-profile can land while this GET is in flight. Keep the
+    // finished session user instead of writing the older snapshot back.
+    if (current.isProfileCompleted && !overview.user.isProfileCompleted) {
+      return ApiSuccess(
+        overview.copyWith(user: current),
+        statusCode: result is ApiSuccess<ProfileOverview>
+            ? result.statusCode
+            : null,
+      );
+    }
+    await _session.applyUser(overview.user);
     return result;
   }
 

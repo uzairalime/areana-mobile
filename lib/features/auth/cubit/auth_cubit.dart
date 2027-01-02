@@ -288,12 +288,12 @@ class AuthCubit extends Cubit<AuthState> {
     );
   }
 
-  Future<void> verifySignup() async {
+  Future<void> verifySignup({String? phone}) async {
     if (state.status.isLoading || !_validate(signupFormKey)) return;
     final cleanName = nameController.text
         .replaceAll(RegExp(r'[\r\n]+'), ' ')
         .trim();
-    final cleanPhone = phoneController.text.trim();
+    final cleanPhone = (phone ?? phoneController.text).trim();
     final city = cityController.text.trim();
     final referral = referralController.text.trim().toUpperCase();
     emit(
@@ -484,7 +484,7 @@ class AuthCubit extends Cubit<AuthState> {
     }
     final nextCount = state.failedAttempts + 1;
     const base =
-        'Wrong or expired code. Please check the 6-digit code and try again.';
+        'Wrong or expired code. Please check the 4-digit code and try again.';
     emit(
       state.copyWith(
         status: AppLoading.error,

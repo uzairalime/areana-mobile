@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../core/deep_link/deep_link_uri.dart';
+
 enum LegalDocType { terms, privacy, refunds, about, licences }
 
 extension LegalDocTypeX on LegalDocType {
@@ -19,14 +21,8 @@ extension LegalDocTypeX on LegalDocType {
     .licences => 'Open source licences',
   };
 
-  static LegalDocType? fromPath(String? raw) => switch (raw) {
-    'terms' => .terms,
-    'privacy' => .privacy,
-    'refunds' => .refunds,
-    'about' => .about,
-    'licences' || 'licenses' => .licences,
-    _ => null,
-  };
+  /// Public page on sportivo.pk. The app opens this in the browser.
+  String get webUrl => '$kPublicWebOrigin/$path';
 }
 
 class LegalSection extends Equatable {
@@ -47,71 +43,8 @@ class LegalDoc extends Equatable {
     this.updatedLabel = '',
   });
 
-  /// Bundled copy — no network.
+  /// Bundled refund copy for the venue page. Full policy lives on the web.
   factory LegalDoc.of(LegalDocType type) => switch (type) {
-    .privacy => const LegalDoc(
-      type: .privacy,
-      title: 'Privacy policy',
-      updatedLabel: 'Last updated Oct 2026',
-      sections: [
-        LegalSection(
-          heading: '1. Information we collect',
-          body:
-              'Your name, phone number, email and booking history, plus basic device data needed to run the app.',
-        ),
-        LegalSection(
-          heading: '2. How we use it',
-          body:
-              'To confirm bookings, send reminders, provide support and improve the app. We do not sell your personal data.',
-        ),
-        LegalSection(
-          heading: '3. Sharing',
-          body:
-              'We share booking details with the venue you book. Service providers process data on our behalf under strict terms.',
-        ),
-        LegalSection(
-          heading: '4. Your choices',
-          body:
-              'You can edit your profile, manage notifications or delete your account at any time from Profile.',
-        ),
-        LegalSection(
-          heading: '5. Contact',
-          body: 'Questions? Email support@pitchside.app.',
-        ),
-      ],
-    ),
-    .terms => const LegalDoc(
-      type: .terms,
-      title: 'Terms of service',
-      updatedLabel: 'Last updated Oct 2026',
-      sections: [
-        LegalSection(
-          heading: '1. Using Sportivo',
-          body:
-              'You must be 16 or older to book. Keep your login details safe and provide accurate information.',
-        ),
-        LegalSection(
-          heading: '2. Bookings',
-          body:
-              'A booking is confirmed when you receive a booking code. Arrive on time and follow venue rules.',
-        ),
-        LegalSection(
-          heading: '3. Payments',
-          body:
-              'Pay at the ground or online where offered. Prices are set by each venue and shown before you confirm.',
-        ),
-        LegalSection(
-          heading: '4. Cancellation and refunds',
-          body:
-              'Free cancellation up to 2 hours before the slot. Later cancellations may incur a fee set by the venue.',
-        ),
-        LegalSection(
-          heading: '5. Conduct',
-          body:
-              'Respect venue rules and staff. We may suspend accounts for misuse.',
-        ),
-      ],
-    ),
     .refunds => const LegalDoc(
       type: .refunds,
       title: 'Cancellation and refunds',
@@ -119,43 +52,15 @@ class LegalDoc extends Equatable {
       sections: [
         LegalSection(
           heading: 'Free window',
-          body:
-              'Cancel for free up to 2 hours before your slot starts, unless the venue shows a different policy.',
+          body: 'Cancel for free up to 2 hours before your slot starts, unless the venue shows a different policy.',
         ),
         LegalSection(
           heading: 'Late cancellations',
-          body:
-              'After the free window, venues may charge a fee. Online payments are refunded to the original method within 5–7 days.',
+          body: 'After the free window, venues may charge a fee. Online payments are refunded to the original method within 5–7 days.',
         ),
       ],
     ),
-    .about => const LegalDoc(
-      type: .about,
-      title: 'About us',
-      sections: [
-        LegalSection(
-          heading: 'Sportivo',
-          body:
-              'We make it simple to find a court, lock a slot and get on with the game.',
-        ),
-        LegalSection(
-          heading: 'Get in touch',
-          body:
-              'support@pitchside.app\n+92 300 0000000\nwww.pitchside.app',
-        ),
-      ],
-    ),
-    .licences => const LegalDoc(
-      type: .licences,
-      title: 'Open source licences',
-      sections: [
-        LegalSection(
-          heading: 'Flutter & packages',
-          body:
-              'This app uses Flutter and open-source packages under their respective licences. Full licence texts ship with the binary.',
-        ),
-      ],
-    ),
+    _ => throw ArgumentError.value(type, 'type', 'No bundled copy'),
   };
 
   final LegalDocType type;

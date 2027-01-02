@@ -24,6 +24,7 @@ class ProfileCubit extends Cubit<ProfileState> {
   int _savedIdsRequestId = 0;
   int _overviewRequestId = 0;
   String? _overviewLoadingFor;
+  UserModel? _overviewLoadingUser;
 
   final formKey = GlobalKey<FormState>();
   final nameController = TextEditingController();
@@ -37,17 +38,27 @@ class ProfileCubit extends Cubit<ProfileState> {
     if (!_session.state.isAuthenticated) {
       _overviewRequestId++;
       _overviewLoadingFor = null;
+      _overviewLoadingUser = null;
       if (!isClosed &&
           (state.overview != null || state.status != AppLoading.initial)) {
         emit(const ProfileState());
       }
       return;
     }
-    final userId = _session.state.user?.id;
-    if (state.overview?.user.id == userId && state.status.isSuccess) {
+    final sessionUser = _session.state.user;
+    final userId = sessionUser?.id;
+    final cachedUser = state.overview?.user;
+    // Same account is not enough: complete-profile keeps the id and
+    // rewrites name/phone. Skip only when the cached hub matches session.
+    if (cachedUser?.id == userId &&
+        state.status.isSuccess &&
+        cachedUser == sessionUser) {
       return;
     }
-    if (_overviewLoadingFor == userId) return;
+    _adoptSessionUser(sessionUser);
+    if (_overviewLoadingFor == userId && _overviewLoadingUser == sessionUser) {
+      return;
+    }
     return load();
   }
 
@@ -55,12 +66,15 @@ class ProfileCubit extends Cubit<ProfileState> {
     if (!_session.state.isAuthenticated) {
       _overviewRequestId++;
       _overviewLoadingFor = null;
+      _overviewLoadingUser = null;
       if (!isClosed) emit(const ProfileState());
       return;
     }
-    final userId = _session.state.user?.id;
+    final sessionUser = _session.state.user;
+    final userId = sessionUser?.id;
     final id = ++_overviewRequestId;
     _overviewLoadingFor = userId;
+    _overviewLoadingUser = sessionUser;
     final showLoading =
         state.overview == null || state.overview!.user.id != userId;
     emit(
@@ -72,14 +86,16 @@ class ProfileCubit extends Cubit<ProfileState> {
     final result = await _repository.fetchOverview();
     if (isClosed || id != _overviewRequestId) return;
     _overviewLoadingFor = null;
+    _overviewLoadingUser = null;
     result.when(
       success: (overview) {
-        _syncControllers(overview.user);
+        final next = _overviewPreferringSession(overview);
+        _syncControllers(next.user);
         emit(
           state.copyWith(
             status: AppLoading.success,
-            overview: overview,
-            selectedSports: [...overview.user.favouriteSports],
+            overview: _overviewKeepingSavedCount(next),
+            selectedSports: [...next.user.favouriteSports],
             errorMessage: '',
           ),
         );
@@ -133,13 +149,6 @@ class ProfileCubit extends Cubit<ProfileState> {
       next.add(sportId);
     }
     emit(state.copyWith(selectedSports: next));
-  }
-
-  Future<void> saveLanguage(String code) async {
-    emit(state.copyWith(saveStatus: AppLoading.loading, errorMessage: ''));
-    final result = await _repository.updateProfile(languageCode: code);
-    if (isClosed) return;
-    _handleUserSave(result);
   }
 
   Future<void> savePaymentPreference(String value) async {
@@ -270,6 +279,7 @@ class ProfileCubit extends Cubit<ProfileState> {
             status: AppLoading.success,
             savedVenues: venues,
             savedVenueIds: [for (final v in venues) v.id],
+            overview: _overviewWithSavedCount(venues.length),
             errorMessage: '',
           ),
         );
@@ -435,6 +445,20 @@ class ProfileCubit extends Cubit<ProfileState> {
     );
   }
 
+  /// `/users/me` has no favorites total. Keep the count from hydrated
+  /// ids, or from the last known overview, so a hub reload cannot
+  /// reset My Favourite back to 0.
+  ProfileOverview _overviewKeepingSavedCount(ProfileOverview overview) {
+    final count = _savedIdsHydrated
+        ? state.savedVenueIds.length
+        : (state.overview?.stats.savedVenuesCount ??
+              overview.stats.savedVenuesCount);
+    if (count == overview.stats.savedVenuesCount) return overview;
+    return overview.copyWith(
+      stats: overview.stats.copyWith(savedVenuesCount: count),
+    );
+  }
+
   Future<void> loadReviews() async {
     emit(state.copyWith(status: AppLoading.loading, errorMessage: ''));
     final result = await _repository.fetchReviews();
@@ -506,6 +530,33 @@ class ProfileCubit extends Cubit<ProfileState> {
   void clearActionStatus() {
     if (state.actionStatus.isInitial && state.errorMessage.isEmpty) return;
     emit(state.copyWith(actionStatus: AppLoading.initial, errorMessage: ''));
+  }
+
+  /// Paint complete-profile fields immediately. The hub fetch can
+  /// finish after that write and must not flash the old empty name.
+  void _adoptSessionUser(UserModel? sessionUser) {
+    final overview = state.overview;
+    if (sessionUser == null ||
+        overview == null ||
+        overview.user.id != sessionUser.id ||
+        overview.user == sessionUser) {
+      return;
+    }
+    _syncControllers(sessionUser);
+    emit(state.copyWith(overview: overview.copyWith(user: sessionUser)));
+  }
+
+  /// A `/users/me` started before complete-profile can return the
+  /// incomplete snapshot after session already has the finished user.
+  ProfileOverview _overviewPreferringSession(ProfileOverview overview) {
+    final sessionUser = _session.state.user;
+    if (sessionUser == null || sessionUser.id != overview.user.id) {
+      return overview;
+    }
+    if (sessionUser.isProfileCompleted && !overview.user.isProfileCompleted) {
+      return overview.copyWith(user: sessionUser);
+    }
+    return overview;
   }
 
   void _syncControllers(UserModel user) {

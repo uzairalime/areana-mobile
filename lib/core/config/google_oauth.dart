@@ -20,3 +20,20 @@ abstract final class GoogleOAuth {
 
   static const audienceList = '$androidClientId,$iosClientId';
 }
+
+/// Staging / Sportivo Dev clients in Firebase project `sportivo-dev`.
+/// Used when the installed package is `com.zorixsolutions.arana.dev`, even if
+/// an Xcode archive omitted `--dart-define-from-file`.
+abstract final class GoogleOAuthDevelopment {
+  static const androidClientId =
+      '500364869438-rr9789jo86ok7neu1tcumgtf2eh5arat.apps.googleusercontent.com';
+
+  static const webClientId =
+      '500364869438-vrta6rbuhnmd92oqel67gd2s1edprh8r.apps.googleusercontent.com';
+
+  static const iosClientId =
+      '500364869438-phhsbejh8pfduraekjbdkgs0vpsfl26i.apps.googleusercontent.com';
+
+  static const iosReversedClientId =
+      'com.googleusercontent.apps.500364869438-phhsbejh8pfduraekjbdkgs0vpsfl26i';
+}

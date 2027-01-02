@@ -16,16 +16,32 @@ void main() {
     expect(listed.originalFromPrice, 1500);
   });
 
-  test('detail prefers API fromPrice when the backend already discounted it', () {
-    final listed = venueDetailPrices(
-      fromPrice: 1005,
-      originalFromPrice: 1500,
-      liveOffer: arenaOffer,
-      courts: const [CourtHourRate(pricePerHour: 1500)],
+  test('detail hour uses the best of several live offers', () {
+    const weekday = PricedOffer(kind: 'percent', normalValue: 20, peakValue: 0);
+    const peak = PricedOffer(kind: 'percent', normalValue: 0, peakValue: 40);
+    final listed = cardFromPrices(
+      const [
+        CourtHourRate(pricePerHour: 2000, priceWindows: [2500]),
+      ],
+      const [weekday, peak],
     );
-    expect(listed.fromPrice, 1005);
-    expect(listed.originalFromPrice, 1500);
+    expect(listed.fromPrice, 1500);
+    expect(listed.originalFromPrice, 2000);
   });
+
+  test(
+    'detail prefers API fromPrice when the backend already discounted it',
+    () {
+      final listed = venueDetailPrices(
+        fromPrice: 1005,
+        originalFromPrice: 1500,
+        liveOffer: arenaOffer,
+        courts: const [CourtHourRate(pricePerHour: 1500)],
+      );
+      expect(listed.fromPrice, 1005);
+      expect(listed.originalFromPrice, 1500);
+    },
+  );
 
   test('detail falls back to live offer math when fromPrice is absent', () {
     final listed = venueDetailPrices(

@@ -8,6 +8,7 @@ import '../../../core/extensions/extensions.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/utils/app_haptics.dart';
 import '../../../core/widgets/app_loading_handler.dart';
+import '../../../core/widgets/guest_auth_dialog.dart';
 import '../../../core/widgets/guest_gate.dart';
 import '../../../core/widgets/labels_builder.dart';
 import '../../../core/widgets/pagination_loader.dart';
@@ -25,8 +26,7 @@ class ConversationsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GuestGate(
-      title: 'Sign in to chat',
-      message: 'Your arena conversations show up here after you book a court.',
+      guest: const GuestAuthPrompt(reason: GuestAuthReason.chat),
       child: Scaffold(
         backgroundColor: AppColors.background,
         body: SafeArea(

@@ -21,6 +21,7 @@ import '../../../core/widgets/pagination_loader.dart';
 import '../../../core/widgets/scroll_hide_bottom_nav.dart';
 import '../../../core/widgets/tab_retap_refresh.dart';
 import '../../dashboard/widgets/app_bottom_nav.dart';
+import '../../shop/widgets/shop_list_card.dart';
 import '../model/sport_game.dart';
 import '../model/venue.dart';
 import 'court_filter_sheet.dart';
@@ -78,7 +79,7 @@ class _HomeBodyState extends State<HomeBody> {
   Widget build(BuildContext context) {
     return BlocListener<SessionCubit, SessionState>(
       listenWhen: (previous, current) =>
-          previous.user?.id != current.user?.id ||
+          previous.user != current.user ||
           previous.isAuthenticated != current.isAuthenticated,
       listener: (context, state) => _scheduleSavedVenues(),
       child: BlocProvider.value(
@@ -212,18 +213,8 @@ class _HomeBodyState extends State<HomeBody> {
                             0,
                           ),
                           sliver: SliverToBoxAdapter(
-                            child: Material(
-                              color: AppColors.primarySoft,
-                              borderRadius: BorderRadius.circular(16),
-                              child: ListTile(
-                                title: const Text(
-                                  'Sports shop',
-                                  style: TextStyle(fontWeight: FontWeight.w800),
-                                ),
-                                subtitle: const Text('Gear from local shops. You pay the shop.'),
-                                trailing: const Icon(Icons.chevron_right),
-                                onTap: () => context.push(AppRoutes.shop),
-                              ),
+                            child: SportsShopEntryCard(
+                              onOpen: () => context.push(AppRoutes.shop),
                             ),
                           ),
                         ),
@@ -275,8 +266,7 @@ class _HomeBodyState extends State<HomeBody> {
                             ),
                             sliver: SliverList.separated(
                               itemCount:
-                                  state.venues.length +
-                                  (state.hasMore ? 1 : 0),
+                                  state.venues.length + (state.hasMore ? 1 : 0),
                               separatorBuilder: (_, _) => AppSizes.spaceMd.h,
                               itemBuilder: (context, index) {
                                 if (index >= state.venues.length) {
@@ -365,9 +355,7 @@ class _HomeVenuesEmpty extends StatelessWidget {
             Text(
               title,
               textAlign: .center,
-              style: context.textTheme.titleMedium?.copyWith(
-                fontWeight: .w800,
-              ),
+              style: context.textTheme.titleMedium?.copyWith(fontWeight: .w800),
             ),
             8.h,
             Text(

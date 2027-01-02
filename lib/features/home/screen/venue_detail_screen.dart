@@ -28,22 +28,24 @@ import '../widgets/venue_rating_line.dart';
 /// Cheapest hour after any live offer. Prefer the API fromPrice when the
 /// detail payload already discounted it; otherwise apply the live offer
 /// to the court rates on the page.
+PricedOffer _priced(AreanaOffer offer) => PricedOffer(
+  kind: offer.kind,
+  normalValue: offer.normalValue,
+  peakValue: offer.peakValue,
+);
+
 ListedHourPrices _listedPrices(
   Venue route,
   AreanaVenue? live,
   List<AreanaCourt> courts,
-  AreanaOffer? offer,
-) {
+  AreanaOffer? offer, {
+  List<AreanaOffer> offers = const [],
+}) {
   final priced = venueDetailPrices(
     fromPrice: live?.fromPrice,
     originalFromPrice: live?.originalFromPrice,
-    liveOffer: offer == null
-        ? null
-        : PricedOffer(
-            kind: offer.kind,
-            normalValue: offer.normalValue,
-            peakValue: offer.peakValue,
-          ),
+    liveOffer: offer == null ? null : _priced(offer),
+    liveOffers: [for (final item in offers) _priced(item)],
     courts: [
       for (final court in courts)
         CourtHourRate(pricePerHour: court.pricePerHour.toDouble()),
@@ -53,7 +55,9 @@ ListedHourPrices _listedPrices(
   if (route.priceFrom > 0) {
     return ListedHourPrices(
       fromPrice: route.priceFrom,
-      originalFromPrice: route.hasDiscountedPrice ? route.originalPriceFrom : null,
+      originalFromPrice: route.hasDiscountedPrice
+          ? route.originalPriceFrom
+          : null,
     );
   }
   return priced;
@@ -64,8 +68,9 @@ Venue _displayVenue(
   AreanaVenue? live, {
   List<AreanaCourt> courts = const [],
   AreanaOffer? offer,
+  List<AreanaOffer> offers = const [],
 }) {
-  final listed = _listedPrices(route, live, courts, offer);
+  final listed = _listedPrices(route, live, courts, offer, offers: offers);
   final priceFrom = listed.fromPrice ?? route.priceFrom;
   final originalPriceFrom = listed.originalFromPrice ?? 0;
   if (live == null || live.name.isEmpty) {
@@ -136,7 +141,9 @@ Venue _displayVenue(
     longitude: route.longitude,
     imageUrls: fresh.imageUrls.isNotEmpty ? fresh.imageUrls : route.imageUrls,
     videoUrls: fresh.videoUrls.isNotEmpty ? fresh.videoUrls : route.videoUrls,
-    offerBadge: route.offerBadge.isNotEmpty ? route.offerBadge : fresh.offerBadge,
+    offerBadge: route.offerBadge.isNotEmpty
+        ? route.offerBadge
+        : fresh.offerBadge,
     originalPriceFrom: originalPriceFrom,
   );
 }
@@ -188,6 +195,8 @@ class VenueDetailScreen extends StatelessWidget {
                             detailState.detail?.venue,
                             courts: detailState.detail?.courts ?? const [],
                             offer: detailState.detail?.liveOffer,
+                            offers:
+                                detailState.detail?.visibleOffers ?? const [],
                           ),
                         );
                       },
@@ -210,6 +219,7 @@ class VenueDetailScreen extends StatelessWidget {
                             live,
                             courts: detail?.courts ?? const [],
                             offer: detail?.liveOffer,
+                            offers: detail?.visibleOffers ?? const [],
                           );
                           final rating = shown.rating;
                           final reviewCount = shown.reviewCount;
@@ -236,8 +246,10 @@ class VenueDetailScreen extends StatelessWidget {
                                 SportTypeChips(sports: sports),
                                 12.h,
                               ],
-                              if (detail?.liveOffer != null) ...[
-                                _LiveOfferBanner(offer: detail!.liveOffer!),
+                              for (final offer
+                                  in detail?.visibleOffers ??
+                                      const <AreanaOffer>[]) ...[
+                                _LiveOfferBanner(offer: offer),
                                 12.h,
                               ],
                               Text(
@@ -344,6 +356,7 @@ class VenueDetailScreen extends StatelessWidget {
                     detailState.detail?.venue,
                     courts: detailState.detail?.courts ?? const [],
                     offer: detailState.detail?.liveOffer,
+                    offers: detailState.detail?.visibleOffers ?? const [],
                   ),
                 );
               },

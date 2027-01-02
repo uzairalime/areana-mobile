@@ -110,7 +110,9 @@ class DeepLinkService {
         await Future<void>.delayed(const Duration(milliseconds: 120));
         router.push('${AppRoutes.chat}/$threadId');
       case NotificationsIntent():
-        router.go('${AppRoutes.home}/${AppRoutes.notificationsSegment}');
+        router.go(AppRoutes.home);
+        await Future<void>.delayed(const Duration(milliseconds: 120));
+        router.push(AppRoutes.notifications);
       case BookingsIntent(:final tab):
         final location = (tab == null || tab.isEmpty)
             ? AppRoutes.bookings
@@ -126,10 +128,7 @@ class DeepLinkService {
         if (current == null) return;
         current.go(AppRoutes.bookings);
         await _afterFrames(2);
-        _router?.push(
-          '${AppRoutes.bookingDetail}/$bookingId',
-          extra: booking,
-        );
+        _router?.push('${AppRoutes.bookingDetail}/$bookingId', extra: booking);
       case HomeIntent():
         router.go(AppRoutes.home);
       case VenueIntent(:final venueId):

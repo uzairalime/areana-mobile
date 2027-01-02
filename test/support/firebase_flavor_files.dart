@@ -8,6 +8,8 @@ class FirebaseFlavorFiles {
   static const flavors = ['development', 'production'];
   static const projectId = 'arena-b60be';
   static const senderId = '351886837361';
+  static const developmentProjectId = 'sportivo-dev';
+  static const developmentSenderId = '500364869438';
   static const productionId = 'com.zorixsolutions.arana';
   static const developmentId = 'com.zorixsolutions.arana.dev';
 
@@ -24,6 +26,12 @@ class FirebaseFlavorFiles {
 
   String get expectedApplicationId =>
       flavor == 'development' ? developmentId : productionId;
+
+  String get expectedProjectId =>
+      flavor == 'development' ? developmentProjectId : projectId;
+
+  String get expectedSenderId =>
+      flavor == 'development' ? developmentSenderId : senderId;
 
   List<String> get androidPackageNames {
     final json = jsonDecode(androidSource.readAsStringSync()) as Map;

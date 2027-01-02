@@ -14,7 +14,10 @@ import FirebaseMessaging
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    if Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
+    if let plistPath = Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist"),
+       let plist = NSDictionary(contentsOfFile: plistPath),
+       let plistBundleId = plist["BUNDLE_ID"] as? String,
+       plistBundleId == Bundle.main.bundleIdentifier {
       #if canImport(FirebaseCore)
       FirebaseApp.configure()
       #endif

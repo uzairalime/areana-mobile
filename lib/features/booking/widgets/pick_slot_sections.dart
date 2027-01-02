@@ -5,6 +5,7 @@ import '../../../core/consts/app_colors.dart';
 import '../../../core/utils/money_format.dart';
 import '../../../core/consts/app_icons.dart';
 import '../../../core/consts/app_sizes.dart';
+import '../../../core/utils/pkt_clock.dart';
 import '../../../core/utils/venue_share.dart';
 import '../../../core/enums/app_loading.dart';
 import '../../../core/extensions/extensions.dart';
@@ -304,7 +305,7 @@ class _PickSlotDatePickerState extends State<PickSlotDatePicker> {
     return width.clamp(60.0, 78.0);
   }
 
-  List<DateTime> get _days => bookableDates(widget.state.maxAdvanceDays);
+  List<DateTime> get _days => widget.state.dates;
 
   @override
   void initState() {
@@ -336,6 +337,22 @@ class _PickSlotDatePickerState extends State<PickSlotDatePicker> {
       ..removeListener(_syncScrollCue)
       ..dispose();
     super.dispose();
+  }
+
+  String _chipWeekday(DateTime date) {
+    final today = PktClock.today();
+    if (date.year == today.year &&
+        date.month == today.month &&
+        date.day == today.day) {
+      return 'Today';
+    }
+    final tomorrow = DateTime(today.year, today.month, today.day + 1);
+    if (date.year == tomorrow.year &&
+        date.month == tomorrow.month &&
+        date.day == tomorrow.day) {
+      return 'Tmrw';
+    }
+    return _weekdays[date.weekday - 1];
   }
 
   void _syncScrollCue() {
@@ -431,7 +448,7 @@ class _PickSlotDatePickerState extends State<PickSlotDatePicker> {
                       return _DateCell(
                         width: chipWidth,
                         selected: selected,
-                        weekday: _weekdays[date.weekday - 1],
+                        weekday: _chipWeekday(date),
                         day: '${date.day}',
                         month: _months[date.month - 1],
                         onTap: () => cubit.selectDate(date),
@@ -676,7 +693,7 @@ class PickSlotGrid extends StatelessWidget {
             ),
             itemBuilder: (context, index) {
               final slot = state.slots[index];
-              final selected = slot.startMinutes == state.selectedStartMinutes;
+              final selected = state.isSlotInSelection(slot.startMinutes);
               return _SlotTile(
                 slot: slot,
                 selected: selected,
@@ -684,7 +701,93 @@ class PickSlotGrid extends StatelessWidget {
               );
             },
           ),
+        if (!state.isEditing &&
+            state.selectedStartMinutes != null &&
+            state.maxConsecutiveSlots > 1) ...[
+          16.h,
+          PickSlotDuration(state: state),
+        ],
       ],
+    );
+  }
+}
+
+/// Consecutive hours from the picked start, matching user-web duration chips.
+class PickSlotDuration extends StatelessWidget {
+  const PickSlotDuration({super.key, required this.state});
+
+  final BookingState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final minutes = state.selectedCourt?.slotMinutes ?? 60;
+    final maxCount = state.maxConsecutiveSlots;
+    return Column(
+      crossAxisAlignment: .start,
+      children: [
+        Text(
+          'Duration',
+          style: context.textTheme.titleMedium?.copyWith(
+            fontSize: 17,
+            fontWeight: .w800,
+          ),
+        ),
+        10.h,
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (var n = 1; n <= maxCount; n++)
+              _DurationChip(
+                label: '$n × $minutes min',
+                selected: state.slotCount == n,
+                onTap: () => context.read<BookingCubit>().selectSlotCount(n),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _DurationChip extends StatelessWidget {
+  const _DurationChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? AppColors.primary : AppColors.surface,
+      borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const .symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+            border: Border.all(
+              color: selected ? AppColors.primary : AppColors.outline,
+            ),
+          ),
+          child: Text(
+            label,
+            style: context.textTheme.labelLarge?.copyWith(
+              color: selected ? AppColors.onPrimary : AppColors.text,
+              fontWeight: .w700,
+              fontSize: 13,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -777,7 +880,16 @@ class _SlotTile extends StatelessWidget {
                       decoration: booked ? TextDecoration.lineThrough : null,
                     ),
                   ),
-                  if (!booked) ...[
+                  if (booked)
+                    Text(
+                      slot.unavailableLabel,
+                      style: context.textTheme.labelSmall?.copyWith(
+                        color: AppColors.textSecondary,
+                        fontWeight: .w600,
+                        fontSize: 10,
+                      ),
+                    )
+                  else ...[
                     if (slot.originalPrice != null &&
                         slot.originalPrice! > slot.price)
                       Text(

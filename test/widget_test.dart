@@ -3,6 +3,7 @@ import 'package:arana360/core/services/locator.dart';
 import 'package:arana360/core/services/session_cubit.dart';
 import 'package:arana360/core/services/session_store.dart';
 import 'package:arana360/core/widgets/app_otp_field.dart';
+import 'package:arana360/core/widgets/app_phone_field.dart';
 import 'package:arana360/core/widgets/app_text_field.dart';
 import 'package:arana360/features/auth/cubit/auth_client.dart';
 import 'package:arana360/features/auth/cubit/auth_cubit.dart';
@@ -10,6 +11,7 @@ import 'package:arana360/features/auth/cubit/auth_repository.dart';
 import 'package:arana360/features/auth/cubit/auth_state.dart';
 import 'package:arana360/features/auth/screen/auth_screen.dart';
 import 'package:arana360/features/profile/cubit/profile_client.dart';
+import 'package:arana360/features/profile/cubit/profile_cubit.dart';
 import 'package:arana360/features/profile/cubit/profile_repository.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -97,11 +99,7 @@ Future<_AuthHarness> _pumpAuth(
         };
         return jsonResponse({
           'success': true,
-          'data': {
-            'isComplete': true,
-            'user': user,
-            'referralStatus': 'none',
-          },
+          'data': {'isComplete': true, 'user': user, 'referralStatus': 'none'},
         });
       case 'users/me':
         return jsonResponse(user);
@@ -112,9 +110,10 @@ Future<_AuthHarness> _pumpAuth(
   final dio = Dio(BaseOptions(baseUrl: 'https://example.test/api/'))
     ..httpClientAdapter = adapter;
   final auth = AuthCubit(AuthRepository(AuthClient(dio), session, store));
-  getIt.registerSingleton<ProfileRepository>(
-    ProfileRepository(ProfileClient(dio), session),
-  );
+  final profileRepository = ProfileRepository(ProfileClient(dio), session);
+  final profileCubit = ProfileCubit(profileRepository, session);
+  getIt.registerSingleton<ProfileRepository>(profileRepository);
+  getIt.registerSingleton<ProfileCubit>(profileCubit);
   final authLocation = Uri(
     path: AppRoutes.auth,
     queryParameters: next == null ? null : {'next': next},
@@ -149,6 +148,7 @@ Future<_AuthHarness> _pumpAuth(
     await tester.pumpWidget(const SizedBox.shrink());
     router.dispose();
     await auth.close();
+    await profileCubit.close();
     await session.close();
     dio.close();
   });
@@ -183,6 +183,15 @@ Future<void> _enterField(
   await tester.enterText(field, value);
 }
 
+Future<void> _enterPhone(WidgetTester tester, String value) async {
+  final field = find.descendant(
+    of: find.byType(AppPhoneField),
+    matching: find.byType(TextFormField),
+  );
+  await tester.ensureVisible(field);
+  await tester.enterText(field, value);
+}
+
 Future<void> _sendCode(
   WidgetTester tester, {
   String email = 'player@example.com',
@@ -200,7 +209,7 @@ Future<void> _verifyCode(WidgetTester tester) async {
         matching: find.byType(EditableText),
       )
       .first;
-  await tester.enterText(digitField, '123456');
+  await tester.enterText(digitField, '1234');
   await tester.tap(find.text('Verify code'));
   await tester.pumpAndSettle();
 }
@@ -249,7 +258,7 @@ void main() {
         expect(find.text(destination), findsOneWidget);
         expect(harness.verifyRequests.single.data, {
           'email': 'player@example.com',
-          'code': '123456',
+          'code': '1234',
         });
         expect(harness.store.isAuthenticated, isTrue);
         expect(harness.store.user!.email, 'player@example.com');
@@ -273,6 +282,8 @@ void main() {
       await _sendCode(tester, email: 'new@example.com');
       await _verifyCode(tester);
       expect(find.text('Complete your profile'), findsOneWidget);
+      expect(find.byType(AppPhoneField), findsOneWidget);
+      expect(find.text('+92'), findsOneWidget);
       expect(harness.auth.state.step, AuthStep.signup);
       expect(harness.auth.otpController.text, isEmpty);
       expect(harness.verifyRequests, hasLength(1));
@@ -283,7 +294,7 @@ void main() {
       expect(find.text('Enter your phone number'), findsOneWidget);
       expect(harness.verifyRequests, hasLength(1));
       await _enterField(tester, 'Full name', 'New Player');
-      await _enterField(tester, 'Phone number', '03001234567');
+      await _enterPhone(tester, '3001234567');
       await _enterField(tester, 'City (optional)', 'Lahore');
       await tester.ensureVisible(find.text('Complete profile'));
       await tester.tap(find.text('Complete profile'));
@@ -295,14 +306,10 @@ void main() {
             .where((request) => request.path == 'auth/complete-profile')
             .single
             .data,
-        {
-          'name': 'New Player',
-          'phone': '03001234567',
-          'city': 'Lahore',
-        },
+        {'name': 'New Player', 'phone': '+92 3001234567', 'city': 'Lahore'},
       );
       expect(harness.store.user!.name, 'New Player');
-      expect(harness.store.user!.phone, '03001234567');
+      expect(harness.store.user!.phone, '+92 3001234567');
       expect(tester.takeException(), isNull);
     },
   );

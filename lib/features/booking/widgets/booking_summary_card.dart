@@ -93,7 +93,9 @@ class BookingSummaryCard extends StatelessWidget {
               _MetaTile(
                 icon: Icons.calendar_today_outlined,
                 label: 'Date',
-                value: state.selectedDate ?? '—',
+                value: state.selectedDateLabel.isEmpty
+                    ? '—'
+                    : state.selectedDateLabel,
               ).expand(),
               12.w,
               _MetaTile(

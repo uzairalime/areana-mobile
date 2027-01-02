@@ -12,6 +12,7 @@ import '../../../core/services/locator.dart';
 import '../../../core/services/session_cubit.dart';
 import '../../../core/services/session_state.dart';
 import '../../../core/utils/app_haptics.dart';
+import '../../../core/utils/venue_navigation.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_form_listener.dart';
 import '../../bookings/cubit/bookings_cubit.dart';
@@ -126,9 +127,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     if (context.canPop()) context.pop();
                     if (context.canPop()) context.pop();
                     messenger.showSnackBar(
-                      const SnackBar(
+                      SnackBar(
                         content: Text(
-                          'New time requested for this booking. It stays on the current slot until the arena confirms.',
+                          current.editingPending
+                              ? 'Slot updated. The arena still needs to confirm this booking.'
+                              : 'New time requested for this booking. It stays on the current slot until the arena confirms.',
                         ),
                         behavior: SnackBarBehavior.floating,
                       ),
@@ -136,7 +139,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     return;
                   }
                   _syncListsAfterConfirm(current);
-                  context.push(AppRoutes.bookingConfirmed);
+                  VenueNavigation.showConfirmed(context, venue: current.venue);
                 },
                 onErrorDismissed: cubit.clearConfirmError,
                 child: Column(
@@ -153,9 +156,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       onBack: () => context.pop(),
                     ),
                     ListView(
+                      clipBehavior: .hardEdge,
+                      keyboardDismissBehavior: .onDrag,
                       padding: const .fromLTRB(
                         AppSizes.pagePadding,
-                        4,
+                        12,
                         AppSizes.pagePadding,
                         24,
                       ),
@@ -184,7 +189,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         CheckoutPromoField(state: state),
                         AppSizes.spaceLg.h,
                         Text(
-                          'How would you like to pay?',
+                          'Payment',
                           style: context.textTheme.titleMedium?.copyWith(
                             fontSize: 17,
                             fontWeight: .w800,
@@ -192,24 +197,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         ),
                         12.h,
                         const CheckoutPayGroundCard(),
-                        AppCard.gap.h,
-                        AppCard(
-                          borderColor: AppColors.textDisabled,
-                          child: Text(
-                            'Please arrive 10 minutes before your slot so the desk can check you in.',
-                            style: context.textTheme.bodySmall?.copyWith(
-                              color: AppColors.textBody,
-                              fontSize: 13,
-                              height: 1.4,
-                            ),
-                          ),
-                        ),
                         AppSizes.spaceLg.h,
                         CheckoutPriceCard(state: state),
                       ],
                     ).expand(),
                     BookingStickyBar(
                       enabled: state.canContinue,
+                      meta: state.canContinue
+                          ? '${state.selectedCourt?.name ?? 'Court'} · ${state.summaryLine}'
+                          : null,
+                      total: state.canContinue ? state.total : null,
                       ctaLabel: state.isEditing ? 'Update' : 'Confirm booking',
                       onPressed: () => _onConfirm(
                         context,

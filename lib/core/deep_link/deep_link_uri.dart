@@ -29,6 +29,26 @@ const kDeepLinkSupportedPaths = [
 String venueShareUrl(String venueId) =>
     '$kPublicWebOrigin/venues/${Uri.encodeComponent(venueId.trim())}';
 
+/// Public group-join link. Friends open `/join/<shareCode>` on the web.
+String bookingJoinUrl({required String shareCode, String joinUrl = ''}) {
+  final path = joinUrl.trim();
+  if (path.startsWith('http://') || path.startsWith('https://')) return path;
+  if (path.startsWith('/')) return '$kPublicWebOrigin$path';
+  final code = shareCode.trim();
+  return '$kPublicWebOrigin/join/${Uri.encodeComponent(code)}';
+}
+
+String bookingJoinShareText({
+  required String shareCode,
+  String joinUrl = '',
+  String venueName = '',
+}) {
+  final url = bookingJoinUrl(shareCode: shareCode, joinUrl: joinUrl);
+  final name = venueName.trim();
+  if (name.isEmpty) return 'Join my game:\n$url';
+  return 'Join my game at $name:\n$url';
+}
+
 String venueShareText({
   required String name,
   required String location,

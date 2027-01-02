@@ -75,7 +75,7 @@ Slot search is bounded, not paginated.
 ## Auth — passwordless email OTP, same as user-web `/auth`
 
 No passwords, no social login, no forgot-password flow. Single screen:
-email → 6-digit code → signup (new accounts only) → done / home.
+email → 4-digit code → signup (new accounts only) → done / home.
 
 ### `POST auth/request-otp`
 
@@ -91,7 +91,7 @@ live code still works. A 429 carries `retryAfterSeconds` / `resetsAt`.
 ### `POST auth/verify-otp`
 
 ```json
-{ "email": "you@example.com", "code": "123456" }
+{ "email": "you@example.com", "code": "1234" }
 ```
 
 For a new account, add `name` (required), `phone` (required), `city`
@@ -173,6 +173,9 @@ Player booking is three screens: pick a slot, save name and mobile
   (offset paging). Items carry nested `court` and `venue` objects.
 - `GET bookings/:id`, `POST bookings/:id/cancel`,
   `POST bookings/:id/reschedule`, `POST bookings/:id/reschedule/withdraw`.
+  Pending bookings move to the new slot immediately and stay pending.
+  Confirmed bookings send a reschedule request; the original slot stays
+  held until the arena decides.
 - `GET bookings/reschedules/pending` (owner-facing; kept for completeness).
 - `POST bookings/:id/share`, `GET bookings/shared/:code`,
   `POST bookings/shared/:code/join` — group share links.
@@ -234,7 +237,7 @@ logging without changing network behavior.
 serve delayed mock data instead of Dio. After the migration, only the
 **auth** repository still has a mock branch
 (`lib/core/mock/mock_auth_data.dart` + `mock_delay.dart`, mock OTP
-`123456`, mock returning account `alex@pitchside.app`). All other mock
+`1234`, mock returning account `alex@pitchside.app`). All other mock
 files and the old Messages feature were deleted in the Section 8
 cleanup. Development runs with mock **off**; production still has it on
 until its base URL is configured.

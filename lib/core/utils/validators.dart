@@ -83,8 +83,8 @@ class AppValidators {
       return requiredError;
     }
     final digits = value!.replaceAll(RegExp(r'\D'), '');
-    if (digits.length != 6) {
-      return 'Enter the 6-digit code';
+    if (digits.length != 4) {
+      return 'Enter the 4-digit code';
     }
     return null;
   }

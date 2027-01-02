@@ -16,6 +16,7 @@ import '../../../core/utils/app_haptics.dart';
 import '../../../core/widgets/app_loading_handler.dart';
 import '../../../core/widgets/tab_retap_refresh.dart';
 import '../../dashboard/widgets/app_bottom_nav.dart';
+import '../../../core/widgets/guest_auth_dialog.dart';
 import '../../../core/widgets/guest_gate.dart';
 import '../cubit/profile_cubit.dart';
 import '../cubit/profile_state.dart';
@@ -25,7 +26,6 @@ import '../widgets/profile_hub_shimmer.dart';
 import '../widgets/profile_logout_dialog.dart';
 import '../widgets/profile_menu_tile.dart';
 import '../widgets/profile_sliver_header.dart';
-import '../../auth/model/user_model.dart';
 
 class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key});
@@ -36,9 +36,11 @@ class AccountScreen extends StatelessWidget {
       title: 'Account required',
       message: 'Log in to open your profile. Save your details once and book faster every time you play.',
       child: BlocBuilder<SessionCubit, SessionState>(
-        buildWhen: (p, c) => p.user?.id != c.user?.id,
+        buildWhen: (p, c) => p.user != c.user,
         builder: (context, session) {
-          final cubit = getIt<ProfileCubit>()..ensureLoaded();
+          final cubit = getIt<ProfileCubit>()
+            ..ensureLoaded()
+            ..ensureSavedVenueIds();
           return BlocProvider.value(
             key: ValueKey('profile-${session.user?.id}'),
             value: cubit,
@@ -93,8 +95,16 @@ class _ProfileHub extends StatelessWidget {
         builder: (context, state) {
           final cubit = context.read<ProfileCubit>();
           final overview = state.overview;
+          final sessionUser = context.read<SessionCubit>().state.user;
+          final overviewUser = overview?.user;
           final user =
-              overview?.user ?? context.read<SessionCubit>().state.user;
+              overviewUser == null ||
+                  (sessionUser != null &&
+                      sessionUser.id == overviewUser.id &&
+                      sessionUser.isProfileCompleted &&
+                      !overviewUser.isProfileCompleted)
+              ? sessionUser
+              : overviewUser;
 
           return AppLoadingHandler(
             status: overview != null ? AppLoading.success : state.status,
@@ -119,15 +129,20 @@ class _ProfileHub extends StatelessWidget {
                             stats: overview?.stats ?? const ProfileStats(),
                             onEdit: () => context.push(AppRoutes.editProfile),
                             onBookings: () => context.go(AppRoutes.bookings),
-                            onNotifications: () =>
-                                context.push(AppRoutes.notifications),
+                            onNotifications: () async {
+                              final ok = await ensureSignedIn(
+                                context,
+                                reason: GuestAuthReason.notifications,
+                              );
+                              if (!ok || !context.mounted) return;
+                              context.push(AppRoutes.notifications);
+                            },
                           ),
                           SliverPadding(
                             padding: const .fromLTRB(20, 22, 20, 110),
                             sliver: SliverList(
                               delegate: SliverChildListDelegate([
                                 _ProfileMenus(
-                                  user: user,
                                   overview: overview,
                                   onLogout: () => _logout(context),
                                   onDeleteAccount: () =>
@@ -149,13 +164,11 @@ class _ProfileHub extends StatelessWidget {
 
 class _ProfileMenus extends StatelessWidget {
   const _ProfileMenus({
-    required this.user,
     required this.overview,
     required this.onLogout,
     required this.onDeleteAccount,
   });
 
-  final UserModel user;
   final ProfileOverview? overview;
   final VoidCallback onLogout;
   final VoidCallback onDeleteAccount;
@@ -205,12 +218,6 @@ class _ProfileMenus extends StatelessWidget {
               icon: Icons.notifications_none_rounded,
               label: 'Notifications',
               onTap: () => context.push(AppRoutes.notificationSettings),
-            ),
-            ProfileMenuTile(
-              icon: Icons.language_rounded,
-              label: 'Language',
-              trailing: user.languageLabel,
-              onTap: () => context.push(AppRoutes.language),
             ),
           ],
         ),

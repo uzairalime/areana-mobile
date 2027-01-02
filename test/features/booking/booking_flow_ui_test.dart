@@ -3,6 +3,7 @@ import 'package:arana360/features/auth/model/user_model.dart';
 import 'package:arana360/features/booking/cubit/booking_state.dart';
 import 'package:arana360/features/booking/model/booking_contact.dart';
 import 'package:arana360/features/booking/model/booking_profile_gate.dart';
+import 'package:arana360/features/booking/widgets/booking_step_header.dart';
 import 'package:arana360/features/booking/widgets/booking_summary_card.dart';
 import 'package:arana360/features/booking/widgets/checkout_sections.dart';
 import 'package:arana360/features/bookings/model/cancel_reasons.dart';
@@ -115,6 +116,35 @@ void main() {
     expect(find.text('Court A'), findsNothing);
   });
 
+  testWidgets('booking step header stays opaque over scrolled content', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: BookingStepHeader(
+            title: 'Review and confirm',
+            step: 3,
+            onBack: () {},
+          ),
+        ),
+      ),
+    );
+    final header = tester.widget<DecoratedBox>(
+      find
+          .descendant(
+            of: find.byType(BookingStepHeader),
+            matching: find.byType(DecoratedBox),
+          )
+          .first,
+    );
+    final decoration = header.decoration as BoxDecoration;
+    expect(decoration.color, AppColors.background);
+    expect(decoration.color!.a, 1);
+    expect(find.text('Review and confirm'), findsOneWidget);
+    expect(find.text('Step 3 of 3'), findsOneWidget);
+  });
+
   testWidgets('review your details shows name and mobile number', (
     tester,
   ) async {
@@ -142,6 +172,51 @@ void main() {
     await tester.tap(find.text('Edit'));
     await tester.pump();
     expect(edited, isTrue);
+  });
+
+  testWidgets('review payment card includes arrival note and due amount', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              const CheckoutPayGroundCard(),
+              CheckoutPriceCard(
+                state: BookingState(
+                  venue: const Venue(
+                    id: 'venue-1',
+                    name: 'Arena One',
+                    sport: 'Cricket',
+                    location: 'Lahore',
+                    priceFrom: 2500,
+                    amenities: [],
+                    nextSlot: '',
+                    heroColor: AppColors.primary,
+                  ),
+                  courts: [_court()],
+                  selectedCourtId: 'court-1',
+                  selectedDate: '2026-12-29',
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Pay at ground'), findsOneWidget);
+    expect(
+      find.text(
+        'Please arrive 10 minutes before your slot so the desk can check you in.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Due at ground'), findsOneWidget);
+    expect(
+      find.text('Nothing is charged online. The arena confirms your slot.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('cancel dialog shows reason options and Other', (tester) async {

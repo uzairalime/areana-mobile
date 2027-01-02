@@ -4,7 +4,7 @@ class MockAuthData {
   const MockAuthData._();
 
   /// Mock OTP accepted by verify endpoints.
-  static const String validOtp = '123456';
+  static const String validOtp = '1234';
 
   static bool isValidOtp(String otp) => otp.trim() == validOtp;
 
@@ -18,8 +18,10 @@ class MockAuthData {
   }) {
     final isReturning = email == 'alex@pitchside.app';
     return OtpVerifyResponse(
-      isProfileCompleted: isReturning ||
-          ((name?.trim().isNotEmpty ?? false) && (phone?.trim().isNotEmpty ?? false)),
+      isProfileCompleted:
+          isReturning ||
+          ((name?.trim().isNotEmpty ?? false) &&
+              (phone?.trim().isNotEmpty ?? false)),
       accessToken: 'mock_access_token',
       refreshToken: 'mock_refresh_token',
       userId: 'user_1',

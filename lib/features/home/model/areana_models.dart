@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../core/consts/app_colors.dart';
 import '../../../core/utils/json_parsing.dart';
+import '../../../core/utils/slot_time_format.dart';
 import 'venue.dart';
 
 /// Areana server models, mirroring user-web `lib/player-types.ts`
@@ -339,6 +340,7 @@ class AreanaVenueDetail extends Equatable {
     this.courts = const [],
     this.faqs = const [],
     this.liveOffer,
+    this.liveOffers = const [],
   });
 
   factory AreanaVenueDetail.fromJson(Map<String, dynamic> json) {
@@ -357,6 +359,7 @@ class AreanaVenueDetail extends Equatable {
               Map<String, dynamic>.from(json['liveOffer'] as Map),
             )
           : null,
+      liveOffers: _parseLiveOffers(json['liveOffers'], json['liveOffer']),
     );
   }
 
@@ -366,9 +369,28 @@ class AreanaVenueDetail extends Equatable {
   final List<AreanaCourt> courts;
   final List<AreanaVenueFaq> faqs;
   final AreanaOffer? liveOffer;
+  final List<AreanaOffer> liveOffers;
+
+  /// Offers to show on venue detail. Falls back to the headline when the
+  /// API has not sent the full list yet.
+  List<AreanaOffer> get visibleOffers =>
+      liveOffers.isNotEmpty ? liveOffers : [?liveOffer];
 
   @override
-  List<Object?> get props => [venue, courts, faqs, liveOffer];
+  List<Object?> get props => [venue, courts, faqs, liveOffer, liveOffers];
+}
+
+List<AreanaOffer> _parseLiveOffers(dynamic raw, dynamic headline) {
+  final parsed = <AreanaOffer>[
+    if (raw is List)
+      for (final item in raw)
+        if (item is Map) AreanaOffer.fromJson(Map<String, dynamic>.from(item)),
+  ];
+  if (parsed.isNotEmpty) return parsed;
+  if (headline is Map) {
+    return [AreanaOffer.fromJson(Map<String, dynamic>.from(headline))];
+  }
+  return const [];
 }
 
 class AreanaCourtDetail extends Equatable {
@@ -542,25 +564,15 @@ class AvailabilitySlot extends Equatable {
   /// Server reason only; never invented by the UI.
   final String? reason;
 
-  String get label {
-    String fmt(int m) {
-      final h = m ~/ 60;
-      final min = m % 60;
-      return '${h.toString().padLeft(2, '0')}:${min.toString().padLeft(2, '0')}';
-    }
+  String get label => SlotTimeFormat.range24(startMinutes, endMinutes);
 
-    return '${fmt(startMinutes)} – ${fmt(endMinutes)}';
-  }
-
-  /// Compact chip label, e.g. 60 -> "1:00 AM".
+  /// Compact chip label, e.g. 60 -> "1:00 AM". Overnight starts add +1.
   String get startClockLabel {
-    final minutes = startMinutes % 1440;
-    final h24 = minutes ~/ 60;
-    final m = minutes % 60;
-    final suffix = h24 >= 12 ? 'PM' : 'AM';
-    final h12 = h24 % 12 == 0 ? 12 : h24 % 12;
-    return '$h12:${m.toString().padLeft(2, '0')} $suffix';
+    final clock = SlotTimeFormat.clock12(startMinutes);
+    return startMinutes >= 1440 ? '$clock +1' : clock;
   }
+
+  bool get overnight => startMinutes >= 1440 || endMinutes > 1440;
 
   String get unavailableLabel => switch (reason) {
     'booked' => 'Booked',

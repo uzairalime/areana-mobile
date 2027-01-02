@@ -12,4 +12,9 @@ class AppStrings {
   static const String retry = 'Retry';
   static const String pleaseWait = 'Please wait...';
   static const String okay = 'Okay';
+  static const String exitAppTitle = 'Exit Sportivo?';
+  static const String exitAppMessage =
+      'Are you sure you want to leave the app?';
+  static const String stayInApp = 'Stay';
+  static const String exitApp = 'Exit';
 }

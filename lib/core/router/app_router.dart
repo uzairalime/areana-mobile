@@ -33,13 +33,10 @@ import '../../features/conversations/screen/chat_screen.dart';
 import '../../features/conversations/screen/conversations_screen.dart';
 import '../../features/notifications/cubit/notifications_cubit.dart';
 import '../../features/notifications/screen/notifications_screen.dart';
-import '../../features/profile/model/legal_doc.dart';
 import '../../features/profile/screen/account_controls_screen.dart';
 import '../../features/profile/screen/account_screen.dart';
 import '../../features/profile/screen/edit_profile_screen.dart';
 import '../../features/profile/screen/help_support_screen.dart';
-import '../../features/profile/screen/language_screen.dart';
-import '../../features/profile/screen/legal_doc_screen.dart';
 import '../../features/profile/screen/legal_screen.dart';
 import '../../features/profile/screen/my_reviews_screen.dart';
 import '../../features/profile/screen/notification_settings_screen.dart';
@@ -80,13 +77,11 @@ abstract final class AppRoutes {
   static const editProfile = '/account/edit';
   static const accountControls = '/account/controls';
   static const notificationSettings = '/account/notifications';
-  static const language = '/account/language';
   static const paymentPreference = '/account/payment';
   static const savedVenues = '/account/saved-venues';
   static const myReviews = '/account/reviews';
   static const helpSupport = '/account/help';
   static const legal = '/account/legal';
-  static const legalDoc = '/account/legal-doc';
   static const search = '/search';
   static const venueDetail = '/venue';
   static const courtDetail = '/court';
@@ -158,8 +153,15 @@ GoRouter createAppRouter({GlobalKey<NavigatorState>? navigatorKey}) {
       ),
       GoRoute(
         path: AppRoutes.notifications,
-        redirect: (context, state) =>
-            '${AppRoutes.home}/${AppRoutes.notificationsSegment}',
+        pageBuilder: (context, state) {
+          return _appPage(
+            state,
+            BlocProvider.value(
+              value: getIt<NotificationsCubit>()..refresh(),
+              child: const NotificationsScreen(),
+            ),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.editProfile,
@@ -177,11 +179,6 @@ GoRouter createAppRouter({GlobalKey<NavigatorState>? navigatorKey}) {
           state,
           const ProfileScope(child: NotificationSettingsScreen()),
         ),
-      ),
-      GoRoute(
-        path: AppRoutes.language,
-        pageBuilder: (context, state) =>
-            _appPage(state, const ProfileScope(child: LanguageScreen())),
       ),
       GoRoute(
         path: AppRoutes.paymentPreference,
@@ -208,19 +205,6 @@ GoRouter createAppRouter({GlobalKey<NavigatorState>? navigatorKey}) {
       GoRoute(
         path: AppRoutes.legal,
         pageBuilder: (context, state) => _appPage(state, const LegalScreen()),
-      ),
-      GoRoute(
-        path: '${AppRoutes.legalDoc}/:doc',
-        pageBuilder: (context, state) {
-          final type = LegalDocTypeX.fromPath(state.pathParameters['doc']);
-          if (type == null) {
-            return _appPage(
-              state,
-              const Scaffold(body: Center(child: Text('Document not found'))),
-            );
-          }
-          return _appPage(state, LegalDocScreen(type: type));
-        },
       ),
       GoRoute(
         path: '${AppRoutes.chat}/:id',
@@ -429,7 +413,6 @@ GoRouter createAppRouter({GlobalKey<NavigatorState>? navigatorKey}) {
                     ),
                   );
                 },
-                routes: [_shellNotificationsRoute()],
               ),
             ],
           ),
@@ -445,7 +428,6 @@ GoRouter createAppRouter({GlobalKey<NavigatorState>? navigatorKey}) {
                     ),
                   );
                 },
-                routes: [_shellNotificationsRoute()],
               ),
             ],
           ),
@@ -492,21 +474,6 @@ GoRouter createAppRouter({GlobalKey<NavigatorState>? navigatorKey}) {
         ],
       ),
     ],
-  );
-}
-
-GoRoute _shellNotificationsRoute() {
-  return GoRoute(
-    path: AppRoutes.notificationsSegment,
-    pageBuilder: (context, state) {
-      return _appPage(
-        state,
-        BlocProvider.value(
-          value: getIt<NotificationsCubit>()..refresh(),
-          child: const NotificationsScreen(),
-        ),
-      );
-    },
   );
 }
 

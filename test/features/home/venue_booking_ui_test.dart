@@ -365,6 +365,45 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('filter sheet footer sits close to the home indicator', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1179, 2556);
+    tester.view.devicePixelRatio = 3;
+    tester.view.padding = const FakeViewPadding(top: 177, bottom: 102);
+    tester.view.viewPadding = const FakeViewPadding(top: 177, bottom: 102);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPadding);
+    addTearDown(tester.view.resetViewPadding);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) {
+            return TextButton(
+              onPressed: () => showCourtFilterSheet(context),
+              child: const Text('open'),
+            );
+          },
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    final sheet = tester.getRect(find.byType(CourtFilterSheet));
+    final clearBtn = tester.getRect(
+      find.ancestor(
+        of: find.text('Clear All'),
+        matching: find.byType(TextButton),
+      ),
+    );
+    expect(sheet.bottom, 852);
+    expect(sheet.bottom - clearBtn.bottom, lessThanOrEqualTo(38));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('venue FAQs stay closed until a question is tapped', (
     tester,
   ) async {

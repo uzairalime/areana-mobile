@@ -14,6 +14,7 @@ import '../../../core/services/locator.dart';
 import '../../../core/utils/app_haptics.dart';
 import '../../../core/utils/map_directions.dart';
 import '../../../core/utils/money_format.dart';
+import '../../../core/utils/venue_navigation.dart';
 import '../../conversations/conversation_navigation.dart';
 import '../../../core/widgets/app_button.dart';
 import '../widgets/confirmed_share_card.dart';
@@ -36,161 +37,172 @@ class _BookingConfirmedScreenState extends State<BookingConfirmedScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.primary,
-      body: BlocBuilder<BookingCubit, BookingState>(
-        builder: (context, state) {
-          final confirmation = state.confirmation;
-          return Stack(
-            children: [
-              const Positioned(
-                top: -40,
-                right: -60,
-                child: _GlowCircle(size: 220, opacity: 0.18),
-              ),
-              const Positioned(
-                top: 80,
-                right: 20,
-                child: _GlowCircle(size: 120, opacity: 0.12),
-              ),
-              // Scrollable, not a fixed Column + Spacer: header +
-              // ticket + share card exceed the viewport on shorter
-              // phones (was a 65px RenderFlex overflow), and a Spacer
-              // cannot shrink below zero to absorb that.
-              SingleChildScrollView(
-                child: Column(
-                  children: [
-                    SafeArea(
-                      bottom: false,
-                      child: Padding(
-                        padding: const .fromLTRB(24, 28, 24, 0),
-                        child: Column(
-                          children: [
-                            DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: AppColors.accent,
-                                shape: .circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppColors.accent.withValues(
-                                      alpha: 0.18,
+    return PopScope(
+      canPop: context.canPop(),
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        VenueNavigation.leaveConfirmed(context);
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.primary,
+        body: BlocBuilder<BookingCubit, BookingState>(
+          builder: (context, state) {
+            final confirmation = state.confirmation;
+            return Stack(
+              children: [
+                const Positioned(
+                  top: -40,
+                  right: -60,
+                  child: _GlowCircle(size: 220, opacity: 0.18),
+                ),
+                const Positioned(
+                  top: 80,
+                  right: 20,
+                  child: _GlowCircle(size: 120, opacity: 0.12),
+                ),
+                // Scrollable, not a fixed Column + Spacer: header +
+                // ticket + share card exceed the viewport on shorter
+                // phones (was a 65px RenderFlex overflow), and a Spacer
+                // cannot shrink below zero to absorb that.
+                SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      SafeArea(
+                        bottom: false,
+                        child: Padding(
+                          padding: const .fromLTRB(24, 28, 24, 0),
+                          child: Column(
+                            children: [
+                              DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: AppColors.accent,
+                                  shape: .circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppColors.accent.withValues(
+                                        alpha: 0.18,
+                                      ),
+                                      spreadRadius: 10,
                                     ),
-                                    spreadRadius: 10,
+                                  ],
+                                ),
+                                child: const SizedBox(
+                                  width: 68,
+                                  height: 68,
+                                  child: Icon(
+                                    Icons.check,
+                                    size: 34,
+                                    color: AppColors.text,
                                   ),
-                                ],
-                              ),
-                              child: const SizedBox(
-                                width: 68,
-                                height: 68,
-                                child: Icon(
-                                  Icons.check,
-                                  size: 34,
-                                  color: AppColors.text,
                                 ),
                               ),
-                            ),
-                            10.h,
-                            Text(
-                              'Slot booked!',
-                              textAlign: .center,
-                              style: context.textTheme.headlineMedium?.copyWith(
-                                color: AppColors.onPrimary,
-                                fontSize: 28,
-                                fontWeight: .w800,
-                                letterSpacing: -0.6,
+                              10.h,
+                              Text(
+                                'Slot booked!',
+                                textAlign: .center,
+                                style: context.textTheme.headlineMedium
+                                    ?.copyWith(
+                                      color: AppColors.onPrimary,
+                                      fontSize: 28,
+                                      fontWeight: .w800,
+                                      letterSpacing: -0.6,
+                                    ),
                               ),
-                            ),
-                            8.h,
-                            Text(
-                              confirmation?.payAtGround == true
-                                  ? 'Show your booking code at the front desk and pay when you arrive.'
-                                  : 'Your payment is confirmed. Show your booking code at the front desk.',
-                              textAlign: .center,
-                              style: context.textTheme.bodyMedium?.copyWith(
-                                color: AppColors.onPrimary.withValues(
-                                  alpha: 0.82,
+                              8.h,
+                              Text(
+                                confirmation?.payAtGround == true
+                                    ? 'Show your booking code at the front desk and pay when you arrive.'
+                                    : 'Your payment is confirmed. Show your booking code at the front desk.',
+                                textAlign: .center,
+                                style: context.textTheme.bodyMedium?.copyWith(
+                                  color: AppColors.onPrimary.withValues(
+                                    alpha: 0.82,
+                                  ),
+                                  fontSize: 14,
+                                  height: 1.45,
                                 ),
-                                fontSize: 14,
-                                height: 1.45,
-                              ),
-                            ).paddingSymmetric(horizontal: 12),
-                          ],
+                              ).paddingSymmetric(horizontal: 12),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                    24.h,
-                    if (confirmation != null)
-                      _TicketCard(state: state)
-                          .paddingSymmetric(horizontal: 20),
-                    if (confirmation != null &&
-                        confirmation.shareCode.isNotEmpty) ...[
-                      16.h,
-                      Padding(
-                        padding: const .symmetric(horizontal: 20),
-                        child: ConfirmedShareCard(
-                          shareCode: confirmation.shareCode,
+                      24.h,
+                      if (confirmation != null)
+                        _TicketCard(state: state)
+                            .paddingSymmetric(horizontal: 20),
+                      if (confirmation != null &&
+                          confirmation.shareCode.isNotEmpty) ...[
+                        16.h,
+                        Padding(
+                          padding: const .symmetric(horizontal: 20),
+                          child: ConfirmedShareCard(
+                            shareCode: confirmation.shareCode,
+                            venueName: confirmation.venueName,
+                            createShare: () =>
+                                context.read<BookingCubit>().loadShare(),
+                          ),
+                        ),
+                      ],
+                      24.h,
+                      SafeArea(
+                        top: false,
+                        child: Padding(
+                          padding: const .fromLTRB(20, 20, 20, 24),
+                          child: Column(
+                            children: [
+                              Row(
+                                children: [
+                                  _IconAction(
+                                    label: 'Calendar',
+                                    icon: Icons.event_rounded,
+                                    onPressed: () =>
+                                        _addToCalendar(context, state),
+                                  ),
+                                  _IconAction(
+                                    label: 'Directions',
+                                    icon: Icons.near_me_rounded,
+                                    onPressed: () =>
+                                        _openDirections(context, state),
+                                  ),
+                                  if (confirmation != null)
+                                    _IconAction(
+                                      label: 'Chat',
+                                      icon: Icons.chat_bubble_outline_rounded,
+                                      onPressed: () {
+                                        AppHaptics.selection();
+                                        ConversationNavigation.openArenaChat(
+                                          context,
+                                          venueId: confirmation.venueId,
+                                          bookingId: confirmation.id,
+                                        );
+                                      },
+                                    ),
+                                ],
+                              ),
+                              16.h,
+                              AppButton(
+                                label: 'Back to home',
+                                showArrow: false,
+                                backgroundColor: AppColors.accent,
+                                foregroundColor: AppColors.onAccent,
+                                onPressed: () {
+                                  AppHaptics.medium();
+                                  context.go(AppRoutes.home);
+                                },
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
-                    24.h,
-                    SafeArea(
-                      top: false,
-                      child: Padding(
-                        padding: const .fromLTRB(20, 20, 20, 24),
-                        child: Column(
-                          children: [
-                            Row(
-                              children: [
-                                _IconAction(
-                                  label: 'Calendar',
-                                  icon: Icons.event_rounded,
-                                  onPressed: () =>
-                                      _addToCalendar(context, state),
-                                ),
-                                _IconAction(
-                                  label: 'Directions',
-                                  icon: Icons.near_me_rounded,
-                                  onPressed: () =>
-                                      _openDirections(context, state),
-                                ),
-                                if (confirmation != null)
-                                  _IconAction(
-                                    label: 'Chat',
-                                    icon: Icons.chat_bubble_outline_rounded,
-                                    onPressed: () {
-                                      AppHaptics.selection();
-                                      ConversationNavigation.openArenaChat(
-                                        context,
-                                        venueId: confirmation.venueId,
-                                        bookingId: confirmation.id,
-                                      );
-                                    },
-                                  ),
-                              ],
-                            ),
-                            16.h,
-                            AppButton(
-                              label: 'Back to home',
-                              showArrow: false,
-                              backgroundColor: AppColors.accent,
-                              foregroundColor: AppColors.onAccent,
-                              onPressed: () {
-                                AppHaptics.medium();
-                                context.go(AppRoutes.home);
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ],
-          );
-        },
-      ),
-    ).annotatedRegion(.light);
+              ],
+            );
+          },
+        ),
+      ).annotatedRegion(.light),
+    );
   }
 }
 
@@ -260,16 +272,12 @@ Future<void> _addToCalendar(BuildContext context, BookingState state) async {
     day.year,
     day.month,
     day.day,
-    confirmation.startMinutes ~/ 60,
-    confirmation.startMinutes % 60,
-  );
+  ).add(Duration(minutes: confirmation.startMinutes));
   final end = DateTime(
     day.year,
     day.month,
     day.day,
-    confirmation.endMinutes ~/ 60,
-    confirmation.endMinutes % 60,
-  );
+  ).add(Duration(minutes: confirmation.endMinutes));
   String stamp(DateTime value) {
     String two(int number) => number.toString().padLeft(2, '0');
     return '${value.year}${two(value.month)}${two(value.day)}'

@@ -20,6 +20,10 @@ void main() {
     expect(bookableDates(90, from: today), hasLength(31));
     expect(bookableDates(0, from: today), hasLength(2));
     expect(bookingWindowDays(null), 14);
+    expect(
+      bookableDates(7, from: today, includeYesterday: true).first,
+      DateTime(2026, 12, 20),
+    );
   });
 
   testWidgets('custom date picker opens on the next open days', (tester) async {

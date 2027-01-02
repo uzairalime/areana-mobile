@@ -10,6 +10,7 @@ import '../../../core/extensions/extensions.dart';
 import '../../../core/services/locator.dart';
 import '../../../core/utils/app_haptics.dart';
 import '../../../core/widgets/app_loading_handler.dart';
+import '../../../core/widgets/guest_auth_dialog.dart';
 import '../../../core/widgets/guest_gate.dart';
 import '../../../core/widgets/labels_builder.dart';
 import '../../../core/widgets/pagination_loader.dart';
@@ -33,9 +34,10 @@ class NotificationsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GuestGate(
-      title: 'Log in for reminders',
-      message:
-          'Get booking confirmations, reminders and updates about your slots.',
+      guest: const GuestAuthPrompt(
+        reason: GuestAuthReason.notifications,
+        showBack: true,
+      ),
       child: Scaffold(
         backgroundColor: AppColors.background,
         body: SafeArea(

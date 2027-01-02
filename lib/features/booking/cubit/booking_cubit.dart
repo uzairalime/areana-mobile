@@ -10,12 +10,14 @@ import '../../../core/services/locator.dart';
 import '../../../core/services/notification/notification_service.dart';
 import '../../../core/services/session_cubit.dart';
 import '../../../core/utils/app_haptics.dart';
+import '../../../core/utils/pkt_clock.dart';
 import '../../auth/cubit/auth_repository.dart';
 import '../../auth/model/user_model.dart';
 import '../../bookings/cubit/bookings_repository.dart';
 import '../../home/model/areana_models.dart';
 import '../../home/model/venue.dart';
 import '../../profile/cubit/profile_repository.dart';
+import '../model/areana_booking.dart';
 import '../model/booking_contact.dart';
 import 'booking_repository.dart';
 import 'booking_state.dart';
@@ -78,8 +80,9 @@ class BookingCubit extends Cubit<BookingState> {
         status: AppLoading.loading,
         venue: venue,
         payMethod: PayMethod.ground,
-        selectedDate: activeEdit?.date ?? formatDate(DateTime.now()),
+        selectedDate: activeEdit?.date ?? formatDate(PktClock.today()),
         editingBookingId: activeEdit?.bookingId,
+        editingPending: activeEdit?.pending ?? false,
       ),
     );
     final result = await _repository.fetchVenueDetail(venue.id);
@@ -101,6 +104,9 @@ class BookingCubit extends Cubit<BookingState> {
             : activeEdit.durationMinutes ~/
                   (slotMinutes <= 0 ? 60 : slotMinutes);
         final slotCount = rawCount < 1 ? 1 : (rawCount > 80 ? 80 : rawCount);
+        final yesterday = formatDate(PktClock.yesterday());
+        final includeYesterday =
+            overnightBookingOpen() || activeEdit?.date == yesterday;
         emit(
           state.copyWith(
             status: AppLoading.success,
@@ -109,6 +115,7 @@ class BookingCubit extends Cubit<BookingState> {
             maxAdvanceDays: bookingWindowDays(detail.maxAdvanceDays),
             selectedCourtId: selectedId,
             slotCount: slotCount,
+            includeYesterday: includeYesterday,
             slotsStatus: selectedId != null
                 ? AppLoading.loading
                 : AppLoading.initial,
@@ -139,6 +146,7 @@ class BookingCubit extends Cubit<BookingState> {
           slotsStatus: AppLoading.loading,
           errorMessage: '',
           slots: const [],
+          slotCount: state.isEditing ? state.slotCount : 1,
           clearSlot: true,
         ),
       ),
@@ -155,6 +163,17 @@ class BookingCubit extends Cubit<BookingState> {
         final keepSelection =
             kept != null &&
             slots.any((slot) => slot.startMinutes == kept && slot.available);
+        var nextCount = keepSelection ? state.slotCount : 1;
+        if (keepSelection) {
+          final consecutive = consecutiveAvailableSlots(
+            slots,
+            kept,
+            cap: state.isEditing ? 80 : kMaxBookableSlots,
+          );
+          if (consecutive > 0 && nextCount > consecutive) {
+            nextCount = consecutive;
+          }
+        }
         emit(
           state.copyWith(
             slotsStatus: AppLoading.success,
@@ -162,6 +181,7 @@ class BookingCubit extends Cubit<BookingState> {
             errorMessage: '',
             clearSlot: !keepSelection,
             selectedStartMinutes: keepSelection ? kept : null,
+            slotCount: nextCount,
           ),
         );
       },
@@ -215,6 +235,7 @@ class BookingCubit extends Cubit<BookingState> {
         selectedCourtId: id,
         slotsStatus: AppLoading.loading,
         slots: const [],
+        slotCount: 1,
         clearSlot: true,
       ),
     );
@@ -224,8 +245,7 @@ class BookingCubit extends Cubit<BookingState> {
   Future<void> selectDate(DateTime date) async {
     if (state.confirmStatus.isLoading) return;
     final day = DateTime(date.year, date.month, date.day);
-    final allowed = bookableDates(state.maxAdvanceDays)
-        .any((item) => item == day);
+    final allowed = state.dates.any((item) => item == day);
     if (!allowed) return;
     final value = formatDate(day);
     if (value == state.selectedDate) return;
@@ -235,6 +255,7 @@ class BookingCubit extends Cubit<BookingState> {
         selectedDate: value,
         slotsStatus: AppLoading.loading,
         slots: const [],
+        slotCount: 1,
         clearSlot: true,
       ),
     );
@@ -249,14 +270,23 @@ class BookingCubit extends Cubit<BookingState> {
     final slot = state.slots.where((s) => s.startMinutes == startMinutes);
     if (slot.isEmpty || !slot.first.available) return;
     AppHaptics.selection();
-    emit(_withoutPromo(state.copyWith(selectedStartMinutes: startMinutes)));
+    emit(
+      _withoutPromo(
+        state.copyWith(
+          selectedStartMinutes: startMinutes,
+          slotCount: state.isEditing ? state.slotCount : 1,
+        ),
+      ),
+    );
   }
 
   void selectSlotCount(int count) {
     if (state.isEditing ||
         state.confirmStatus.isLoading ||
         count < 1 ||
-        count == state.slotCount) {
+        count == state.slotCount ||
+        state.selectedStartMinutes == null ||
+        count > state.maxConsecutiveSlots) {
       return;
     }
     AppHaptics.selection();
@@ -431,14 +461,17 @@ class BookingCubit extends Cubit<BookingState> {
     );
   }
 
-  Future<void> loadShare() async {
+  Future<ShareResult?> loadShare() async {
     final confirmation = state.confirmation;
-    if (confirmation == null) return;
+    if (confirmation == null) return null;
     final result = await _repository.shareBooking(confirmation.id);
-    if (isClosed || state.confirmation?.id != confirmation.id) return;
-    result.when(
-      success: (share) => emit(state.copyWith(share: share)),
-      failure: (_) {},
+    if (isClosed || state.confirmation?.id != confirmation.id) return null;
+    return result.when(
+      success: (share) {
+        emit(state.copyWith(share: share));
+        return share;
+      },
+      failure: (_) => null,
     );
   }
 

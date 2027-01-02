@@ -5,6 +5,7 @@ import '../../../core/consts/app_sizes.dart';
 import '../../../core/extensions/extensions.dart';
 import '../../../core/utils/app_haptics.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_dialog.dart';
 import '../../../core/widgets/app_sheet_handle.dart';
 
 /// ReelStay-style logout confirmation as a bottom sheet.
@@ -84,24 +85,11 @@ Future<bool> showProfileLogoutDialog(BuildContext context) async {
 /// ReelStay-style delete dialog with reason field + scale/fade transition.
 Future<bool> showDeleteAccountDialog(BuildContext context) async {
   AppHaptics.light();
-  final result = await showGeneralDialog<bool>(
+  final result = await showAppDialog<bool>(
     context: context,
     barrierDismissible: false,
     barrierLabel: 'DeleteAccountDialog',
-    barrierColor: AppColors.scrim,
-    transitionDuration: const Duration(milliseconds: 400),
-    pageBuilder: (dialogContext, animation, secondaryAnimation) {
-      return const _DeleteAccountDialog();
-    },
-    transitionBuilder: (context, animation, secondaryAnimation, child) {
-      return FadeTransition(
-        opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
-        child: ScaleTransition(
-          scale: CurvedAnimation(parent: animation, curve: Curves.easeOutBack),
-          child: child,
-        ),
-      );
-    },
+    builder: (_) => const _DeleteAccountDialog(),
   );
   return result ?? false;
 }

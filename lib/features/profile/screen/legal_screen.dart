@@ -1,9 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/consts/app_colors.dart';
 import '../../../core/extensions/extensions.dart';
-import '../../../core/router/app_router.dart';
+import '../legal_page.dart';
 import '../model/legal_doc.dart';
 import '../widgets/profile_menu_tile.dart';
 import '../widgets/profile_subpage_scaffold.dart';
@@ -24,8 +23,7 @@ class LegalScreen extends StatelessWidget {
                 ProfileMenuTile(
                   icon: Icons.description_outlined,
                   label: type.title,
-                  onTap: () =>
-                      context.push('${AppRoutes.legalDoc}/${type.path}'),
+                  onTap: () => openLegalPage(context, type),
                 ),
             ],
           ),

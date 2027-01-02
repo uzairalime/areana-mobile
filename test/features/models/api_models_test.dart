@@ -179,6 +179,68 @@ void main() {
     expect(AreanaVenueDetail.fromJson({'id': 'venue-2'}).faqs, isEmpty);
   });
 
+  test('venue detail keeps every live offer from the same arena', () {
+    final detail = AreanaVenueDetail.fromJson({
+      'id': 'venue-1',
+      'name': 'Sports Arena360 Haroonabad',
+      'address': 'Haroonabad',
+      'city': 'Haroonabad',
+      'liveOffer': {
+        'id': 'offer-old',
+        'venueId': 'venue-1',
+        'title': '14 August offer',
+        'label': '30% off',
+        'kind': 'percent',
+        'normalValue': 30,
+        'peakValue': 10,
+      },
+      'liveOffers': [
+        {
+          'id': 'offer-new',
+          'venueId': 'venue-1',
+          'title': 'Weekend cut',
+          'label': '15% off',
+          'kind': 'percent',
+          'normalValue': 15,
+          'peakValue': 5,
+        },
+        {
+          'id': 'offer-old',
+          'venueId': 'venue-1',
+          'title': '14 August offer',
+          'label': '30% off',
+          'kind': 'percent',
+          'normalValue': 30,
+          'peakValue': 10,
+        },
+      ],
+    });
+    expect(detail.visibleOffers, hasLength(2));
+    expect(detail.visibleOffers.map((offer) => offer.id), [
+      'offer-new',
+      'offer-old',
+    ]);
+    expect(detail.liveOffer?.id, 'offer-old');
+  });
+
+  test(
+    'venue detail falls back to the headline offer when the list is absent',
+    () {
+      final detail = AreanaVenueDetail.fromJson({
+        'id': 'venue-1',
+        'name': 'Sports Arena360 Haroonabad',
+        'liveOffer': {
+          'id': 'offer-old',
+          'venueId': 'venue-1',
+          'title': '14 August offer',
+          'label': '30% off',
+        },
+      });
+      expect(detail.visibleOffers, hasLength(1));
+      expect(detail.visibleOffers.single.id, 'offer-old');
+    },
+  );
+
   test('booking, promo and availability retain Decimal price parsing', () {
     final booking = BookingConfirmation.fromJson(bookingJson());
     expect(booking.amountDue, 6000);
@@ -212,6 +274,23 @@ void main() {
     expect(slot.label, '18:00 – 19:00');
     expect(slot.startClockLabel, '6:00 PM');
     expect(slot.available, isTrue);
+
+    final overnight = AvailabilitySlot.fromJson({
+      'startMinutes': 1500,
+      'endMinutes': 1560,
+      'price': 1620,
+      'available': true,
+    });
+    expect(overnight.label, '01:00 – 02:00 (+1 day)');
+    expect(overnight.startClockLabel, '1:00 AM +1');
+    expect(
+      BookingConfirmation.fromJson(
+        bookingJson()
+          ..['startMinutes'] = 1380
+          ..['endMinutes'] = 1500,
+      ).timeLabel,
+      '23:00 – 01:00 (+1 day)',
+    );
   });
 
   test('player booking handles Prisma DATE without falling back to now', () {
@@ -227,10 +306,28 @@ void main() {
       expect(booking.venueLat, 31.4657);
       expect(booking.venueLng, 74.415);
       expect(booking.timeLabel, '18:00 – 20:00');
+      expect(booking.startMinutes, 1080);
+      expect(booking.durationMinutes, 120);
       expect(booking.canModify, isTrue);
       expect(booking.scheduleLine, isNot(contains('T00:00')));
       expect(booking.displayDate.contains('Nov'), isTrue);
     }
+
+    final overnight = UserBooking.fromJson(
+      bookingJson()
+        ..['startMinutes'] = 1500
+        ..['endMinutes'] = 1560,
+    );
+    expect(overnight.startMinutes, 1500);
+    expect(overnight.durationMinutes, 60);
+    expect(overnight.timeLabel, '01:00 – 02:00 (+1 day)');
+  });
+
+  test('pending bookings can still be moved before the arena confirms', () {
+    final booking = UserBooking.fromJson(bookingJson(status: 'pending'));
+    expect(booking.status, UserBookingStatus.pending);
+    expect(booking.isUpcoming, isTrue);
+    expect(booking.canModify, isTrue);
   });
 
   test('no-show bookings stay in past and cannot expose upcoming actions', () {

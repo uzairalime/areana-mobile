@@ -28,48 +28,37 @@ void main() {
     }
   });
 
-  test('development and production currently share the same Firebase files', () {
+  test('development and production use separate Firebase projects', () {
     final development = FirebaseFlavorFiles('development');
     final production = FirebaseFlavorFiles('production');
     expect(
       development.androidSource.readAsStringSync(),
-      production.androidSource.readAsStringSync(),
+      isNot(production.androidSource.readAsStringSync()),
     );
     expect(
       development.iosSource.readAsStringSync(),
-      production.iosSource.readAsStringSync(),
+      isNot(production.iosSource.readAsStringSync()),
     );
+    expect(development.plistValue('PROJECT_ID'), 'sportivo-dev');
+    expect(production.plistValue('PROJECT_ID'), 'arena-b60be');
   });
 
   for (final flavor in FirebaseFlavorFiles.flavors) {
     final files = FirebaseFlavorFiles(flavor);
 
-    test('$flavor Android JSON covers both applicationIds', () {
+    test('$flavor Android JSON matches that flavor package', () {
       expect(files.androidSource.existsSync(), isTrue);
-      expect(
-        files.androidPackageNames,
-        containsAll([
-          FirebaseFlavorFiles.productionId,
-          FirebaseFlavorFiles.developmentId,
-        ]),
-      );
       expect(
         files.androidPackageNames,
         contains(files.expectedApplicationId),
       );
     });
 
-    test('$flavor iOS plist is the arena Firebase iOS app', () {
+    test('$flavor iOS plist matches that flavor bundle', () {
       expect(files.iosSource.existsSync(), isTrue);
-      expect(files.plistValue('PROJECT_ID'), FirebaseFlavorFiles.projectId);
-      expect(files.plistValue('GCM_SENDER_ID'), FirebaseFlavorFiles.senderId);
-      expect(
-        files.plistValue('BUNDLE_ID'),
-        anyOf(
-          FirebaseFlavorFiles.productionId,
-          FirebaseFlavorFiles.developmentId,
-        ),
-      );
+      expect(files.plistValue('PROJECT_ID'), files.expectedProjectId);
+      expect(files.plistValue('GCM_SENDER_ID'), files.expectedSenderId);
+      expect(files.plistValue('BUNDLE_ID'), files.expectedApplicationId);
       expect(files.plistValue('GOOGLE_APP_ID'), contains(':ios:'));
     });
 

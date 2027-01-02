@@ -7,6 +7,7 @@ import '../../../core/extensions/extensions.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/services/session_cubit.dart';
 import '../../../core/utils/app_haptics.dart';
+import '../../../core/widgets/guest_auth_dialog.dart';
 import '../widgets/home_body.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -21,18 +22,20 @@ class HomeScreen extends StatelessWidget {
     context.go(AppRoutes.account);
   }
 
-  void _onMessages(BuildContext context) {
-    final session = context.read<SessionCubit>().state;
-    if (!session.isAuthenticated) {
-      context.push(AppRoutes.login);
-      return;
-    }
+  Future<void> _onMessages(BuildContext context) async {
     AppHaptics.selection();
+    final ok = await ensureSignedIn(context, reason: GuestAuthReason.chat);
+    if (!ok || !context.mounted) return;
     context.go(AppRoutes.messages);
   }
 
-  void _onNotifications(BuildContext context) {
+  Future<void> _onNotifications(BuildContext context) async {
     AppHaptics.selection();
+    final ok = await ensureSignedIn(
+      context,
+      reason: GuestAuthReason.notifications,
+    );
+    if (!ok || !context.mounted) return;
     context.push(AppRoutes.notificationsSegment);
   }
 

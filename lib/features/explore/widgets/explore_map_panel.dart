@@ -78,10 +78,13 @@ class _ExploreMapPanelState extends State<ExploreMapPanel> {
 
   Future<LatLng?> _myLocation() async {
     final cubit = getIt<LocationCubit>();
-    await cubit.ensurePermission(fetchLocation: true);
+    await cubit.requestAccess();
     final position = cubit.state.position;
     if (position == null || !position.isValid) {
       if (!mounted) return null;
+      // Location off / blocked: Settings already opened. Other failures
+      // still get a short snackbar.
+      if (cubit.state.needsSettings) return null;
       final message = cubit.state.errorMessage;
       if (message.isNotEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -108,6 +111,7 @@ class _ExploreMapPanelState extends State<ExploreMapPanel> {
           focus: widget.focus,
           initialCenter: widget.initialCenter,
           initialZoom: widget.initialZoom,
+          zoomOut: widget.initialZoom == null ? 1 : 0,
           cameraFitNonce: widget.cameraFitNonce,
           onViewportChanged: widget.onViewportChanged,
           selectedVenueId: selected?.id,

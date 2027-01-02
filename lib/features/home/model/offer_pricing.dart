@@ -16,7 +16,10 @@ class PricedOffer {
 }
 
 class CourtHourRate {
-  const CourtHourRate({required this.pricePerHour, this.priceWindows = const []});
+  const CourtHourRate({
+    required this.pricePerHour,
+    this.priceWindows = const [],
+  });
 
   final double pricePerHour;
   final List<double> priceWindows;
@@ -40,12 +43,29 @@ double discountForSlot(double slotPrice, PricedOffer offer, bool peak) {
   return _roundMoney(capped);
 }
 
-double discountedHourlyRate(double price, PricedOffer? offer, bool peak) {
-  if (offer == null || !(price > 0)) return price;
-  return _roundMoney(price - discountForSlot(price, offer, peak));
+List<PricedOffer> _asOffers(Object? offer) {
+  if (offer == null) return const [];
+  if (offer is PricedOffer) return [offer];
+  if (offer is List) {
+    return [
+      for (final item in offer)
+        if (item is PricedOffer) item,
+    ];
+  }
+  return const [];
 }
 
-ListedHourPrices cardFromPrices(List<CourtHourRate> courts, PricedOffer? offer) {
+double discountedHourlyRate(double price, Object? offer, bool peak) {
+  if (!(price > 0)) return price;
+  var best = price;
+  for (final item in _asOffers(offer)) {
+    final next = _roundMoney(price - discountForSlot(price, item, peak));
+    if (next < best) best = next;
+  }
+  return best;
+}
+
+ListedHourPrices cardFromPrices(List<CourtHourRate> courts, Object? offer) {
   final originalRates = <double>[];
   final discountedRates = <double>[];
   for (final court in courts) {
@@ -66,20 +86,27 @@ ListedHourPrices cardFromPrices(List<CourtHourRate> courts, PricedOffer? offer) 
   final fromPrice = discountedRates.reduce((a, b) => a < b ? a : b);
   return ListedHourPrices(
     fromPrice: fromPrice.round(),
-    originalFromPrice: fromPrice < originalFromPrice ? originalFromPrice.round() : null,
+    originalFromPrice: fromPrice < originalFromPrice
+        ? originalFromPrice.round()
+        : null,
   );
 }
 
 String _trimOfferNum(double value) {
   if (value == value.roundToDouble()) return value.round().toString();
-  return value.toStringAsFixed(2).replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
+  return value
+      .toStringAsFixed(2)
+      .replaceFirst(RegExp(r'0+$'), '')
+      .replaceFirst(RegExp(r'\.$'), '');
 }
 
 /// Compact offer chip. If both normal and peak are discounted, show the
 /// larger cut. If only one side is discounted, show that side.
 String? headlineOfferLabel(PricedOffer? offer) {
   if (offer == null) return null;
-  final value = offer.normalValue > offer.peakValue ? offer.normalValue : offer.peakValue;
+  final value = offer.normalValue > offer.peakValue
+      ? offer.normalValue
+      : offer.peakValue;
   if (!(value > 0)) return null;
   final trimmed = _trimOfferNum(value);
   return offer.kind == 'flat' ? 'Rs $trimmed off' : '$trimmed% off';
@@ -89,6 +116,7 @@ ListedHourPrices venueDetailPrices({
   double? fromPrice,
   double? originalFromPrice,
   PricedOffer? liveOffer,
+  List<PricedOffer> liveOffers = const [],
   List<CourtHourRate> courts = const [],
 }) {
   if (fromPrice != null && fromPrice.isFinite) {
@@ -98,5 +126,5 @@ ListedHourPrices venueDetailPrices({
         : null;
     return ListedHourPrices(fromPrice: listed, originalFromPrice: original);
   }
-  return cardFromPrices(courts, liveOffer);
+  return cardFromPrices(courts, liveOffers.isNotEmpty ? liveOffers : liveOffer);
 }

@@ -106,6 +106,23 @@ class _Session extends SessionCubit {
   );
 }
 
+Future<SessionCubit> _persistedSession() async {
+  final session = SessionCubit(
+    SessionStore(secureStorage: InMemorySecureStorage()),
+  );
+  await session.applySession(
+    const AuthSession(
+      accessToken: 'test-token',
+      user: UserModel(
+        id: 'player',
+        name: 'Player',
+        email: 'player@example.com',
+      ),
+    ),
+  );
+  return session;
+}
+
 class _AuthRepository extends AuthRepository {
   _AuthRepository() : super(AuthClient(Dio()), _Session(), SessionStore());
   final persistence = Completer<ApiResult<AuthSession>>();
@@ -190,18 +207,12 @@ Map<String, dynamic> _cursor(
 Map<String, dynamic> _venuePayload(
   String id,
   List<Map<String, dynamic>> courts,
-) => {
-  'id': id,
-  'name': id,
-  'maxAdvanceDays': 14,
-  'courts': courts,
-};
+) => {'id': id, 'name': id, 'maxAdvanceDays': 14, 'courts': courts};
 
 Future<void> _startBooking(_Api api, BookingCubit cubit) async {
   final start = cubit.start(_venue('venue'));
-  (await api.take('venues/venue')).respond(
-    _venuePayload('venue', [_court('one'), _court('two')]),
-  );
+  (await api.take('venues/venue'))
+      .respond(_venuePayload('venue', [_court('one'), _court('two')]));
   (await api.take('courts/one/availability')).respond(_slots('one'));
   await start;
 }
@@ -249,9 +260,8 @@ void main() {
       final old = cubit.start(_venue('old'));
       final oldRequest = await api.take('venues/old');
       final current = cubit.start(_venue('new'));
-      (await api.take('venues/new')).respond(
-        _venuePayload('new', [_court('new-court')]),
-      );
+      (await api.take('venues/new'))
+          .respond(_venuePayload('new', [_court('new-court')]));
       (await api.take('courts/new-court/availability'))
           .respond(_slots('new-court'));
       await current;
@@ -723,6 +733,118 @@ void main() {
     },
   );
 
+  test(
+    'profile favourite count uses hydrated ids even if overview loads later',
+    () async {
+      final api = _Api();
+      final session = await _persistedSession();
+      final cubit = ProfileCubit(
+        ProfileRepository(ProfileClient(api.dio), session),
+        session,
+      );
+      addTearDown(cubit.close);
+      addTearDown(session.close);
+
+      final hydration = cubit.ensureSavedVenueIds();
+      (await api.take('favorites')).respond({
+        'items': [
+          {
+            'venue': {'id': 'venue-a'},
+          },
+          {
+            'venue': {'id': 'venue-b'},
+          },
+        ],
+        'nextCursor': null,
+      });
+      await hydration;
+      expect(cubit.state.savedVenueIds, ['venue-a', 'venue-b']);
+
+      final overview = cubit.load();
+      (await api.take('users/me')).respond({
+        'id': 'player',
+        'name': 'Ali',
+        'email': 'ali@arena.test',
+        'reviewsCount': 1,
+      });
+      await overview;
+      expect(cubit.state.overview?.stats.savedVenuesCount, 2);
+    },
+  );
+
+  test('profile favourite count survives an overview refresh', () async {
+    final api = _Api();
+    final session = await _persistedSession();
+    final cubit = ProfileCubit(
+      ProfileRepository(ProfileClient(api.dio), session),
+      session,
+    );
+    addTearDown(cubit.close);
+    addTearDown(session.close);
+
+    final overview = cubit.load();
+    (await api.take('users/me'))
+        .respond({'id': 'player', 'name': 'Ali', 'email': 'ali@arena.test'});
+    await overview;
+
+    final hydration = cubit.ensureSavedVenueIds();
+    (await api.take('favorites')).respond({
+      'items': [
+        {
+          'venue': {'id': 'venue-a'},
+        },
+        {
+          'venue': {'id': 'venue-b'},
+        },
+      ],
+      'nextCursor': null,
+    });
+    await hydration;
+    expect(cubit.state.overview?.stats.savedVenuesCount, 2);
+
+    final reload = cubit.load();
+    (await api.take('users/me'))
+        .respond({'id': 'player', 'name': 'Ali', 'email': 'ali@arena.test'});
+    await reload;
+    expect(cubit.state.overview?.stats.savedVenuesCount, 2);
+  });
+
+  test(
+    'opening My Favourite writes the list length onto the profile count',
+    () async {
+      final api = _Api();
+      final session = await _persistedSession();
+      final cubit = ProfileCubit(
+        ProfileRepository(ProfileClient(api.dio), session),
+        session,
+      );
+      addTearDown(cubit.close);
+      addTearDown(session.close);
+
+      final overview = cubit.load();
+      (await api.take('users/me'))
+          .respond({'id': 'player', 'name': 'Ali', 'email': 'ali@arena.test'});
+      await overview;
+      expect(cubit.state.overview?.stats.savedVenuesCount, 0);
+
+      final saved = cubit.loadSavedVenues();
+      (await api.take('favorites')).respond({
+        'items': [
+          {
+            'venue': {'id': 'venue-a', 'name': 'Court A'},
+          },
+          {
+            'venue': {'id': 'venue-b', 'name': 'Court B'},
+          },
+        ],
+        'nextCursor': null,
+      });
+      await saved;
+      expect(cubit.state.savedVenues, hasLength(2));
+      expect(cubit.state.overview?.stats.savedVenuesCount, 2);
+    },
+  );
+
   test('profile hub does not flash loading after overview is ready', () async {
     final api = _Api();
     final session = SessionCubit(
@@ -763,6 +885,135 @@ void main() {
     expect(cubit.state.status, AppLoading.success);
   });
 
+  test(
+    'complete-profile refreshes a hub cached from the incomplete login user',
+    () async {
+      final api = _Api();
+      final session = SessionCubit(
+        SessionStore(secureStorage: InMemorySecureStorage()),
+      );
+      await session.applySession(
+        const AuthSession(
+          accessToken: 'test-token',
+          user: UserModel(
+            id: 'player',
+            name: '',
+            email: 'new@arena.test',
+            isProfileCompleted: false,
+          ),
+        ),
+      );
+      final cubit = ProfileCubit(
+        ProfileRepository(ProfileClient(api.dio), session),
+        session,
+      );
+      addTearDown(cubit.close);
+      addTearDown(session.close);
+
+      final first = cubit.ensureLoaded();
+      (await api.take('users/me')).respond({
+        'id': 'player',
+        'name': '',
+        'email': 'new@arena.test',
+        'phone': '',
+        'isComplete': false,
+      });
+      await first;
+      expect(cubit.state.overview?.user.name, '');
+      expect(cubit.state.overview?.user.isProfileCompleted, isFalse);
+
+      await session.applyUser(
+        const UserModel(
+          id: 'player',
+          name: 'Ali Khan',
+          email: 'new@arena.test',
+          phone: '03001234567',
+          city: 'Lahore',
+          isProfileCompleted: true,
+        ),
+      );
+      expect(cubit.state.overview?.user.name, '');
+
+      final refresh = cubit.ensureLoaded();
+      expect(cubit.state.overview?.user.name, 'Ali Khan');
+      expect(cubit.state.overview?.user.phone, '03001234567');
+      (await api.take('users/me')).respond({
+        'id': 'player',
+        'name': 'Ali Khan',
+        'email': 'new@arena.test',
+        'phone': '03001234567',
+        'city': 'Lahore',
+        'isComplete': true,
+      });
+      await refresh;
+      expect(cubit.state.overview?.user.name, 'Ali Khan');
+      expect(cubit.state.overview?.user.phone, '03001234567');
+      expect(session.state.user?.name, 'Ali Khan');
+    },
+  );
+
+  test(
+    'stale incomplete overview cannot overwrite a finished profile',
+    () async {
+      final api = _Api();
+      final session = SessionCubit(
+        SessionStore(secureStorage: InMemorySecureStorage()),
+      );
+      await session.applySession(
+        const AuthSession(
+          accessToken: 'test-token',
+          user: UserModel(
+            id: 'player',
+            name: '',
+            email: 'new@arena.test',
+            isProfileCompleted: false,
+          ),
+        ),
+      );
+      final cubit = ProfileCubit(
+        ProfileRepository(ProfileClient(api.dio), session),
+        session,
+      );
+      addTearDown(cubit.close);
+      addTearDown(session.close);
+
+      final stale = cubit.ensureLoaded();
+      final staleRequest = await api.take('users/me');
+      await session.applyUser(
+        const UserModel(
+          id: 'player',
+          name: 'Ali Khan',
+          email: 'new@arena.test',
+          phone: '03001234567',
+          isProfileCompleted: true,
+        ),
+      );
+      final fresh = cubit.ensureLoaded();
+      staleRequest.respond({
+        'id': 'player',
+        'name': '',
+        'email': 'new@arena.test',
+        'phone': '',
+        'isComplete': false,
+      });
+      await stale;
+      expect(session.state.user?.name, 'Ali Khan');
+      expect(session.state.user?.isProfileCompleted, isTrue);
+
+      (await api.take('users/me')).respond({
+        'id': 'player',
+        'name': 'Ali Khan',
+        'email': 'new@arena.test',
+        'phone': '03001234567',
+        'isComplete': true,
+      });
+      await fresh;
+      expect(cubit.state.overview?.user.name, 'Ali Khan');
+      expect(cubit.state.overview?.user.phone, '03001234567');
+      expect(session.state.user?.name, 'Ali Khan');
+    },
+  );
+
   testWidgets(
     'OTP verification waits for persistence and reports save failures',
     (tester) async {
@@ -780,7 +1031,7 @@ void main() {
         ),
       );
       cubit.emailController.text = 'player@example.com';
-      cubit.otpController.text = '123456';
+      cubit.otpController.text = '1234';
       var completed = false;
       final verification = cubit.verifyCode().then((_) => completed = true);
       await tester.pump();

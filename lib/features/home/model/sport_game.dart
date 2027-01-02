@@ -146,8 +146,10 @@ class SportGame extends Equatable {
   /// Fallback while the sports API is loading.
   static List<SportGame> get defaults => List<SportGame>.unmodifiable(catalog);
 
-  static List<SportGame> get profileFavourites =>
-      List<SportGame>.unmodifiable([padel, football, cricket, tennis]);
+  /// Every catalog sport a player can pick on edit profile.
+  static List<SportGame> get profileFavourites => List<SportGame>.unmodifiable(
+    catalog.where((sport) => !sport.isAll),
+  );
 
   static SportGame? byId(String? id) => match(id);
 

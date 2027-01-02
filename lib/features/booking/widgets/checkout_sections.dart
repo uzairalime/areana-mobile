@@ -257,29 +257,43 @@ class CheckoutPayGroundCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       selected: true,
-      child: Row(
+      child: Column(
+        crossAxisAlignment: .start,
         children: [
-          const Icon(Icons.storefront_outlined, color: AppColors.primary),
-          12.w,
-          Column(
-            crossAxisAlignment: .start,
+          Row(
             children: [
-              Text(
-                'Pay at ground',
-                style: context.textTheme.titleSmall?.copyWith(
-                  fontWeight: .w800,
-                ),
-              ),
-              2.h,
-              Text(
-                'Pay by cash or card at the front desk when you arrive.',
-                style: context.textTheme.bodySmall?.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-              ),
+              const Icon(Icons.storefront_outlined, color: AppColors.primary),
+              12.w,
+              Column(
+                crossAxisAlignment: .start,
+                children: [
+                  Text(
+                    'Pay at ground',
+                    style: context.textTheme.titleSmall?.copyWith(
+                      fontWeight: .w800,
+                    ),
+                  ),
+                  2.h,
+                  Text(
+                    'Pay by cash or card at the front desk when you arrive.',
+                    style: context.textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ).expand(),
+              const Icon(Icons.check_circle, color: AppColors.primary),
             ],
-          ).expand(),
-          const Icon(Icons.check_circle, color: AppColors.primary),
+          ),
+          12.h,
+          Text(
+            'Please arrive 10 minutes before your slot so the desk can check you in.',
+            style: context.textTheme.bodySmall?.copyWith(
+              color: AppColors.textBody,
+              fontSize: 13,
+              height: 1.4,
+            ),
+          ),
         ],
       ),
     );
@@ -295,6 +309,7 @@ class CheckoutPriceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       child: Column(
+        crossAxisAlignment: .stretch,
         children: [
           _PriceRow(
             label: 'Court fee',
@@ -318,11 +333,33 @@ class CheckoutPriceCard extends StatelessWidget {
           ],
           8.h,
           const Divider(height: 1),
+          12.h,
+          Row(
+            children: [
+              Text(
+                'Due at ground',
+                style: context.textTheme.titleSmall?.copyWith(
+                  fontWeight: .w800,
+                  fontSize: 15,
+                ),
+              ).expand(),
+              Text(
+                MoneyFormat.pkr(state.total),
+                style: context.textTheme.titleMedium?.copyWith(
+                  fontWeight: .w800,
+                  fontSize: 20,
+                ),
+              ),
+            ],
+          ),
           8.h,
-          _PriceRow(
-            label: 'Due at ground',
-            value: MoneyFormat.pkr(state.total),
-            bold: true,
+          Text(
+            'Nothing is charged online. The arena confirms your slot.',
+            style: context.textTheme.bodySmall?.copyWith(
+              color: AppColors.textSecondary,
+              fontSize: 12,
+              height: 1.35,
+            ),
           ),
         ],
       ),
@@ -331,15 +368,10 @@ class CheckoutPriceCard extends StatelessWidget {
 }
 
 class _PriceRow extends StatelessWidget {
-  const _PriceRow({
-    required this.label,
-    required this.value,
-    this.bold = false,
-  });
+  const _PriceRow({required this.label, required this.value});
 
   final String label;
   final String value;
-  final bool bold;
 
   @override
   Widget build(BuildContext context) {
@@ -348,9 +380,7 @@ class _PriceRow extends StatelessWidget {
         Text(label, style: context.textTheme.bodyMedium).expand(),
         Text(
           value,
-          style: context.textTheme.titleSmall?.copyWith(
-            fontWeight: bold ? .w800 : .w600,
-          ),
+          style: context.textTheme.titleSmall?.copyWith(fontWeight: .w600),
         ),
       ],
     );

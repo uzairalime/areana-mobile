@@ -1,5 +1,6 @@
 import 'package:clarity_flutter/clarity_flutter.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import 'app.dart';
 import 'core/config/app_config.dart';
@@ -11,9 +12,15 @@ import 'core/utils/android_photo_picker.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   enableAndroidPhotoPicker();
+  try {
+    final info = await PackageInfo.fromPlatform();
+    AppConfig.bindRuntimeApplicationId(info.packageName);
+  } catch (error, stack) {
+    debugPrint('Package info unavailable: $error\n$stack');
+  }
   debugPrint(
     'Flavor=${AppConfig.flavor} API=${AppConfig.apiBaseUrl} '
-    'mock=${AppConfig.useMockApi}',
+    'package=${AppConfig.resolvedApplicationId} mock=${AppConfig.useMockApi}',
   );
   setupLocator();
   await bootstrapFirebase();

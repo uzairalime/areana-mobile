@@ -22,10 +22,12 @@ class HomeNearMeSection extends StatefulWidget {
   State<HomeNearMeSection> createState() => _HomeNearMeSectionState();
 }
 
-class _HomeNearMeSectionState extends State<HomeNearMeSection> {
+class _HomeNearMeSectionState extends State<HomeNearMeSection>
+    with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final cubit = context.read<LocationCubit>();
@@ -33,6 +35,21 @@ class _HomeNearMeSectionState extends State<HomeNearMeSection> {
         cubit.ensurePermission(fetchLocation: true);
       }
     });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || !mounted) return;
+    final cubit = context.read<LocationCubit>();
+    if (!cubit.state.hasPosition) {
+      cubit.ensurePermission(fetchLocation: true);
+    }
   }
 
   @override
@@ -71,15 +88,9 @@ class _HomeNearMeSectionState extends State<HomeNearMeSection> {
                 message: location.errorMessage.isEmpty
                     ? 'Turn on location to see courts closest to you.'
                     : location.errorMessage,
-                actionLabel: location.isDeniedForever ? 'Settings' : 'Enable',
+                actionLabel: location.needsSettings ? 'Settings' : 'Enable',
                 isLoading: location.isLoading,
-                onAction: () {
-                  if (location.isDeniedForever) {
-                    cubit.openSettings();
-                  } else {
-                    cubit.ensurePermission(fetchLocation: true);
-                  }
-                },
+                onAction: cubit.requestAccess,
               )
             else
               _NearbyList(venues: widget.venues, location: location),

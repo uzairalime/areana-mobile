@@ -87,11 +87,6 @@ class UserModel extends Equatable {
   bool get isProfileCompleted =>
       _isProfileCompleted ?? (name.trim().isNotEmpty && phone.trim().isNotEmpty);
 
-  String get languageLabel => switch (languageCode) {
-    'ur' => 'اردو',
-    _ => 'English',
-  };
-
   String get paymentLabel => switch (paymentPreference) {
     'online' => 'Pay online',
     _ => 'Pay at ground',

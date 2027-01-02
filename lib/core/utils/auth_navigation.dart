@@ -1,9 +1,11 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../router/app_router.dart';
 import '../services/locator.dart';
-import '../../features/profile/cubit/profile_repository.dart';
+import '../../features/profile/cubit/profile_cubit.dart';
 
 abstract final class AuthNavigation {
   static String? nextOf(BuildContext context) {
@@ -13,7 +15,7 @@ abstract final class AuthNavigation {
   /// After access_token is stored: refresh profile, then route to
   /// home, booking details, or checkout.
   static void afterAuthSuccess(BuildContext context, {String? next}) {
-    getIt<ProfileRepository>().fetchOverview();
+    unawaited(getIt<ProfileCubit>().load());
     final target = next ?? nextOf(context);
     switch (target) {
       case 'details':
