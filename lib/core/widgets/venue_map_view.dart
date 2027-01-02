@@ -213,10 +213,7 @@ class _VenueMapViewState extends State<VenueMapView> {
         widget.cameraFitNonce != oldWidget.cameraFitNonce ||
         (venuesChanged && _mapped.isNotEmpty);
     if (shouldFit) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        _fitMappedVenues();
-      });
+      _scheduleFit();
     }
   }
 
@@ -325,6 +322,18 @@ class _VenueMapViewState extends State<VenueMapView> {
     _publishViewport();
   }
 
+  void _scheduleFit() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _fitMappedVenues();
+      // Map size can still be settling on the first frame, so fit again.
+      Future<void>.delayed(const Duration(milliseconds: 350), () {
+        if (!mounted) return;
+        _fitMappedVenues();
+      });
+    });
+  }
+
   /// Keep every mapped arena on screen. A midpoint zoom can hide pins
   /// when venues sit far apart, which left Explore looking empty.
   void _fitMappedVenues() {
@@ -352,7 +361,7 @@ class _VenueMapViewState extends State<VenueMapView> {
     _mapController.fitCamera(
       CameraFit.bounds(
         bounds: LatLngBounds(LatLng(south, west), LatLng(north, east)),
-        padding: const EdgeInsets.fromLTRB(48, 120, 48, 140),
+        padding: const EdgeInsets.fromLTRB(72, 160, 88, 180),
         maxZoom: 13,
       ),
     );
@@ -427,7 +436,7 @@ class _VenueMapViewState extends State<VenueMapView> {
             maxZoom: 18,
             onMapReady: () {
               if (_mapped.isNotEmpty && widget.initialCenter == null) {
-                _fitMappedVenues();
+                _scheduleFit();
                 return;
               }
               _visibleBounds = _mapController.camera.visibleBounds;
