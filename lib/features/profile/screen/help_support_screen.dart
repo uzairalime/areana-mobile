@@ -244,6 +244,10 @@ class _TicketDetailPage extends StatelessWidget {
           ),
           14.h,
           _DetailBlock(label: 'Description', value: ticket.description),
+          if ((ticket.adminNote ?? '').trim().isNotEmpty) ...[
+            14.h,
+            _DetailBlock(label: 'Sportivo note', value: ticket.adminNote!.trim()),
+          ],
           if (attachment.isNotEmpty) ...[
             18.h,
             Text(

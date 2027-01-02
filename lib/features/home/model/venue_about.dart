@@ -1,3 +1,4 @@
+import '../../../core/utils/slot_time_format.dart';
 import 'areana_models.dart';
 
 /// Every sport this venue actually offers, without duplicates.
@@ -99,6 +100,19 @@ String venueAboutText({
       ..write('.');
   }
   return buffer.toString();
+}
+
+/// Hours from the loaded courts. Empty until detail arrives.
+String venueHoursLabel(List<AreanaCourt> courts) {
+  if (courts.isEmpty) return '';
+  final open = courts.map((court) => court.openMinutes).reduce(
+    (a, b) => a < b ? a : b,
+  );
+  final close = courts.map((court) => court.closeMinutes).reduce(
+    (a, b) => a > b ? a : b,
+  );
+  if (open == 0 && close == 0) return '';
+  return SlotTimeFormat.range12(open, close);
 }
 
 String _join(List<String> items) {

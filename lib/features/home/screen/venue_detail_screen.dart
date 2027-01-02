@@ -87,7 +87,9 @@ Venue _displayVenue(
       description: route.description,
       rating: route.rating,
       reviewCount: route.reviewCount,
-      openHours: route.openHours,
+      openHours: route.openHours.isNotEmpty
+          ? route.openHours
+          : venueHoursLabel(courts),
       courtsLabel: route.courtsLabel,
       latitude: route.latitude,
       longitude: route.longitude,
@@ -97,53 +99,38 @@ Venue _displayVenue(
       originalPriceFrom: originalPriceFrom,
     );
   }
+  // Card taps pass a short list row. Once detail loads, the live row
+  // is the source of truth so the page does not stay on the short card.
   final fresh = live.toVenue();
-  if (route.name.isEmpty) {
-    return Venue(
-      id: fresh.id,
-      slug: fresh.slug,
-      name: fresh.name,
-      sport: fresh.sport,
-      location: fresh.location,
-      priceFrom: priceFrom,
-      amenities: fresh.amenities,
-      nextSlot: fresh.nextSlot,
-      heroColor: fresh.heroColor,
-      description: fresh.description,
-      rating: fresh.rating,
-      reviewCount: fresh.reviewCount,
-      openHours: fresh.openHours,
-      courtsLabel: fresh.courtsLabel,
-      latitude: fresh.latitude,
-      longitude: fresh.longitude,
-      imageUrls: fresh.imageUrls,
-      videoUrls: fresh.videoUrls,
-      offerBadge: fresh.offerBadge,
-      originalPriceFrom: originalPriceFrom,
-    );
-  }
+  final hours = venueHoursLabel(courts);
   return Venue(
-    id: route.id,
+    id: fresh.id.isNotEmpty ? fresh.id : route.id,
     slug: fresh.slug ?? route.slug,
-    name: route.name,
-    sport: route.sport,
-    location: route.location,
+    name: fresh.name.isNotEmpty ? fresh.name : route.name,
+    sport: fresh.sport.isNotEmpty ? fresh.sport : route.sport,
+    location: fresh.location.isNotEmpty ? fresh.location : route.location,
     priceFrom: priceFrom,
     amenities: fresh.amenities.isNotEmpty ? fresh.amenities : route.amenities,
     nextSlot: route.nextSlot,
     heroColor: route.heroColor,
-    description: route.description,
-    rating: route.rating,
-    reviewCount: route.reviewCount,
-    openHours: route.openHours,
-    courtsLabel: route.courtsLabel,
-    latitude: route.latitude,
-    longitude: route.longitude,
+    description: fresh.description.isNotEmpty
+        ? fresh.description
+        : route.description,
+    rating: fresh.rating > 0 ? fresh.rating : route.rating,
+    reviewCount: fresh.reviewCount > 0 ? fresh.reviewCount : route.reviewCount,
+    openHours: hours.isNotEmpty
+        ? hours
+        : (fresh.openHours.isNotEmpty ? fresh.openHours : route.openHours),
+    courtsLabel: fresh.courtsLabel.isNotEmpty
+        ? fresh.courtsLabel
+        : route.courtsLabel,
+    latitude: fresh.latitude != 0 ? fresh.latitude : route.latitude,
+    longitude: fresh.longitude != 0 ? fresh.longitude : route.longitude,
     imageUrls: fresh.imageUrls.isNotEmpty ? fresh.imageUrls : route.imageUrls,
     videoUrls: fresh.videoUrls.isNotEmpty ? fresh.videoUrls : route.videoUrls,
-    offerBadge: route.offerBadge.isNotEmpty
-        ? route.offerBadge
-        : fresh.offerBadge,
+    offerBadge: fresh.offerBadge.isNotEmpty
+        ? fresh.offerBadge
+        : route.offerBadge,
     originalPriceFrom: originalPriceFrom,
   );
 }

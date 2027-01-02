@@ -21,6 +21,7 @@ class SupportTicket {
     required this.status,
     required this.createdAt,
     this.attachmentUrl,
+    this.adminNote,
   });
 
   final String id;
@@ -29,6 +30,7 @@ class SupportTicket {
   final String status;
   final DateTime createdAt;
   final String? attachmentUrl;
+  final String? adminNote;
 
   String get typeLabel =>
       SupportTicketType.values
@@ -51,6 +53,7 @@ class SupportTicket {
       description: json['description'] as String? ?? '',
       status: json['status'] as String? ?? 'open',
       attachmentUrl: json['attachmentUrl'] as String?,
+      adminNote: json['adminNote'] as String?,
       createdAt:
           DateTime.tryParse(json['createdAt'] as String? ?? '') ??
           DateTime.now(),
