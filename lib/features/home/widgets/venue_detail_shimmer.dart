@@ -113,6 +113,29 @@ class _ReviewBone extends StatelessWidget {
   }
 }
 
+/// Body placeholder while the full venue detail is still loading.
+class VenueDetailBodyShimmer extends StatelessWidget {
+  const VenueDetailBodyShimmer({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: .start,
+      children: [
+        const ShimmerBox(width: 220, height: 28, radius: 8),
+        12.h,
+        const ShimmerBox(width: double.infinity, height: 14, radius: 6),
+        8.h,
+        const ShimmerBox(width: 260, height: 14, radius: 6),
+        18.h,
+        const ShimmerBox(width: double.infinity, height: 190, radius: 16),
+        18.h,
+        const VenueReviewsPreviewShimmer(),
+      ],
+    ).shimmer();
+  }
+}
+
 class RelatedVenuesShimmer extends StatelessWidget {
   const RelatedVenuesShimmer({super.key});
 

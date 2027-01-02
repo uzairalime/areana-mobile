@@ -7,6 +7,7 @@ import '../../../core/consts/app_sizes.dart';
 import '../../../core/utils/pkt_clock.dart';
 import '../../../core/enums/app_loading.dart';
 import '../../../core/extensions/extensions.dart';
+import '../../../core/l10n/app_copy.dart';
 import '../../home/model/areana_models.dart';
 import '../../home/model/venue_about.dart';
 import '../../home/widgets/amenity_chips.dart';
@@ -444,7 +445,7 @@ class PickSlotGrid extends StatelessWidget {
         Row(
           children: [
             Text(
-              'Available slots',
+              AppCopy.availableSlots,
               style: context.textTheme.titleMedium?.copyWith(
                 fontSize: 17,
                 fontWeight: .w800,
@@ -456,6 +457,13 @@ class PickSlotGrid extends StatelessWidget {
             8.w,
             const _LegendDot(color: AppColors.track, label: 'Booked'),
           ],
+        ),
+        6.h,
+        Text(
+          'Tap any free hour to start. Add the hours next to it for a longer booking.',
+          style: context.textTheme.bodySmall?.copyWith(
+            color: AppColors.textSecondary,
+          ),
         ),
         10.h,
         if (state.slots.any((slot) => (slot.offerTitle ?? '').isNotEmpty)) ...[

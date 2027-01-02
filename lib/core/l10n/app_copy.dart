@@ -31,7 +31,22 @@ class AppCopy {
     'رپورٹ بھیج دی گئی۔ سپورٹیوو اور arena مالک اس کا جائزہ لے سکتے ہیں۔',
   );
   static String get languageHint => t(
-    'Choose the language for menus and account screens.',
-    'مینو اور اکاؤنٹ اسکرینز کی زبان منتخب کریں۔',
+    'Choose the language for menus, booking, and account screens.',
+    'مینو، بکنگ اور اکاؤنٹ اسکرینز کی زبان منتخب کریں۔',
   );
+  static String get home => t('Home', 'ہوم');
+  static String get bookings => t('Bookings', 'بکنگز');
+  static String get explore => t('Explore', 'تلاش');
+  static String get chats => t('Chats', 'چیٹس');
+  static String get profile => t('Profile', 'پروفائل');
+  static String get shops => t('Shops', 'دکانیں');
+  static String get promoCode => t('Promo code', 'پرومو کوڈ');
+  static String get scanPromo => t('Scan', 'اسکین');
+  static String get enterPromo => t('Enter promo code', 'پرومو کوڈ لکھیں');
+  static String get apply => t('Apply', 'لاگو کریں');
+  static String get directions => t('Directions', 'راستہ');
+  static String get availableSlots => t('Available slots', 'دستیاب سلاٹس');
+  static String get chooseSlot => t('Choose a slot', 'سلاٹ منتخب کریں');
+  static String get updateBooking => t('Update booking', 'بکنگ اپڈیٹ کریں');
+  static String get continueLabel => t('Continue', 'جاری رکھیں');
 }

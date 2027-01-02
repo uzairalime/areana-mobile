@@ -30,6 +30,10 @@ AppDeepLinkIntent resolveDeepLinkIntent(Uri uri) {
       segments.length >= 2 && segments[1].isNotEmpty
           ? VenueIntent(uri: uri, venueId: segments[1])
           : UnsupportedDeepLinkIntent(uri: uri),
+    'join' =>
+      segments.length >= 2 && segments[1].isNotEmpty
+          ? JoinIntent(uri: uri, shareCode: segments[1])
+          : UnsupportedDeepLinkIntent(uri: uri),
     _ => UnsupportedDeepLinkIntent(uri: uri),
   };
 }

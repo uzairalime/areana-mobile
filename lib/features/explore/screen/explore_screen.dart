@@ -309,6 +309,21 @@ class _LazyMapPageState extends State<_LazyMapPage> {
         if (v.hasCoordinates) v,
     ];
 
+    if (mapped.isEmpty) {
+      return const ColoredBox(
+        color: AppColors.background,
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'No arenas with a map pin yet. Open the list to pick an arena.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
+
     return IgnorePointer(
       ignoring: !widget.active,
       child: TickerMode(

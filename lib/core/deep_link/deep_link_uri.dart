@@ -25,6 +25,7 @@ const kDeepLinkSupportedPaths = [
   '/bookings',
   '/home',
   '/venues',
+  '/join',
 ];
 
 /// Public venue link. The app claims this path; a browser without the

@@ -8,7 +8,9 @@ import '../../../core/extensions/extensions.dart';
 import '../../../core/media_slider/muted_loop_video.dart';
 import '../../../core/services/locator.dart';
 import '../../../core/services/location/location_cubit.dart';
+import '../../../core/l10n/app_copy.dart';
 import '../../../core/utils/app_haptics.dart';
+import '../../../core/utils/map_directions.dart';
 import '../../../core/utils/money_format.dart';
 import '../../../core/widgets/rating_star.dart';
 import '../../profile/cubit/profile_cubit.dart';
@@ -279,6 +281,28 @@ class VenueMapPreviewCard extends StatelessWidget {
                       overflow: .ellipsis,
                       style: context.textTheme.labelLarge?.copyWith(
                         fontWeight: .w800,
+                      ),
+                    ),
+                    6.h,
+                    GestureDetector(
+                      onTap: () {
+                        AppHaptics.selection();
+                        if (venue.hasCoordinates) {
+                          MapDirections.openVenue(venue);
+                        } else {
+                          MapDirections.openQuery(
+                            [venue.name, venue.location]
+                                .where((part) => part.trim().isNotEmpty)
+                                .join(', '),
+                          );
+                        }
+                      },
+                      child: Text(
+                        AppCopy.directions,
+                        style: context.textTheme.labelLarge?.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: .w800,
+                        ),
                       ),
                     ),
                   ],

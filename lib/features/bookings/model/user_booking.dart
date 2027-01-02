@@ -223,11 +223,27 @@ class UserBooking extends Equatable {
     ).add(Duration(minutes: startMinutes));
   }
 
-  /// Review CTA only for completed bookings, one review per booking
-  /// (server enforces it with a 409 on duplicates).
-  bool get canAddReview => status == .completed && !hasReviewed;
+  /// Review after the arena confirms and the slot has ended, or after
+  /// the owner marks the booking complete. One review per booking.
+  bool get canAddReview =>
+      !hasReviewed &&
+      (status == .completed || (status == .confirmed && slotHasEnded));
 
-  bool get isReviewed => status == .completed && hasReviewed;
+  bool get isReviewed =>
+      hasReviewed && (status == .completed || status == .confirmed);
+
+  /// True once the play slot end has passed in local time.
+  bool get slotHasEnded {
+    final end = slotEndMinutes;
+    if (end == null) return occurredAt.isBefore(DateTime.now());
+    final parsed = DateTime.tryParse(calendarDate);
+    if (parsed == null) return occurredAt.isBefore(DateTime.now());
+    return DateTime(
+      parsed.year,
+      parsed.month,
+      parsed.day,
+    ).add(Duration(minutes: end)).isBefore(DateTime.now());
+  }
 
   /// Confirmed / pending can reschedule or cancel.
   /// Pending moves immediately. Confirmed sends a request.

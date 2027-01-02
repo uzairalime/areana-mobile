@@ -135,6 +135,8 @@ class DeepLinkService {
         router.go(AppRoutes.home);
         await Future<void>.delayed(const Duration(milliseconds: 120));
         router.push('${AppRoutes.venueDetail}/$venueId');
+      case JoinIntent():
+        router.go(AppRoutes.bookings);
       case UnsupportedDeepLinkIntent():
         break;
     }

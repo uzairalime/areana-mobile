@@ -102,7 +102,7 @@
     <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
     <string>Sportivo uses your location to show courts near you.</string>
     <key>NSCameraUsageDescription</key>
-    <string>Sportivo needs camera access so you can take a profile photo.</string>
+    <string>Sportivo needs camera access so you can take a profile photo and scan a promo QR.</string>
     <key>NSPhotoLibraryUsageDescription</key>
     <string>Sportivo needs photo library access so you can choose a profile photo.</string>
     <key>NSPhotoLibraryAddUsageDescription</key>

@@ -15,7 +15,7 @@ class ShopListCard extends StatelessWidget {
   final ShopCard shop;
   final VoidCallback onOpen;
 
-  static const double coverSize = 84;
+  static const double coverSize = 96;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +53,14 @@ class ShopListCard extends StatelessWidget {
                       style: context.textTheme.titleSmall?.copyWith(
                         fontWeight: .w800,
                         letterSpacing: -0.2,
+                      ),
+                    ),
+                    6.h,
+                    Text(
+                      'Sports shop',
+                      style: context.textTheme.labelSmall?.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: .w700,
                       ),
                     ),
                     if (shop.city.trim().isNotEmpty) ...[

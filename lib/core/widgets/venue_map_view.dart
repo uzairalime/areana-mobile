@@ -9,6 +9,7 @@ import '../../features/home/model/sport_game.dart';
 import '../../features/home/model/venue.dart';
 import '../config/app_config.dart';
 import '../consts/app_colors.dart';
+import '../l10n/app_copy.dart';
 import '../consts/app_sizes.dart';
 import '../extensions/extensions.dart';
 import '../utils/app_haptics.dart';
@@ -207,7 +208,10 @@ class _VenueMapViewState extends State<VenueMapView> {
       _mappedCache = null;
       _mapped = _resolveMapped();
     }
-    if (widget.cameraFitNonce != oldWidget.cameraFitNonce) {
+    final shouldFit =
+        widget.cameraFitNonce != oldWidget.cameraFitNonce ||
+        (venuesChanged && _mapped.isNotEmpty);
+    if (shouldFit) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         _mapController.move(_fitTarget, _fitZoom);
@@ -387,6 +391,9 @@ class _VenueMapViewState extends State<VenueMapView> {
             minZoom: 4,
             maxZoom: 18,
             onMapReady: () {
+              if (_mapped.isNotEmpty && widget.initialCenter == null) {
+                _mapController.move(_fitTarget, _fitZoom);
+              }
               _visibleBounds = _mapController.camera.visibleBounds;
               _zoom = _mapController.camera.zoom;
               _publishViewport();
@@ -543,7 +550,7 @@ class VenueMapCard extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: AppButton.outlined(
-              label: 'Directions',
+              label: AppCopy.directions,
               icon: Icons.near_me_rounded,
               onPressed: _openDirections,
             ),

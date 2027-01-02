@@ -102,6 +102,14 @@ void main() {
     expect((intent as BookingsIntent).tab, 'past');
   });
 
+  test('join link opens the bookings tab', () {
+    final intent = resolveDeepLinkIntent(
+      Uri.parse('https://stagging.sportivo.pk/join/squad-1'),
+    );
+    expect(intent, isA<JoinIntent>());
+    expect((intent as JoinIntent).shareCode, 'squad-1');
+  });
+
   test('custom scheme venue link opens the same venue', () {
     final intent = resolveDeepLinkIntent(
       Uri.parse('pitchside://venues/venue-20'),

@@ -45,6 +45,9 @@
         <data android:scheme="https" android:host="sportivo.pk" android:pathPrefix="/venues"/>
         <data android:scheme="https" android:host="www.sportivo.pk" android:pathPrefix="/venues"/>
         <data android:scheme="https" android:host="stagging.sportivo.pk" android:pathPrefix="/venues"/>
+        <data android:scheme="https" android:host="sportivo.pk" android:pathPrefix="/join"/>
+        <data android:scheme="https" android:host="www.sportivo.pk" android:pathPrefix="/join"/>
+        <data android:scheme="https" android:host="stagging.sportivo.pk" android:pathPrefix="/join"/>
       </intent-filter>
     </activity>
     <!-- Don't delete the meta-data below.

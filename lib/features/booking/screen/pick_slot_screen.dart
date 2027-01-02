@@ -6,6 +6,7 @@ import '../../../core/consts/app_colors.dart';
 import '../../../core/consts/app_sizes.dart';
 import '../../../core/enums/app_loading.dart';
 import '../../../core/extensions/extensions.dart';
+import '../../../core/l10n/app_copy.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/utils/app_haptics.dart';
 import '../../../core/widgets/app_loading_handler.dart';
@@ -64,7 +65,7 @@ class PickSlotScreen extends StatelessWidget {
           return Column(
             children: [
               BookingStepHeader(
-                title: state.isEditing ? 'Update booking' : 'Choose a slot',
+                title: state.isEditing ? AppCopy.updateBooking : AppCopy.chooseSlot,
                 step: 1,
                 total: state.isEditing ? 2 : 3,
                 stepLabel: state.isEditing ? 'Pick a new time' : null,
@@ -91,7 +92,7 @@ class PickSlotScreen extends StatelessWidget {
                 enabled: state.canContinue,
                 meta: state.canContinue ? state.summaryLine : null,
                 total: state.canContinue ? state.total : null,
-                ctaLabel: 'Continue',
+                ctaLabel: AppCopy.continueLabel,
                 onPressed: () {
                   AppHaptics.medium();
                   context.push(

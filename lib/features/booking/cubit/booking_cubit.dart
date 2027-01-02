@@ -255,7 +255,7 @@ class BookingCubit extends Cubit<BookingState> {
         selectedDate: value,
         slotsStatus: AppLoading.loading,
         slots: const [],
-        slotCount: 1,
+        slotCount: state.isEditing ? state.slotCount : 1,
         clearSlot: true,
       ),
     );
@@ -272,7 +272,7 @@ class BookingCubit extends Cubit<BookingState> {
       selectedStartMinutes: state.selectedStartMinutes,
       slotCount: state.slotCount,
       tappedStart: startMinutes,
-      cap: kMaxBookableSlots,
+      cap: state.isEditing ? 80 : kMaxBookableSlots,
     );
     if (next.startMinutes == state.selectedStartMinutes &&
         next.slotCount == state.slotCount) {

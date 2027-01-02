@@ -201,6 +201,11 @@ class VenueDetailScreen extends StatelessWidget {
                       child: BlocBuilder<VenueDetailCubit, VenueDetailState>(
                         builder: (context, detailState) {
                           final detail = detailState.detail;
+                          if (detail == null &&
+                              (detailState.status.isLoading ||
+                                  detailState.status.isInitial)) {
+                            return const VenueDetailBodyShimmer();
+                          }
                           final live = detail?.venue;
                           final shown = _displayVenue(
                             venue,

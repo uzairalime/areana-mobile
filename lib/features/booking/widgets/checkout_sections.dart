@@ -5,6 +5,8 @@ import '../../../core/consts/app_colors.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/enums/app_loading.dart';
 import '../../../core/extensions/extensions.dart';
+import '../../../core/l10n/app_copy.dart';
+import '../screen/promo_scan_screen.dart';
 import '../../../core/utils/money_format.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/profile_avatar.dart';
@@ -164,7 +166,7 @@ class CheckoutPromoField extends StatelessWidget {
       crossAxisAlignment: .start,
       children: [
         Text(
-          'Promo code',
+          AppCopy.promoCode,
           style: context.textTheme.titleMedium?.copyWith(
             fontSize: 17,
             fontWeight: .w800,
@@ -185,8 +187,8 @@ class CheckoutPromoField extends StatelessWidget {
                   cubit.validatePromo();
                 },
                 style: context.textTheme.titleSmall,
-                decoration: const InputDecoration(
-                  hintText: 'Enter promo code',
+                decoration: InputDecoration(
+                  hintText: AppCopy.enterPromo,
                   isDense: true,
                   contentPadding: .symmetric(horizontal: 14, vertical: 0),
                   prefixIcon: Icon(
@@ -201,8 +203,24 @@ class CheckoutPromoField extends StatelessWidget {
                 ),
               ).expand(),
               8.w,
+              AppButton.outlined(
+                label: AppCopy.scanPromo,
+                minimumSize: const Size(72, 52),
+                onPressed: () async {
+                  final code = await Navigator.of(context).push<String>(
+                    MaterialPageRoute(
+                      builder: (_) => const PromoScanScreen(),
+                    ),
+                  );
+                  if (code == null || code.trim().isEmpty) return;
+                  cubit.promoController.text = code.trim();
+                  cubit.setPromoCode(code.trim());
+                  await cubit.validatePromo();
+                },
+              ),
+              8.w,
               AppButton(
-                label: 'Apply',
+                label: AppCopy.apply,
                 showArrow: false,
                 loading: state.promoStatus.isLoading,
                 minimumSize: const Size(96, 52),
