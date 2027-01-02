@@ -38,6 +38,7 @@ import '../../features/search/cubit/search_client.dart';
 import '../../features/search/cubit/search_cubit.dart';
 import '../../features/search/cubit/search_repository.dart';
 import '../deep_link/deep_link_service.dart';
+import '../l10n/locale_cubit.dart';
 import 'dio_service.dart';
 import 'in_app_review_service.dart';
 import 'location/location_cubit.dart';
@@ -60,6 +61,7 @@ T? maybeGet<T extends Object>() => getIt.isRegistered<T>() ? getIt<T>() : null;
 
 void setupLocator() {
   getIt
+    ..registerLazySingleton<LocaleCubit>(LocaleCubit.new)
     ..registerLazySingleton<SessionStore>(SessionStore.new)
     ..registerLazySingleton<SessionCubit>(
       () => SessionCubit(getIt<SessionStore>()),

@@ -5,6 +5,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'app.dart';
 import 'core/config/app_config.dart';
 import 'core/services/firebase_bootstrap.dart';
+import 'core/l10n/locale_cubit.dart';
 import 'core/services/locator.dart';
 import 'core/services/session_cubit.dart';
 import 'core/utils/android_photo_picker.dart';
@@ -24,6 +25,7 @@ Future<void> main() async {
   );
   setupLocator();
   await bootstrapFirebase();
+  await getIt<LocaleCubit>().restore();
   await getIt<SessionCubit>().restore();
   runApp(_withClarity(const App()));
 }

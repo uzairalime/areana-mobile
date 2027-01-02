@@ -12,6 +12,7 @@ import 'core/services/app_upgrader.dart';
 import 'core/services/clarity_service.dart';
 import 'core/services/crashlytics_service.dart';
 import 'core/services/locator.dart';
+import 'core/l10n/locale_cubit.dart';
 import 'core/services/location/location_cubit.dart';
 import 'core/services/notification/notification_service.dart';
 import 'core/services/notification/push_messaging.dart';
@@ -76,6 +77,7 @@ class _AppState extends State<App> {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
+        BlocProvider.value(value: getIt<LocaleCubit>()),
         BlocProvider.value(value: getIt<SessionCubit>()),
         BlocProvider.value(value: getIt<LocationCubit>()),
         BlocProvider.value(value: getIt<ExploreCubit>()),
@@ -96,16 +98,27 @@ class _AppState extends State<App> {
             getIt<ProfileCubit>().ensureLoaded();
           }
         },
-        child: MaterialApp.router(
-          title: AppStrings.appName,
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.light,
-          routerConfig: _router,
-          builder: (context, child) {
-            return AppUpgradeAlert(
-              upgrader: _upgrader,
-              navigatorKey: _navigatorKey,
-              child: AppUnfocus(child: child ?? const SizedBox.shrink()),
+        child: BlocBuilder<LocaleCubit, Locale>(
+          builder: (context, locale) {
+            return MaterialApp.router(
+              title: AppStrings.appName,
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.light,
+              locale: locale,
+              supportedLocales: const [Locale('en'), Locale('ur')],
+              routerConfig: _router,
+              builder: (context, child) {
+                return Directionality(
+                  textDirection: locale.languageCode == 'ur'
+                      ? TextDirection.rtl
+                      : TextDirection.ltr,
+                  child: AppUpgradeAlert(
+                    upgrader: _upgrader,
+                    navigatorKey: _navigatorKey,
+                    child: AppUnfocus(child: child ?? const SizedBox.shrink()),
+                  ),
+                );
+              },
             );
           },
         ),

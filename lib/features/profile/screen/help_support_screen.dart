@@ -21,27 +21,33 @@ import '../../support/model/support_ticket.dart';
 import '../widgets/profile_subpage_scaffold.dart';
 
 class HelpSupportScreen extends StatelessWidget {
-  const HelpSupportScreen({super.key});
+  const HelpSupportScreen({super.key, this.venueName});
+
+  final String? venueName;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => SupportCubit(getIt<SupportRepository>())..load(),
-      child: const _HelpSupportBody(),
+      child: _HelpSupportBody(venueName: venueName),
     );
   }
 }
 
 class _HelpSupportBody extends StatelessWidget {
-  const _HelpSupportBody();
+  const _HelpSupportBody({this.venueName});
+
+  final String? venueName;
 
   Future<void> _openCreate(BuildContext context) async {
     AppHaptics.selection();
     final cubit = context.read<SupportCubit>();
     final created = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
-        builder: (_) =>
-            BlocProvider.value(value: cubit, child: const _CreateTicketPage()),
+        builder: (_) => BlocProvider.value(
+          value: cubit,
+          child: _CreateTicketPage(venueName: venueName),
+        ),
       ),
     );
     if (created != true || !context.mounted) return;
@@ -300,7 +306,9 @@ class _DetailBlock extends StatelessWidget {
 }
 
 class _CreateTicketPage extends StatefulWidget {
-  const _CreateTicketPage();
+  const _CreateTicketPage({this.venueName});
+
+  final String? venueName;
 
   @override
   State<_CreateTicketPage> createState() => _CreateTicketPageState();
@@ -309,7 +317,18 @@ class _CreateTicketPage extends StatefulWidget {
 class _CreateTicketPageState extends State<_CreateTicketPage> {
   final _formKey = GlobalKey<FormState>();
   final _description = TextEditingController();
-  var _type = SupportTicketType.values.first;
+  late var _type = (widget.venueName ?? '').trim().isEmpty
+      ? SupportTicketType.values.first
+      : SupportTicketType.values.firstWhere((type) => type.value == 'venue');
+
+  @override
+  void initState() {
+    super.initState();
+    final venue = widget.venueName?.trim() ?? '';
+    if (venue.isNotEmpty) {
+      _description.text = 'Arena: $venue\n';
+    }
+  }
   String? _photoPath;
   String? _photoName;
 

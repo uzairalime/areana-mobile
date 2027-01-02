@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/l10n/locale_cubit.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/consts/app_colors.dart';
 import '../../../core/enums/app_loading.dart';
 import '../../../core/extensions/extensions.dart';
+import '../../../core/l10n/app_copy.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/services/in_app_review_service.dart';
 import '../../../core/services/locator.dart';
@@ -142,11 +144,13 @@ class _ProfileHub extends StatelessWidget {
                             padding: const .fromLTRB(20, 22, 20, 110),
                             sliver: SliverList(
                               delegate: SliverChildListDelegate([
-                                _ProfileMenus(
-                                  overview: overview,
-                                  onLogout: () => _logout(context),
-                                  onDeleteAccount: () =>
-                                      _deleteAccount(context),
+                                BlocBuilder<LocaleCubit, Locale>(
+                                  builder: (context, _) => _ProfileMenus(
+                                    overview: overview,
+                                    onLogout: () => _logout(context),
+                                    onDeleteAccount: () =>
+                                        _deleteAccount(context),
+                                  ),
                                 ),
                               ]),
                             ),
@@ -210,30 +214,35 @@ class _ProfileMenus extends StatelessWidget {
           ],
         ),
         22.h,
-        const ProfileSectionTitle('Settings'),
+        ProfileSectionTitle(AppCopy.settings),
         10.h,
         ProfileMenuCard(
           children: [
             ProfileMenuTile(
               icon: Icons.notifications_none_rounded,
-              label: 'Notifications',
+              label: AppCopy.notifications,
               onTap: () => context.push(AppRoutes.notificationSettings),
+            ),
+            ProfileMenuTile(
+              icon: Icons.language_rounded,
+              label: AppCopy.language,
+              onTap: () => context.push(AppRoutes.language),
             ),
           ],
         ),
         22.h,
-        const ProfileSectionTitle('About app'),
+        ProfileSectionTitle(AppCopy.aboutApp),
         10.h,
         ProfileMenuCard(
           children: [
             ProfileMenuTile(
               icon: Icons.gavel_outlined,
-              label: 'Legal and information',
+              label: AppCopy.legal,
               onTap: () => context.push(AppRoutes.legal),
             ),
             ProfileMenuTile(
               icon: Icons.help_outline_rounded,
-              label: 'Help and support',
+              label: AppCopy.helpSupport,
               onTap: () => context.push(AppRoutes.helpSupport),
             ),
           ],
@@ -243,13 +252,13 @@ class _ProfileMenus extends StatelessWidget {
           children: [
             ProfileMenuTile(
               icon: Icons.logout_rounded,
-              label: 'Log out',
+              label: AppCopy.logout,
               destructive: true,
               onTap: onLogout,
             ),
             ProfileMenuTile(
               icon: Icons.delete_outline_rounded,
-              label: 'Delete account',
+              label: AppCopy.deleteAccount,
               destructive: true,
               onTap: onDeleteAccount,
             ),

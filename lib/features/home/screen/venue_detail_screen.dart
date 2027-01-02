@@ -20,6 +20,7 @@ import '../widgets/venue_detail_chrome.dart';
 import '../widgets/venue_detail_sections.dart';
 import '../widgets/venue_detail_shimmer.dart';
 import '../widgets/venue_faq_section.dart';
+import '../widgets/venue_report_sheet.dart';
 import '../widgets/venue_rating_line.dart';
 
 /// A shared link opens with only an id. Once the detail loads, use it.
@@ -303,6 +304,11 @@ class VenueDetailScreen extends StatelessWidget {
                               ],
                               AppSizes.spaceLg.h,
                               const RefundPolicySection(),
+                              AppSizes.spaceLg.h,
+                              VenueArenaHelpRow(
+                                venueId: venue.id,
+                                venueName: shown.name,
+                              ),
                               if (faqs.isNotEmpty) ...[
                                 AppSizes.spaceLg.h,
                                 VenueFaqSection(faqs: faqs),

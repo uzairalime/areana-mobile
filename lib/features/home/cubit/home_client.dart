@@ -354,6 +354,39 @@ class HomeClient {
     }
   }
 
+  Future<ApiResult<String?>> myVenueReport(String venueId) async {
+    try {
+      final response = await _dio.get<dynamic>(ApiEndpoints.venueReportMe(venueId));
+      final data = response.data;
+      if (data == null) return const ApiSuccess(null);
+      if (data is Map && data['status'] is String) {
+        return ApiSuccess(data['status'] as String, statusCode: response.statusCode);
+      }
+      return const ApiSuccess(null);
+    } on DioException catch (error) {
+      return ApiError.fromDio(error);
+    }
+  }
+
+  Future<ApiResult<void>> reportVenue({
+    required String venueId,
+    required String category,
+    String? details,
+  }) async {
+    try {
+      await _dio.post<dynamic>(
+        ApiEndpoints.venueReport(venueId),
+        data: {
+          'category': category,
+          if (details != null && details.isNotEmpty) 'details': details,
+        },
+      );
+      return const ApiSuccess(null);
+    } on DioException catch (error) {
+      return ApiError.fromDio(error);
+    }
+  }
+
   /// Fire-and-forget analytics beacon, same as user-web tracking.ts.
   /// Failures are swallowed: analytics must never break browsing.
   Future<void> postVenueEvent({

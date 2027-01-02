@@ -267,24 +267,12 @@ class BookingCubit extends Cubit<BookingState> {
     final slot = state.slots.where((s) => s.startMinutes == startMinutes);
     if (slot.isEmpty || !slot.first.available) return;
 
-    if (state.isEditing) {
-      if (startMinutes == state.selectedStartMinutes) return;
-      final consecutive = consecutiveAvailableSlots(
-        state.slots,
-        startMinutes,
-        cap: 80,
-      );
-      if (consecutive < state.slotCount) return;
-      AppHaptics.selection();
-      emit(_withoutPromo(state.copyWith(selectedStartMinutes: startMinutes)));
-      return;
-    }
-
     final next = toggleSlotSelection(
       slots: state.slots,
       selectedStartMinutes: state.selectedStartMinutes,
       slotCount: state.slotCount,
       tappedStart: startMinutes,
+      cap: kMaxBookableSlots,
     );
     if (next.startMinutes == state.selectedStartMinutes &&
         next.slotCount == state.slotCount) {

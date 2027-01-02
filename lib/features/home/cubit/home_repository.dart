@@ -127,6 +127,19 @@ class HomeRepository {
     indoor: indoor,
   );
 
+  Future<ApiResult<String?>> myVenueReport(String venueId) =>
+      _client.myVenueReport(venueId);
+
+  Future<ApiResult<void>> reportVenue({
+    required String venueId,
+    required String category,
+    String? details,
+  }) => _client.reportVenue(
+    venueId: venueId,
+    category: category,
+    details: details,
+  );
+
   Future<void> postVenueEvent({
     required String venueId,
     required String type,

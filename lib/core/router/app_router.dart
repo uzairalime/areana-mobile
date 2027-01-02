@@ -37,6 +37,7 @@ import '../../features/profile/screen/account_controls_screen.dart';
 import '../../features/profile/screen/account_screen.dart';
 import '../../features/profile/screen/edit_profile_screen.dart';
 import '../../features/profile/screen/help_support_screen.dart';
+import '../../features/profile/screen/language_screen.dart';
 import '../../features/profile/screen/legal_screen.dart';
 import '../../features/profile/screen/my_reviews_screen.dart';
 import '../../features/profile/screen/notification_settings_screen.dart';
@@ -77,6 +78,7 @@ abstract final class AppRoutes {
   static const editProfile = '/account/edit';
   static const accountControls = '/account/controls';
   static const notificationSettings = '/account/notifications';
+  static const language = '/account/language';
   static const paymentPreference = '/account/payment';
   static const savedVenues = '/account/saved-venues';
   static const myReviews = '/account/reviews';
@@ -181,6 +183,11 @@ GoRouter createAppRouter({GlobalKey<NavigatorState>? navigatorKey}) {
         ),
       ),
       GoRoute(
+        path: AppRoutes.language,
+        pageBuilder: (context, state) =>
+            _appPage(state, const ProfileScope(child: LanguageScreen())),
+      ),
+      GoRoute(
         path: AppRoutes.paymentPreference,
         pageBuilder: (context, state) => _appPage(
           state,
@@ -199,8 +206,14 @@ GoRouter createAppRouter({GlobalKey<NavigatorState>? navigatorKey}) {
       ),
       GoRoute(
         path: AppRoutes.helpSupport,
-        pageBuilder: (context, state) =>
-            _appPage(state, const ProfileScope(child: HelpSupportScreen())),
+        pageBuilder: (context, state) => _appPage(
+          state,
+          ProfileScope(
+            child: HelpSupportScreen(
+              venueName: state.uri.queryParameters['venue'],
+            ),
+          ),
+        ),
       ),
       GoRoute(
         path: AppRoutes.legal,
