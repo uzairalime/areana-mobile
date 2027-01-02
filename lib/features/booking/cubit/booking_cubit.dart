@@ -22,8 +22,8 @@ import '../model/booking_contact.dart';
 import 'booking_repository.dart';
 import 'booking_state.dart';
 
-/// Court-first booking, like user-web: pick a court, a date, a slot
-/// (plus consecutive slots via slotCount), save name and mobile,
+/// Court-first booking, like user-web: pick a court, a date, and one
+/// or more consecutive slots, save name and mobile,
 /// review, then confirm pay-at-venue. The server is the final guard:
 /// a clash or a changed price surfaces as its 400/409 message, never
 /// a local guess.
@@ -263,34 +263,43 @@ class BookingCubit extends Cubit<BookingState> {
   }
 
   void selectSlot(int startMinutes) {
-    if (state.confirmStatus.isLoading ||
-        startMinutes == state.selectedStartMinutes) {
-      return;
-    }
+    if (state.confirmStatus.isLoading) return;
     final slot = state.slots.where((s) => s.startMinutes == startMinutes);
     if (slot.isEmpty || !slot.first.available) return;
+
+    if (state.isEditing) {
+      if (startMinutes == state.selectedStartMinutes) return;
+      final consecutive = consecutiveAvailableSlots(
+        state.slots,
+        startMinutes,
+        cap: 80,
+      );
+      if (consecutive < state.slotCount) return;
+      AppHaptics.selection();
+      emit(_withoutPromo(state.copyWith(selectedStartMinutes: startMinutes)));
+      return;
+    }
+
+    final next = toggleSlotSelection(
+      slots: state.slots,
+      selectedStartMinutes: state.selectedStartMinutes,
+      slotCount: state.slotCount,
+      tappedStart: startMinutes,
+    );
+    if (next.startMinutes == state.selectedStartMinutes &&
+        next.slotCount == state.slotCount) {
+      return;
+    }
     AppHaptics.selection();
     emit(
       _withoutPromo(
         state.copyWith(
-          selectedStartMinutes: startMinutes,
-          slotCount: state.isEditing ? state.slotCount : 1,
+          selectedStartMinutes: next.startMinutes,
+          slotCount: next.startMinutes == null ? 1 : next.slotCount,
+          clearSlot: next.startMinutes == null,
         ),
       ),
     );
-  }
-
-  void selectSlotCount(int count) {
-    if (state.isEditing ||
-        state.confirmStatus.isLoading ||
-        count < 1 ||
-        count == state.slotCount ||
-        state.selectedStartMinutes == null ||
-        count > state.maxConsecutiveSlots) {
-      return;
-    }
-    AppHaptics.selection();
-    emit(_withoutPromo(state.copyWith(slotCount: count)));
   }
 
   void selectPayMethod(PayMethod method) {

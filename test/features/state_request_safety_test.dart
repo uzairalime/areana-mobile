@@ -293,7 +293,9 @@ void main() {
       });
       await validation;
       expect(cubit.state.promo, isNull);
-      expect(cubit.state.total, 3000);
+      expect(cubit.state.selectedStartMinutes, 600);
+      expect(cubit.state.slotCount, 2);
+      expect(cubit.state.total, 6000);
       expect(cubit.state.promoStatus, AppLoading.initial);
     },
   );
@@ -309,7 +311,7 @@ void main() {
       addTearDown(cubit.close);
       await _startBooking(api, cubit);
       cubit.selectSlot(600);
-      cubit.selectSlotCount(2);
+      cubit.selectSlot(660);
       final confirmation = cubit.confirmBooking();
       final request = await api.take('bookings');
       expect(await cubit.confirmBooking(), isFalse);
@@ -317,6 +319,7 @@ void main() {
       expect(request.options.data, containsPair('slotCount', 2));
       cubit.selectSlot(660);
       expect(cubit.state.selectedStartMinutes, 600);
+      expect(cubit.state.slotCount, 2);
       request.respond({
         'id': 'booking',
         'courtId': 'one',
@@ -355,6 +358,38 @@ void main() {
     expect(cubit.state.slotsStatus, AppLoading.success);
     expect(cubit.state.slots.first.startMinutes, 720);
   });
+
+  test(
+    'tapping slots selects consecutive hours and tapping again unselects',
+    () async {
+      final api = _Api();
+      final cubit = BookingCubit(
+        BookingRepository(BookingClient(api.dio)),
+        _Notifications(),
+      );
+      addTearDown(cubit.close);
+      await _startBooking(api, cubit);
+
+      cubit.selectSlot(600);
+      expect(cubit.state.selectedStartMinutes, 600);
+      expect(cubit.state.slotCount, 1);
+
+      cubit.selectSlot(660);
+      expect(cubit.state.selectedStartMinutes, 600);
+      expect(cubit.state.slotCount, 2);
+      expect(cubit.state.isSlotInSelection(600), isTrue);
+      expect(cubit.state.isSlotInSelection(660), isTrue);
+
+      cubit.selectSlot(660);
+      expect(cubit.state.selectedStartMinutes, 600);
+      expect(cubit.state.slotCount, 1);
+      expect(cubit.state.isSlotInSelection(660), isFalse);
+
+      cubit.selectSlot(600);
+      expect(cubit.state.selectedStartMinutes, isNull);
+      expect(cubit.state.canContinue, isFalse);
+    },
+  );
 
   test('clearing search invalidates in-flight results immediately', () async {
     final api = _Api();

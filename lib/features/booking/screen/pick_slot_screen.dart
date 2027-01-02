@@ -16,7 +16,7 @@ import '../widgets/booking_sticky_bar.dart';
 import '../widgets/pick_slot_sections.dart';
 import '../widgets/pick_slot_shimmer.dart';
 
-/// Court-first slot picker: court, date, available slots, then details.
+/// Court-first slot picker: court, date, consecutive slots, then details.
 /// Date/court changes shimmer only the slot grid.
 class PickSlotScreen extends StatelessWidget {
   const PickSlotScreen({super.key});

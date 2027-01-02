@@ -62,6 +62,91 @@ int consecutiveAvailableSlots(
   return n;
 }
 
+/// Next start + count after tapping [tappedStart] on the slot grid.
+/// Selected hours stay consecutive so `POST bookings` can send one
+/// start and a slot count. Tapping a selected hour removes it.
+class SlotPick extends Equatable {
+  const SlotPick({this.startMinutes, this.slotCount = 1});
+
+  final int? startMinutes;
+  final int slotCount;
+
+  @override
+  List<Object?> get props => [startMinutes, slotCount];
+}
+
+AvailabilitySlot? _slotStarting(List<AvailabilitySlot> slots, int start) {
+  for (final slot in slots) {
+    if (slot.startMinutes == start) return slot;
+  }
+  return null;
+}
+
+SlotPick toggleSlotSelection({
+  required List<AvailabilitySlot> slots,
+  required int? selectedStartMinutes,
+  required int slotCount,
+  required int tappedStart,
+  int cap = kMaxBookableSlots,
+}) {
+  final tapped = _slotStarting(slots, tappedStart);
+  if (tapped == null || !tapped.available) {
+    return SlotPick(startMinutes: selectedStartMinutes, slotCount: slotCount);
+  }
+
+  final start = selectedStartMinutes;
+  if (start == null || slotCount < 1) {
+    return SlotPick(startMinutes: tappedStart, slotCount: 1);
+  }
+
+  final selected = <AvailabilitySlot>[];
+  var cursor = start;
+  for (var i = 0; i < slotCount; i++) {
+    final slot = _slotStarting(slots, cursor);
+    if (slot == null) break;
+    selected.add(slot);
+    cursor = slot.endMinutes;
+  }
+  if (selected.isEmpty) {
+    return SlotPick(startMinutes: tappedStart, slotCount: 1);
+  }
+
+  final selectedIndex = selected.indexWhere(
+    (slot) => slot.startMinutes == tappedStart,
+  );
+  if (selectedIndex >= 0) {
+    if (selected.length == 1) return const SlotPick();
+    if (selectedIndex == 0) {
+      return SlotPick(
+        startMinutes: selected[1].startMinutes,
+        slotCount: selected.length - 1,
+      );
+    }
+    if (selectedIndex == selected.length - 1) {
+      return SlotPick(startMinutes: start, slotCount: selected.length - 1);
+    }
+    return SlotPick(startMinutes: start, slotCount: selectedIndex);
+  }
+
+  final first = selected.first;
+  final last = selected.last;
+  final growBefore = tapped.endMinutes == first.startMinutes;
+  final growAfter = tapped.startMinutes == last.endMinutes;
+  if (growBefore || growAfter) {
+    if (selected.length >= cap) {
+      return SlotPick(startMinutes: start, slotCount: selected.length);
+    }
+    if (growBefore) {
+      return SlotPick(
+        startMinutes: tapped.startMinutes,
+        slotCount: selected.length + 1,
+      );
+    }
+    return SlotPick(startMinutes: start, slotCount: selected.length + 1);
+  }
+  return SlotPick(startMinutes: tappedStart, slotCount: 1);
+}
+
 int bookingWindowDays(int? maxAdvanceDays) {
   final days = maxAdvanceDays ?? 14;
   if (days < 1) return 1;
@@ -205,21 +290,6 @@ class BookingState extends Equatable {
       if (slot.startMinutes == selectedStartMinutes) return slot;
     }
     return null;
-  }
-
-  /// How many consecutive available slots start at [start]. New
-  /// bookings stop at [kMaxBookableSlots]; edits keep the booked length.
-  int consecutiveFrom(int start) => consecutiveAvailableSlots(
-    slots,
-    start,
-    cap: isEditing ? 80 : kMaxBookableSlots,
-  );
-
-  int get maxConsecutiveSlots {
-    final start = selectedStartMinutes;
-    if (start == null) return 1;
-    final n = consecutiveFrom(start);
-    return n < 1 ? 1 : n;
   }
 
   bool isSlotInSelection(int startMinutes) {

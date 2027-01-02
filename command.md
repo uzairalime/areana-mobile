@@ -71,7 +71,7 @@ flutter analyze
 Then a full rebuild — not hot restart — before testing, especially
 after a config change.
 
-Booking is three steps: `/booking/slot` (court, date, time),
+Booking is three steps: `/booking/slot` (court, date, consecutive times),
 `/booking/details` (name and mobile), then `/booking/checkout`
 (review and confirm). Guests log in with `?next=details`. Reschedule
 skips the details step. The date strip and Custom calendar include

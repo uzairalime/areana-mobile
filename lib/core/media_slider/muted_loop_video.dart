@@ -77,8 +77,13 @@ class _ActiveSlideVideoState extends State<ActiveSlideVideo> {
   var _ready = false;
   var _failed = false;
   var _awaitingFrame = false;
+  var _skippingLeadIn = false;
   var _opening = false;
   var _generation = 0;
+
+  /// Venue clips often start on a black frame. Skip it so the hero never
+  /// flashes black after the shimmer.
+  static const _leadIn = Duration(milliseconds: 80);
 
   @override
   void initState() {
@@ -147,6 +152,9 @@ class _ActiveSlideVideoState extends State<ActiveSlideVideo> {
       }
       await controller.setLooping(true);
       await controller.setVolume(widget.muted ? 0 : 1);
+      if (controller.value.duration > const Duration(milliseconds: 200)) {
+        await controller.seekTo(_leadIn);
+      }
       await controller.play();
       if (!_stillOpening(generation) || _controller != controller) {
         await _dropController(controller);
@@ -181,14 +189,32 @@ class _ActiveSlideVideoState extends State<ActiveSlideVideo> {
 
   void _onTick() {
     final controller = _controller;
-    if (controller == null || _ready || !mounted) return;
+    if (controller == null || !mounted) return;
     final value = controller.value;
     if (value.hasError) {
       unawaited(_fail());
       return;
     }
+    if (_ready &&
+        !_skippingLeadIn &&
+        value.isPlaying &&
+        value.duration > const Duration(milliseconds: 200) &&
+        value.position < const Duration(milliseconds: 30)) {
+      _skippingLeadIn = true;
+      unawaited(
+        controller.seekTo(_leadIn).whenComplete(() {
+          _skippingLeadIn = false;
+        }),
+      );
+      return;
+    }
+    if (_ready) return;
     if (!_initialized || !value.isInitialized || !value.isPlaying) return;
     if (value.size.width <= 0 || value.size.height <= 0) return;
+    if (value.duration > const Duration(milliseconds: 200) &&
+        value.position < const Duration(milliseconds: 40)) {
+      return;
+    }
     if (_awaitingFrame) return;
     _awaitingFrame = true;
     // Keep the shimmer up until a frame can paint. Opacity 0 lets the
@@ -206,6 +232,7 @@ class _ActiveSlideVideoState extends State<ActiveSlideVideo> {
       _initialized = false;
       _ready = false;
       _awaitingFrame = false;
+      _skippingLeadIn = false;
     }
     await controller.dispose();
     if (mounted) setState(() {});
@@ -225,6 +252,7 @@ class _ActiveSlideVideoState extends State<ActiveSlideVideo> {
     _ready = false;
     _failed = false;
     _awaitingFrame = false;
+    _skippingLeadIn = false;
     if (controller != null) {
       controller.removeListener(_onTick);
       await controller.dispose();
