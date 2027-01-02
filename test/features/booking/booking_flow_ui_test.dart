@@ -4,6 +4,8 @@ import 'package:arana360/features/booking/cubit/booking_state.dart';
 import 'package:arana360/features/booking/model/booking_contact.dart';
 import 'package:arana360/features/booking/model/booking_profile_gate.dart';
 import 'package:arana360/core/consts/app_sizes.dart';
+import 'package:arana360/core/widgets/app_card.dart';
+import 'package:arana360/features/booking/widgets/booking_details_form.dart';
 import 'package:arana360/features/booking/widgets/booking_step_header.dart';
 import 'package:arana360/features/booking/widgets/booking_sticky_bar.dart';
 import 'package:arana360/features/booking/widgets/booking_summary_card.dart';
@@ -147,6 +149,61 @@ void main() {
     expect(decoration.color!.a, 1);
     expect(find.text('Review and confirm'), findsOneWidget);
     expect(find.text('Step 3 of 3'), findsOneWidget);
+  });
+
+  testWidgets('pick-slot step header matches the other booking steps', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: BookingStepHeader(
+            title: 'Choose a slot',
+            step: 1,
+            onBack: () {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Choose a slot'), findsOneWidget);
+    expect(find.text('Step 1 of 3'), findsOneWidget);
+  });
+
+  testWidgets('details sheet fills the step with recap and contact together', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            height: 520,
+            width: 360,
+            child: BookingDetailsSheet(
+              isGuest: true,
+              state: BookingState(
+                venue: const Venue(
+                  id: 'venue-1',
+                  name: 'Arena One',
+                  sport: 'Cricket',
+                  location: 'Lahore',
+                  priceFrom: 2500,
+                  amenities: [],
+                  nextSlot: '',
+                  heroColor: AppColors.primary,
+                ),
+                courts: [_court()],
+                selectedCourtId: 'court-1',
+                selectedDate: '2026-12-29',
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Arena One'), findsOneWidget);
+    expect(find.text('Booking as a guest'), findsOneWidget);
+    expect(find.text('Your details'), findsNothing);
+    expect(tester.getSize(find.byType(AppCard)).height, 520);
   });
 
   testWidgets('review your details shows name and phone without field labels', (

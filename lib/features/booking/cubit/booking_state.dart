@@ -41,8 +41,8 @@ String bookingDateLabel(String? value) {
 /// Venue `maxAdvanceDays`, clamped the same way as the player web.
 const int kBookingWindowCap = 30;
 
-/// New bookings can take this many consecutive slots, matching user-web.
-const int kMaxBookableSlots = 4;
+/// New bookings can take this many consecutive slots.
+const int kMaxBookableSlots = 24;
 
 /// How many consecutive available slots start at [start], stopping at
 /// a booked slot, a gap, or [cap].
@@ -75,11 +75,8 @@ class SlotPick extends Equatable {
   List<Object?> get props => [startMinutes, slotCount];
 }
 
-AvailabilitySlot? _slotStarting(List<AvailabilitySlot> slots, int start) {
-  for (final slot in slots) {
-    if (slot.startMinutes == start) return slot;
-  }
-  return null;
+Map<int, AvailabilitySlot> _slotsByStart(List<AvailabilitySlot> slots) {
+  return {for (final slot in slots) slot.startMinutes: slot};
 }
 
 SlotPick toggleSlotSelection({
@@ -89,7 +86,8 @@ SlotPick toggleSlotSelection({
   required int tappedStart,
   int cap = kMaxBookableSlots,
 }) {
-  final tapped = _slotStarting(slots, tappedStart);
+  final byStart = _slotsByStart(slots);
+  final tapped = byStart[tappedStart];
   if (tapped == null || !tapped.available) {
     return SlotPick(startMinutes: selectedStartMinutes, slotCount: slotCount);
   }
@@ -102,7 +100,7 @@ SlotPick toggleSlotSelection({
   final selected = <AvailabilitySlot>[];
   var cursor = start;
   for (var i = 0; i < slotCount; i++) {
-    final slot = _slotStarting(slots, cursor);
+    final slot = byStart[cursor];
     if (slot == null) break;
     selected.add(slot);
     cursor = slot.endMinutes;
@@ -330,7 +328,8 @@ class BookingState extends Equatable {
       selectedCourt != null &&
       selectedDate != null &&
       selectedStartMinutes != null &&
-      selectedSlotsAvailable;
+      selectedSlotsAvailable &&
+      (isEditing || slotCount <= kMaxBookableSlots);
 
   int get grossTotal => selectedSlots.fold(0, (sum, slot) => sum + slot.price);
 

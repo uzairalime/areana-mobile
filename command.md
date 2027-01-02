@@ -74,8 +74,11 @@ after a config change.
 
 Booking is three steps: `/booking/slot` (court, date, consecutive times),
 `/booking/details` (name and mobile), then `/booking/checkout`
-(review and confirm). Guests log in with `?next=details`. Reschedule
-skips the details step. The date strip and Custom calendar include
+(review and confirm). Each step uses the same compact header with
+back, title, and progress. Details keeps the slot recap and contact
+fields in one sheet that fills the step. A new booking can take up
+to 24 consecutive slots. Guests log in with `?next=details`.
+Reschedule skips the details step. The date strip and Custom calendar include
 today through the venue `maxAdvanceDays` day, so a 14-day venue still
 opens the date 14 days ahead. Arena detail shows Location, then
 Recommended venues, then Refund policy, then Questions & answers

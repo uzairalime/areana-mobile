@@ -3,195 +3,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/consts/app_colors.dart';
 import '../../../core/utils/money_format.dart';
-import '../../../core/consts/app_icons.dart';
 import '../../../core/consts/app_sizes.dart';
 import '../../../core/utils/pkt_clock.dart';
-import '../../../core/utils/venue_share.dart';
 import '../../../core/enums/app_loading.dart';
 import '../../../core/extensions/extensions.dart';
-import '../../../core/media_slider/custom_image_carousel.dart';
-import '../../../core/utils/app_haptics.dart';
 import '../../home/model/areana_models.dart';
-import '../../home/model/venue.dart';
 import '../../home/model/venue_about.dart';
 import '../../home/widgets/amenity_chips.dart';
 import '../../home/widgets/venue_court_card.dart';
 import '../../home/widgets/venue_detail_shimmer.dart';
-import '../../profile/cubit/profile_cubit.dart';
-import '../../profile/cubit/profile_state.dart';
-import '../../profile/venue_favorite.dart';
 import '../cubit/booking_cubit.dart';
 import 'bookable_date_picker.dart';
 import '../cubit/booking_state.dart';
-import 'court_hero_canvas.dart';
 
 /// Pick-slot sections, extracted from the screen so the screen file
 /// stays under 500 lines. Courts, sports, and the date window come
 /// from one venue detail. Slots come only from
 /// `GET /courts/:id/availability`.
-/// Same photo height and chrome as the venue detail carousel.
-class PickSlotHeroHeader extends StatefulWidget {
-  const PickSlotHeroHeader({
-    super.key,
-    required this.venue,
-    required this.onBack,
-  });
-
-  final Venue venue;
-  final VoidCallback onBack;
-
-  @override
-  State<PickSlotHeroHeader> createState() => _PickSlotHeroHeaderState();
-}
-
-class _PickSlotHeroHeaderState extends State<PickSlotHeroHeader> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      context.read<ProfileCubit>().ensureSavedVenueIds();
-    });
-  }
-
-  Future<void> _share() {
-    final venue = widget.venue;
-    return shareVenue(
-      context,
-      name: venue.name,
-      location: venue.location,
-      venueId: venue.id,
-      slug: venue.slug,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final venue = widget.venue;
-    final location = venue.location.trim();
-    final mediaHeight = venueCarouselHeight(context);
-    return CustomImageCarousel(
-      urls: venue.imageUrls,
-      videoUrls: venue.videoUrls,
-      height: mediaHeight,
-      showActions: true,
-      heroTagPrefix: 'venue-${venue.id}',
-      onBack: widget.onBack,
-      topRight: BlocBuilder<ProfileCubit, ProfileState>(
-        buildWhen: (previous, current) =>
-            previous.isVenueSaved(venue.id) != current.isVenueSaved(venue.id) ||
-            previous.isFavoriteBusy(venue.id) !=
-                current.isFavoriteBusy(venue.id),
-        builder: (context, profile) {
-          final saved = profile.isVenueSaved(venue.id);
-          final busy = profile.isFavoriteBusy(venue.id);
-          return Row(
-            mainAxisSize: .min,
-            children: [
-              _HeroIconButton(
-                icon: saved
-                    ? Icons.favorite_rounded
-                    : Icons.favorite_border_rounded,
-                color: saved ? AppColors.error : Colors.white,
-                tooltip: saved ? 'Saved' : 'Save',
-                onTap: busy
-                    ? null
-                    : () => onVenueFavoriteTap(context, venue.id),
-              ),
-              8.w,
-              _HeroIconButton(
-                icon: AppIcons.share,
-                tooltip: 'Share',
-                onTap: _share,
-              ),
-            ],
-          );
-        },
-      ),
-      bottomLeft: location.isEmpty ? null : _ImageLocation(label: location),
-      fallback: CourtHeroCanvas(
-        color: venue.heroColor,
-        height: mediaHeight,
-        showGradient: false,
-      ),
-    );
-  }
-}
-
-class _HeroIconButton extends StatelessWidget {
-  const _HeroIconButton({
-    required this.icon,
-    required this.tooltip,
-    this.onTap,
-    this.color = Colors.white,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback? onTap;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child:
-          DecoratedBox(
-            decoration: const BoxDecoration(
-              color: Colors.black45,
-              shape: .circle,
-            ),
-            child: Padding(
-              padding: const .all(10),
-              child: Icon(icon, color: color, size: 20),
-            ),
-          ).onTap(
-            onTap == null
-                ? null
-                : () {
-                    AppHaptics.selection();
-                    onTap!();
-                  },
-          ),
-    );
-  }
-}
-
-class _ImageLocation extends StatelessWidget {
-  const _ImageLocation({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Colors.black45,
-        borderRadius: BorderRadius.circular(AppSizes.radiusPill),
-      ),
-      child: Row(
-        mainAxisSize: .min,
-        children: [
-          const Icon(Icons.location_on_rounded, size: 14, color: Colors.white),
-          4.w,
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: .ellipsis,
-              style: context.textTheme.labelMedium?.copyWith(
-                color: Colors.white,
-                fontWeight: .w700,
-                fontSize: 12,
-              ),
-            ),
-          ),
-        ],
-      ).paddingSymmetric(horizontal: 10, vertical: 6),
-    );
-  }
-}
-
 class PickSlotVenueIntro extends StatelessWidget {
   const PickSlotVenueIntro({super.key, required this.state});
 
@@ -204,16 +32,14 @@ class PickSlotVenueIntro extends StatelessWidget {
     return Column(
       crossAxisAlignment: .start,
       children: [
-        if (sports.isNotEmpty) ...[SportTypeChips(sports: sports), 12.h],
         Text(
           venue.name,
-          style: context.textTheme.headlineMedium?.copyWith(
-            fontSize: 26,
+          style: context.textTheme.titleMedium?.copyWith(
+            fontSize: 17,
             fontWeight: .w800,
-            height: 1.15,
-            letterSpacing: -0.5,
           ),
         ),
+        if (sports.isNotEmpty) ...[10.h, SportTypeChips(sports: sports)],
       ],
     );
   }

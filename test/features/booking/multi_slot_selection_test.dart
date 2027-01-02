@@ -21,9 +21,9 @@ AreanaCourt _court() => const AreanaCourt(
 );
 
 void main() {
-  test('consecutive slots stop at a booked hour, a gap, or four slots', () {
-    final open = [_slot(600), _slot(660), _slot(720), _slot(780), _slot(840)];
-    expect(consecutiveAvailableSlots(open, 600), 4);
+  test('consecutive slots stop at a booked hour, a gap, or 24 slots', () {
+    final open = [for (var i = 0; i < 25; i++) _slot(600 + i * 60)];
+    expect(consecutiveAvailableSlots(open, 600), 24);
 
     final blocked = [_slot(600), _slot(660), _slot(720, available: false)];
     expect(consecutiveAvailableSlots(blocked, 600), 2);
@@ -121,30 +121,64 @@ void main() {
     },
   );
 
-  test('a gap starts a new pick and a fifth hour stays unselected', () {
+  test('a fifth hour can join the range and a 25th hour stays unselected', () {
     final slots = [
-      _slot(600),
-      _slot(660),
-      _slot(720),
-      _slot(780),
-      _slot(840),
-      _slot(960),
+      for (var i = 0; i < 25; i++) _slot(600 + i * 60),
+      _slot(600 + 26 * 60),
     ];
-    final capped = toggleSlotSelection(
+    final fifth = toggleSlotSelection(
       slots: slots,
       selectedStartMinutes: 600,
       slotCount: 4,
       tappedStart: 840,
     );
-    expect(capped, const SlotPick(startMinutes: 600, slotCount: 4));
+    expect(fifth, const SlotPick(startMinutes: 600, slotCount: 5));
+
+    final capped = toggleSlotSelection(
+      slots: slots,
+      selectedStartMinutes: 600,
+      slotCount: 24,
+      tappedStart: 600 + 24 * 60,
+    );
+    expect(capped, const SlotPick(startMinutes: 600, slotCount: 24));
 
     final jumped = toggleSlotSelection(
       slots: slots,
       selectedStartMinutes: 600,
       slotCount: 2,
-      tappedStart: 960,
+      tappedStart: 600 + 26 * 60,
     );
-    expect(jumped, const SlotPick(startMinutes: 960, slotCount: 1));
+    expect(jumped, const SlotPick(startMinutes: 600 + 26 * 60, slotCount: 1));
+  });
+
+  test('a five-slot pick totals every selected hour', () {
+    final slots = [
+      for (var i = 0; i < 5; i++) _slot(600 + i * 60, price: 1000),
+    ];
+    final state = BookingState(
+      courts: [_court()],
+      selectedCourtId: 'court-1',
+      selectedDate: '2026-12-29',
+      selectedStartMinutes: 600,
+      slotCount: 5,
+      slots: slots,
+    );
+    expect(state.isSlotInSelection(840), isTrue);
+    expect(state.canContinue, isTrue);
+    expect(state.total, 5000);
+  });
+
+  test('a new booking cannot continue past 24 slots', () {
+    final slots = [for (var i = 0; i < 25; i++) _slot(600 + i * 60)];
+    final state = BookingState(
+      courts: [_court()],
+      selectedCourtId: 'court-1',
+      selectedDate: '2026-12-29',
+      selectedStartMinutes: 600,
+      slotCount: 25,
+      slots: slots,
+    );
+    expect(state.canContinue, isFalse);
   });
 
   test('unselecting a middle hour keeps the earlier consecutive hours', () {

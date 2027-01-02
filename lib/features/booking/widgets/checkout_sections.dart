@@ -20,45 +20,52 @@ class CheckoutGuestCallout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      child: Row(
-        crossAxisAlignment: .start,
-        children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: AppColors.background,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const SizedBox(
-              width: 40,
-              height: 40,
-              child: Icon(Icons.person_outline, color: AppColors.primary),
-            ),
+    return const AppCard(child: CheckoutGuestCalloutBody());
+  }
+}
+
+class CheckoutGuestCalloutBody extends StatelessWidget {
+  const CheckoutGuestCalloutBody({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: .start,
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.background,
+            borderRadius: BorderRadius.circular(12),
           ),
-          12.w,
-          Column(
-            crossAxisAlignment: .start,
-            children: [
-              Text(
-                'Booking as a guest',
-                style: context.textTheme.titleSmall?.copyWith(
-                  fontWeight: .w800,
-                  fontSize: 15,
-                ),
+          child: const SizedBox(
+            width: 40,
+            height: 40,
+            child: Icon(Icons.person_outline, color: AppColors.primary),
+          ),
+        ),
+        12.w,
+        Column(
+          crossAxisAlignment: .start,
+          children: [
+            Text(
+              'Booking as a guest',
+              style: context.textTheme.titleSmall?.copyWith(
+                fontWeight: .w800,
+                fontSize: 15,
               ),
-              4.h,
-              Text(
-                'Log in or create an account to add your name and mobile number. Your court, date and time stay saved.',
-                style: context.textTheme.bodySmall?.copyWith(
-                  color: AppColors.textSecondary,
-                  fontSize: 13,
-                  height: 1.4,
-                ),
+            ),
+            4.h,
+            Text(
+              'Log in or create an account to add your name and mobile number. Your court, date and time stay saved.',
+              style: context.textTheme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+                height: 1.4,
               ),
-            ],
-          ).expand(),
-        ],
-      ),
+            ),
+          ],
+        ).expand(),
+      ],
     );
   }
 }

@@ -63,50 +63,30 @@ class PickSlotScreen extends StatelessWidget {
           if (venue == null) return const SizedBox.shrink();
           return Column(
             children: [
-              Expanded(
-                child: CustomScrollView(
-                  slivers: [
-                    SliverToBoxAdapter(
-                      child: PickSlotHeroHeader(
-                        venue: venue,
-                        onBack: () {
-                          AppHaptics.selection();
-                          context.pop();
-                        },
-                      ),
-                    ),
-                    SliverPadding(
-                      padding: const .fromLTRB(
-                        AppSizes.pagePadding,
-                        18,
-                        AppSizes.pagePadding,
-                        28,
-                      ),
-                      sliver: SliverToBoxAdapter(
-                        child: Column(
-                          crossAxisAlignment: .start,
-                          children: [
-                            if (!state.isEditing) ...[
-                              BookingStepProgress(
-                                step: 1,
-                                caption: 'Step 1 of 3 · Choose a slot',
-                              ),
-                              AppSizes.spaceLg.h,
-                            ],
-                            PickSlotVenueIntro(state: state),
-                            AppSizes.spaceLg.h,
-                            PickSlotCourtPicker(state: state),
-                            AppSizes.spaceLg.h,
-                            PickSlotDatePicker(state: state),
-                            AppSizes.spaceLg.h,
-                            PickSlotGrid(state: state),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+              BookingStepHeader(
+                title: state.isEditing ? 'Update booking' : 'Choose a slot',
+                step: 1,
+                total: state.isEditing ? 2 : 3,
+                stepLabel: state.isEditing ? 'Pick a new time' : null,
+                onBack: () => context.pop(),
               ),
+              ListView(
+                padding: const .fromLTRB(
+                  AppSizes.pagePadding,
+                  12,
+                  AppSizes.pagePadding,
+                  28,
+                ),
+                children: [
+                  PickSlotVenueIntro(state: state),
+                  AppSizes.spaceLg.h,
+                  PickSlotCourtPicker(state: state),
+                  AppSizes.spaceLg.h,
+                  PickSlotDatePicker(state: state),
+                  AppSizes.spaceLg.h,
+                  PickSlotGrid(state: state),
+                ],
+              ).expand(),
               BookingStickyBar(
                 enabled: state.canContinue,
                 meta: state.canContinue ? state.summaryLine : null,

@@ -14,10 +14,8 @@ import '../cubit/booking_cubit.dart';
 import '../cubit/booking_state.dart';
 import '../widgets/booking_auth_sheet.dart';
 import '../widgets/booking_details_form.dart';
-import '../widgets/booking_details_recap.dart';
 import '../widgets/booking_step_header.dart';
 import '../widgets/booking_sticky_bar.dart';
-import '../widgets/checkout_sections.dart';
 
 /// Step 2: confirm or update the name and mobile used for this booking.
 class BookingDetailsScreen extends StatelessWidget {
@@ -99,21 +97,18 @@ class BookingDetailsScreen extends StatelessWidget {
                       step: 2,
                       onBack: () => context.pop(),
                     ),
-                    ListView(
+                    Padding(
                       padding: const .fromLTRB(
                         AppSizes.pagePadding,
-                        4,
+                        12,
                         AppSizes.pagePadding,
-                        24,
+                        12,
                       ),
-                      children: [
-                        BookingDetailsRecap(state: state),
-                        AppSizes.spaceLg.h,
-                        if (isGuest)
-                          const CheckoutGuestCallout()
-                        else if (user != null)
-                          BookingDetailsForm(user: user),
-                      ],
+                      child: BookingDetailsSheet(
+                        state: state,
+                        isGuest: isGuest,
+                        user: user,
+                      ),
                     ).expand(),
                     BookingStickyBar(
                       enabled: state.canContinue,

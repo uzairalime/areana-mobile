@@ -167,9 +167,12 @@ Best-effort: the app clears the local session regardless of the result.
 
 Player booking is three screens: pick a slot, save name and mobile
 (`POST` profile completion or `PATCH users/me`), then review and
-`POST bookings`. On pick-slot, tap consecutive open hours to select
-them and tap a selected hour to unselect it. Reschedule still goes
-from pick-slot to review.
+`POST bookings`. Pick-slot uses the same step header as details and
+checkout. Details keeps the slot recap and contact fields in one
+sheet that fills the step. On pick-slot, tap consecutive open hours
+to select them and tap a selected hour to unselect it. A new booking
+can take up to 24 consecutive slots. Reschedule still goes from
+pick-slot to review.
 
 - `POST bookings` — create (court-first, pay-at-venue only, promo via
   `POST bookings/validate-promo`). A 409 means the slot was taken.
