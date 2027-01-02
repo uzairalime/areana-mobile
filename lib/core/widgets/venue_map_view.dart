@@ -134,7 +134,8 @@ class _VenueMapViewState extends State<VenueMapView> {
                 lngs.reduce((a, b) => a < b ? a : b))
             .abs();
     if (latSpan > 2 || lngSpan > 2) return 5.8;
-    if (latSpan > 0.3 || lngSpan > 0.3) return 11;
+    if (latSpan > 1 || lngSpan > 1) return 7.2;
+    if (latSpan > 0.3 || lngSpan > 0.3) return 9.5;
     return 12.5;
   }
 
@@ -214,12 +215,7 @@ class _VenueMapViewState extends State<VenueMapView> {
     if (shouldFit) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        _mapController.move(_fitTarget, _fitZoom);
-        setState(() {
-          _zoom = _fitZoom;
-          _visibleBounds = _mapController.camera.visibleBounds;
-        });
-        _publishViewport();
+        _fitMappedVenues();
       });
     }
   }
@@ -329,6 +325,45 @@ class _VenueMapViewState extends State<VenueMapView> {
     _publishViewport();
   }
 
+  /// Keep every mapped arena on screen. A midpoint zoom can hide pins
+  /// when venues sit far apart, which left Explore looking empty.
+  void _fitMappedVenues() {
+    if (_mapped.isEmpty) return;
+    if (widget.focus != null || widget.initialCenter != null) {
+      _moveCamera(_fitTarget, _fitZoom);
+      return;
+    }
+    if (_mapped.length == 1) {
+      _moveCamera(_fitTarget, _fitZoom);
+      return;
+    }
+    var south = _mapped.first.latitude;
+    var north = south;
+    var west = _mapped.first.longitude;
+    var east = west;
+    for (var i = 1; i < _mapped.length; i++) {
+      final lat = _mapped[i].latitude;
+      final lng = _mapped[i].longitude;
+      if (lat < south) south = lat;
+      if (lat > north) north = lat;
+      if (lng < west) west = lng;
+      if (lng > east) east = lng;
+    }
+    _mapController.fitCamera(
+      CameraFit.bounds(
+        bounds: LatLngBounds(LatLng(south, west), LatLng(north, east)),
+        padding: const EdgeInsets.fromLTRB(48, 120, 48, 140),
+        maxZoom: 13,
+      ),
+    );
+    final camera = _mapController.camera;
+    setState(() {
+      _zoom = camera.zoom;
+      _visibleBounds = camera.visibleBounds;
+    });
+    _publishViewport();
+  }
+
   void _openDirections() {
     final venue = _mapped.isNotEmpty ? _mapped.first : null;
     if (venue == null) return;
@@ -392,7 +427,8 @@ class _VenueMapViewState extends State<VenueMapView> {
             maxZoom: 18,
             onMapReady: () {
               if (_mapped.isNotEmpty && widget.initialCenter == null) {
-                _mapController.move(_fitTarget, _fitZoom);
+                _fitMappedVenues();
+                return;
               }
               _visibleBounds = _mapController.camera.visibleBounds;
               _zoom = _mapController.camera.zoom;
